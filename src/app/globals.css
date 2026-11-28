@@ -3621,6 +3621,47 @@ html[data-hq-theme="dark"] .hq .hq-glass {
   }
 }
 
+/* Loading skeletons (hq-skeletons.tsx): a soft band sweeps across each
+   block, left to right. Transform only, so it stays smooth; readers who ask
+   for less motion get the still block. */
+.hq-bone {
+  position: relative;
+  overflow: hidden;
+  background: var(--hq-muted);
+}
+
+.hq-bone::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--hq-card) 70%, transparent) 50%,
+    transparent 100%
+  );
+  animation: hq-shimmer 1.4s ease-in-out infinite;
+}
+
+.hq.hq-dark .hq-bone::after,
+html[data-hq-theme="dark"] .hq .hq-bone::after {
+  background: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 0.07) 50%, transparent 100%);
+}
+
+@keyframes hq-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hq-bone::after {
+    animation: none;
+    display: none;
+  }
+}
+
 /* From Uiverse.io by andrew-demchenk0 - https://uiverse.io/andrew-demchenk0/honest-stingray-90
    MIT License, Copyright (c) andrew-demchenk0 (A)
    The light/dark switch in HQ's header (theme-switch.tsx), scaled to three
