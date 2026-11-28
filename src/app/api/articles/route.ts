@@ -6,13 +6,13 @@ import { ARTICLE_CATEGORIES, isArticleCategory } from "@/lib/articles/types";
  * Published articles, for Mastery Signal's server to read and show its
  * members. Drafts never leave HQ.
  *
- *   GET /api/articles?limit=20&category=emas
+ *   GET /api/articles?limit=20&category=gold
  *   Authorization: Bearer $TERMINAL_FEED_KEY
  *
- * `limit` 1 to 100 (default 20), optional `category` (emas, matawang,
- * ekonomi, bank-pusat, geopolitik, dagangan, tenaga), optional `slug` for
+ * `limit` 1 to 100 (default 20), optional `category` (gold, currencies,
+ * economy, central-banks, geopolitics, trade, energy), optional `slug` for
  * one article. Newest published first. Pictures are AI illustrations and
- * carry image_credit "Ilustrasi AI" for the reader.
+ * carry image_credit "AI illustration" for the reader.
  */
 
 export const dynamic = "force-dynamic";
@@ -42,7 +42,7 @@ export async function GET(request: Request): Promise<Response> {
       sections: r.body.sections,
       image_url: r.image_url,
       image_alt: r.image_alt,
-      image_credit: r.image_url ? "Ilustrasi AI" : null,
+      image_credit: r.image_url ? "AI illustration" : null,
       published_at: r.published_at,
       updated_at: r.updated_at,
     }));

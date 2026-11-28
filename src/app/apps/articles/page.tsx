@@ -15,7 +15,7 @@ import { groupOf } from "@/lib/terminal/sections";
 import { readFeed, type FeedItem } from "@/lib/terminal/store";
 
 /**
- * Articles for Mastery Signal's members, in Malay. Pick a story from the
+ * Articles for Mastery Signal's members, in English. Pick a story from the
  * wire; Claude writes the article from it and HQ's data, an image model
  * draws its illustration, and it waits here as a draft until published.
  * Admin only: writing spends AI credit.
@@ -129,7 +129,7 @@ export default async function ArticlesPage() {
     <div className="mx-auto flex w-full min-w-0 max-w-4xl flex-col gap-10">
       <PageHead
         title="Articles"
-        dek="Malay articles for Mastery Signal. Pick a story; Claude writes the article from it and HQ's data, an image model draws an illustration, and it waits here as a draft until you publish."
+        dek="English articles for Mastery Signal. Pick a story; Claude writes the article from it and HQ's data, an image model draws an illustration, and it waits here as a draft until you publish."
       />
 
       <section className="flex flex-col gap-3">

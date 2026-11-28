@@ -10,7 +10,7 @@
 export const IMAGE_MODEL = "bfl/flux-2-pro";
 
 export const HOUSE_STYLE =
-  "Editorial illustration for a financial news site. Flat vector shapes with soft grain and gentle depth, deep navy (#0b2545) and warm gold (#d4a537) with muted accents, calm and clear composition, wide 16:9 framing. Symbolic only: no people, no faces, no hands, no logos, no flags with text, no letters, words or numbers anywhere in the image, not photorealistic.";
+  "Rich editorial illustration for a financial news site, in the manner of a magazine cover painting: detailed, layered scene with foreground, midground and background, dramatic cinematic lighting, atmospheric haze, strong focal point, textured painterly finish with fine detail. Palette led by deep navy (#0b2545) and warm gold (#d4a537), with supporting colours the scene needs. Wide 16:9 framing. No identifiable people, no faces, no real public figures, no logos, no flags with text, no letters, words or numbers anywhere in the image, not a photograph.";
 
 export function illustrationPrompt(subject: string): string {
   return `${subject.trim()}\n\n${HOUSE_STYLE}`;

@@ -1,15 +1,15 @@
 import type { ArticleBody } from "./types";
 
 /**
- * Writes a members' article in Malay from one wire story: our brief, every
+ * Writes a members' article in English from one wire story: our brief, every
  * outlet's headline, the instrument moves the screen named and the releases
- * coming up. Sonnet also writes the illustration's prompt, in English, so
- * the picture matches the piece. Facts come only from what it is given.
+ * coming up. Sonnet also writes the illustration's prompt so the picture
+ * matches the piece. Facts come only from what it is given.
  */
 
 export const ARTICLE_MODEL = "claude-sonnet-5-5";
 
-export const ARTICLE_HEADINGS = ["Apa yang berlaku", "Kenapa ia penting", "Kesan kepada emas dan matawang", "Apa perlu diperhati"] as const;
+export const ARTICLE_HEADINGS = ["What happened", "Why it matters", "What it means for gold and FX", "What to watch"] as const;
 
 export type StoryInput = {
   headline: string;
@@ -25,50 +25,45 @@ export type StoryInput = {
   upcoming: string[];
 };
 
-export const ARTICLE_PROMPT = `Anda menulis artikel berita pasaran untuk ahli Mastery Signal, pedagang emas (XAUUSD) dan matawang utama di Malaysia. Tulis dalam Bahasa Melayu yang jelas dan semula jadi. Kekalkan istilah pasaran dalam bahasa Inggeris: Fed, NFP, CPI, yield, safe-haven, dan nama pair seperti XAUUSD atau USDJPY.
+export const ARTICLE_PROMPT = `You write market news articles for Mastery Signal's members: traders of gold (XAUUSD) and the major currency pairs. Write in clear, plain English that a busy trader reads in two minutes.
 
-Anda diberi BAHAN tentang satu berita: ringkasan kami, tajuk dari setiap media yang melaporkannya, pergerakan instrumen yang dijangka, dan data ekonomi yang akan keluar minggu ini.
+You are given MATERIAL about one news story: our brief, the headline from every outlet that carried it, the instrument moves our screen expects, and the economic releases coming up this week.
 
-Tulis satu artikel dengan bahagian ini, mengikut susunan dan tajuk ini tepat:
-1. "Apa yang berlaku"
-2. "Kenapa ia penting"
-3. "Kesan kepada emas dan matawang"
-4. "Apa perlu diperhati"
+Write one article with these sections, in this order, with exactly these headings:
+1. "What happened"
+2. "Why it matters"
+3. "What it means for gold and FX"
+4. "What to watch"
 
-Peraturan:
-- Gunakan fakta dari BAHAN sahaja. Jangan reka nombor, harga, petikan, nama atau peristiwa. Jika BAHAN tidak menyebutnya, jangan tulis.
-- Sebut sumber berita mengikut nama media, contohnya "menurut Al Jazeera".
-- Terangkan mekanisme (risiko, kadar faedah, dolar, minyak, permintaan safe-haven). Bukan ramalan pasti.
-- Tiada arahan dagangan: tiada beli, jual, entry, stop loss atau target.
-- Setiap bahagian dua hingga empat ayat. Satu idea satu ayat. Ayat aktif.
-- Jangan guna tanda sempang panjang (em dash), emoji, atau ayat pembuka dan penutup yang kosong.
+Rules:
+- Use facts from the MATERIAL only. Do not invent numbers, prices, quotes, names or events. If the MATERIAL does not say it, do not write it.
+- Name the outlets you draw on, for example "according to Al Jazeera".
+- Explain the mechanism (risk appetite, rates, the dollar, oil, safe-haven demand). No certain forecasts.
+- No trading instructions: no buy, sell, entry, stop loss or target.
+- Two to four sentences per section. One idea per sentence. Active voice.
+- No em dashes, no emoji, no empty openers or closers, no hype words.
 
-Untuk gambar, tulis image_prompt dalam bahasa Inggeris: satu ilustrasi editorial simbolik tentang tema berita. Gunakan objek dan tempat secara simbolik (contoh: kapal tangki di laut, jongkong emas, bangunan bank pusat, garis carta). Tiada wajah atau orang yang boleh dikenali, tiada tokoh sebenar, tiada logo, tiada teks atau nombor dalam gambar, tiada adegan keganasan atau mangsa. image_alt ialah penerangan gambar itu dalam Bahasa Melayu, satu ayat.
+For the picture, write image_prompt: one detailed editorial illustration of the story's theme with a clear focal point, a sense of place and depth, and several layered elements that tell the story at a glance. Real places and buildings are fine when they fit (for example the White House exterior, the US Capitol, a container port, an oil refinery, a central bank's facade, a trading screen glow). Use symbolic objects (gold bars, shipping containers, tankers, scales, currency coins without markings). No identifiable people or faces, no real public figures, no logos, no flags with text, no letters or numbers in the image, no violence or victims. image_alt describes the picture in one English sentence.
 
-Balas dengan JSON sahaja:
-{"title": "tajuk di bawah 90 aksara", "dek": "dua ayat ringkasan", "sections": [{"heading": "...", "text": "..."}], "image_prompt": "...", "image_alt": "..."}`;
+Reply with JSON only:
+{"title": "headline under 90 characters", "dek": "two-sentence summary", "sections": [{"heading": "...", "text": "..."}], "image_prompt": "...", "image_alt": "..."}`;
 
 export function articleMessage(s: StoryInput): string {
-  const lines = [
-    "BAHAN:",
-    `Tajuk asal: ${s.headline}`,
-    `Diterbitkan: ${s.publishedAt}`,
-    `Impak: ${s.impact}`,
-  ];
+  const lines = ["MATERIAL:", `Original headline: ${s.headline}`, `Published: ${s.publishedAt}`, `Impact: ${s.impact}`];
   if (s.brief) {
     lines.push(
-      `Ringkasan kami (Inggeris): ${s.brief.title}`,
-      `Apa berlaku: ${s.brief.what_happened}`,
-      `Kenapa penting: ${s.brief.why_it_matters}`,
-      `Kesan emas: ${s.brief.gold_impact}`,
-      `Perlu diperhati: ${s.brief.what_to_watch}`,
+      `Our brief: ${s.brief.title}`,
+      `What happened: ${s.brief.what_happened}`,
+      `Why it matters: ${s.brief.why_it_matters}`,
+      `Gold impact: ${s.brief.gold_impact}`,
+      `What to watch: ${s.brief.what_to_watch}`,
     );
   } else if (s.summary) {
-    lines.push(`Ringkasan: ${s.summary}`);
+    lines.push(`Summary: ${s.summary}`);
   }
-  lines.push("", "Media yang melaporkan:", ...(s.sources.length ? s.sources.map((x) => `- ${x}`) : ["- (tiada)"]));
-  lines.push("", `Pergerakan dijangka: ${s.moves || "tiada"}`);
-  lines.push("", "Data ekonomi minggu ini:", ...(s.upcoming.length ? s.upcoming.map((x) => `- ${x}`) : ["- (tiada)"]));
+  lines.push("", "Outlets that carried it:", ...(s.sources.length ? s.sources.map((x) => `- ${x}`) : ["- (none)"]));
+  lines.push("", `Expected moves: ${s.moves || "none"}`);
+  lines.push("", "Releases this week:", ...(s.upcoming.length ? s.upcoming.map((x) => `- ${x}`) : ["- (none)"]));
   return lines.join("\n");
 }
 

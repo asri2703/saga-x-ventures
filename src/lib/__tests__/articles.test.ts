@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { categoryFor, isArticleCategory, slugFor } from "../articles/types";
-import { ARTICLE_HEADINGS, articleMessage, parseArticleReply } from "../articles/write";
+import { categoryFor, categoryLabel, isArticleCategory, slugFor } from "../articles/types";
+import { ARTICLE_HEADINGS, ARTICLE_PROMPT, articleMessage, parseArticleReply } from "../articles/write";
 import { HOUSE_STYLE, illustrationPrompt, pickGatewayToken } from "../articles/image";
 
 describe("slugFor", () => {
   it("makes a plain, hyphenated slug with a short suffix", () => {
-    expect(slugFor("Emas Melonjak Selepas Data NFP Lemah!", "AB12cd-99")).toBe("emas-melonjak-selepas-data-nfp-lemah-ab12cd");
+    expect(slugFor("Gold Jumps After Weak NFP Data!", "AB12cd-99")).toBe("gold-jumps-after-weak-nfp-data-ab12cd");
   });
   it("drops accents and stays within length", () => {
     const slug = slugFor("Café ".repeat(30), "x1");
@@ -14,20 +14,23 @@ describe("slugFor", () => {
     expect(slug).not.toMatch(/--/);
   });
   it("falls back when the title has no letters", () => {
-    expect(slugFor("!!!", "abc")).toBe("artikel-abc");
+    expect(slugFor("!!!", "abc")).toBe("article-abc");
   });
 });
 
 describe("categoryFor", () => {
   it("maps wire sections to members' categories", () => {
-    expect(categoryFor("fed")).toBe("bank-pusat");
-    expect(categoryFor("geopolitics")).toBe("geopolitik");
-    expect(categoryFor("gold-demand")).toBe("emas");
-    expect(categoryFor(null)).toBe("emas");
+    expect(categoryFor("fed")).toBe("central-banks");
+    expect(categoryFor("geopolitics")).toBe("geopolitics");
+    expect(categoryFor("trade")).toBe("trade");
+    expect(categoryFor("gold-demand")).toBe("gold");
+    expect(categoryFor(null)).toBe("gold");
   });
-  it("knows its own categories", () => {
-    expect(isArticleCategory("matawang")).toBe(true);
+  it("knows its own categories and labels them in English", () => {
+    expect(isArticleCategory("currencies")).toBe(true);
     expect(isArticleCategory("crypto")).toBe(false);
+    expect(categoryLabel("trade")).toBe("Trade and Tariffs");
+    expect(categoryLabel("dagangan")).toBe("Gold");
   });
 });
 
@@ -43,25 +46,33 @@ describe("articleMessage", () => {
       moves: "XAUUSD up, USDJPY down",
       upcoming: ["Jobs report (NFP), Fri 4 Dec, 21:30 MYT"],
     });
-    expect(text).toContain("Tajuk asal: US forces disable ship");
+    expect(text).toContain("Original headline: US forces disable ship");
     expect(text).toContain("- Reuters: US military says it disabled ship");
-    expect(text).toContain("Pergerakan dijangka: XAUUSD up, USDJPY down");
+    expect(text).toContain("Expected moves: XAUUSD up, USDJPY down");
     expect(text).toContain("- Jobs report (NFP), Fri 4 Dec, 21:30 MYT");
   });
 });
 
+describe("ARTICLE_PROMPT", () => {
+  it("asks for English and every heading, and keeps real people out of the picture", () => {
+    expect(ARTICLE_PROMPT).toContain("plain English");
+    for (const h of ARTICLE_HEADINGS) expect(ARTICLE_PROMPT).toContain(`"${h}"`);
+    expect(ARTICLE_PROMPT).toMatch(/no real public figures/);
+  });
+});
+
 describe("parseArticleReply", () => {
-  const sections = ARTICLE_HEADINGS.map((heading) => ({ heading, text: `Teks untuk ${heading}.` }));
+  const sections = ARTICLE_HEADINGS.map((heading) => ({ heading, text: `Text for ${heading}.` }));
   const good = {
-    title: "AS lumpuhkan kapal di Teluk Oman",
-    dek: "Emas naik. Pasaran risau.",
+    title: "US disables a ship in the Gulf of Oman",
+    dek: "Gold rises. Markets are nervous.",
     sections,
     image_prompt: "A stylised tanker on a navy sea",
-    image_alt: "Ilustrasi kapal tangki di laut",
+    image_alt: "Illustration of a tanker at sea",
   };
 
   it("reads a whole article, even with words around it", () => {
-    const parsed = parseArticleReply(`Berikut:\n${JSON.stringify(good)}`);
+    const parsed = parseArticleReply(`Here it is:\n${JSON.stringify(good)}`);
     expect(parsed?.title).toBe(good.title);
     expect(parsed?.body.sections).toHaveLength(4);
     expect(parsed?.imagePrompt).toBe(good.image_prompt);
@@ -69,7 +80,7 @@ describe("parseArticleReply", () => {
   it("refuses an article missing a section or the picture prompt", () => {
     expect(parseArticleReply(JSON.stringify({ ...good, sections: sections.slice(0, 3) }))).toBeNull();
     expect(parseArticleReply(JSON.stringify({ ...good, image_prompt: "" }))).toBeNull();
-    expect(parseArticleReply("bukan json")).toBeNull();
+    expect(parseArticleReply("not json")).toBeNull();
   });
   it("uses the title as alt text when none is given", () => {
     expect(parseArticleReply(JSON.stringify({ ...good, image_alt: "" }))?.imageAlt).toBe(good.title);
@@ -77,20 +88,21 @@ describe("parseArticleReply", () => {
 });
 
 describe("illustrationPrompt", () => {
-  it("always adds the house style that rules out people, logos and text", () => {
+  it("always adds the house style that rules out real people, logos and text", () => {
     const p = illustrationPrompt("  Gold bars beside a chart  ");
     expect(p.startsWith("Gold bars beside a chart")).toBe(true);
     expect(p).toContain(HOUSE_STYLE);
-    expect(HOUSE_STYLE).toMatch(/no people/);
+    expect(HOUSE_STYLE).toMatch(/no identifiable people/i);
+    expect(HOUSE_STYLE).toMatch(/no real public figures/);
     expect(HOUSE_STYLE).toMatch(/no logos/);
   });
 });
 
 describe("pickGatewayToken", () => {
   it("prefers the gateway key, then the OIDC env var, then the request header", () => {
-  expect(pickGatewayToken({ AI_GATEWAY_API_KEY: " key ", VERCEL_OIDC_TOKEN: "env" }, "hdr")).toBe("key");
-  expect(pickGatewayToken({ VERCEL_OIDC_TOKEN: "env" }, "hdr")).toBe("env");
-  expect(pickGatewayToken({ AI_GATEWAY_API_KEY: "  " }, " hdr ")).toBe("hdr");
-  expect(pickGatewayToken({}, null)).toBeNull();
+    expect(pickGatewayToken({ AI_GATEWAY_API_KEY: " key ", VERCEL_OIDC_TOKEN: "env" }, "hdr")).toBe("key");
+    expect(pickGatewayToken({ VERCEL_OIDC_TOKEN: "env" }, "hdr")).toBe("env");
+    expect(pickGatewayToken({ AI_GATEWAY_API_KEY: "  " }, " hdr ")).toBe("hdr");
+    expect(pickGatewayToken({}, null)).toBeNull();
   });
 });

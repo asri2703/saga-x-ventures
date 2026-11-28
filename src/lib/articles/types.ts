@@ -1,42 +1,47 @@
 import type { Category } from "@/lib/terminal/classify";
 
 /**
- * Articles for Mastery Signal's members: news write-ups in Malay, one per
+ * Articles for Mastery Signal's members: news write-ups in English, one per
  * wire story Asri picks, with an AI illustration. Pure types and helpers.
  */
 
 export const ARTICLE_CATEGORIES = {
-  emas: "Harga Emas",
-  matawang: "Matawang",
-  ekonomi: "Data Ekonomi",
-  "bank-pusat": "Bank Pusat",
-  geopolitik: "Geopolitik",
-  dagangan: "Perdagangan dan Tarif",
-  tenaga: "Minyak dan Tenaga",
+  gold: "Gold",
+  currencies: "Currencies",
+  economy: "Economic Data",
+  "central-banks": "Central Banks",
+  geopolitics: "Geopolitics",
+  trade: "Trade and Tariffs",
+  energy: "Oil and Energy",
 } as const;
 export type ArticleCategory = keyof typeof ARTICLE_CATEGORIES;
 
 /** Each wire section lands in the members' category it reads most like. */
 const FROM_WIRE: Record<Category, ArticleCategory> = {
-  geopolitics: "geopolitik",
-  politics: "geopolitik",
-  fed: "bank-pusat",
-  "central-banks": "bank-pusat",
-  "us-data": "ekonomi",
-  "global-data": "ekonomi",
-  trade: "dagangan",
-  energy: "tenaga",
-  dollar: "matawang",
-  "gold-demand": "emas",
-  "market-stress": "emas",
+  geopolitics: "geopolitics",
+  politics: "geopolitics",
+  fed: "central-banks",
+  "central-banks": "central-banks",
+  "us-data": "economy",
+  "global-data": "economy",
+  trade: "trade",
+  energy: "energy",
+  dollar: "currencies",
+  "gold-demand": "gold",
+  "market-stress": "gold",
 };
 
 export function categoryFor(wire: Category | null | undefined): ArticleCategory {
-  return wire ? FROM_WIRE[wire] : "emas";
+  return wire ? FROM_WIRE[wire] : "gold";
 }
 
 export function isArticleCategory(value: string): value is ArticleCategory {
   return value in ARTICLE_CATEGORIES;
+}
+
+/** The reader's label for a stored category; an unknown one falls back to Gold. */
+export function categoryLabel(value: string): string {
+  return isArticleCategory(value) ? ARTICLE_CATEGORIES[value] : ARTICLE_CATEGORIES.gold;
 }
 
 export type ArticleBody = { dek: string; sections: { heading: string; text: string }[] };
@@ -60,8 +65,8 @@ export type Article = {
 };
 
 /**
- * A URL slug from a Malay title: lower case, plain letters and digits,
- * words joined by hyphens, at most 70 characters, plus a short suffix so two
+ * A URL slug from a title: lower case, plain letters and digits, words
+ * joined by hyphens, at most 70 characters, plus a short suffix so two
  * stories with the same title never collide.
  */
 export function slugFor(title: string, suffix: string): string {
@@ -74,5 +79,5 @@ export function slugFor(title: string, suffix: string): string {
     .slice(0, 70)
     .replace(/-+$/g, "");
   const tail = suffix.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 6);
-  return [base || "artikel", tail].filter(Boolean).join("-");
+  return [base || "article", tail].filter(Boolean).join("-");
 }

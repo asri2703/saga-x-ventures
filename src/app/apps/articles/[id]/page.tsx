@@ -83,7 +83,7 @@ export default async function ArticlePage(props: PageProps<"/apps/articles/[id]"
               </div>
             )}
           </div>
-          {item.image_url ? <figcaption className="text-xs text-muted-foreground">Ilustrasi AI</figcaption> : null}
+          {item.image_url ? <figcaption className="text-xs text-muted-foreground">AI illustration</figcaption> : null}
         </figure>
         <header className="flex flex-col gap-3 border-b border-border pb-5">
           <p className="text-xs font-semibold text-link">
