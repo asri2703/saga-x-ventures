@@ -16,8 +16,29 @@ export function illustrationPrompt(subject: string): string {
   return `${subject.trim()}\n\n${HOUSE_STYLE}`;
 }
 
-export function gatewayToken(): string | null {
-  return process.env.AI_GATEWAY_API_KEY?.trim() || process.env.VERCEL_OIDC_TOKEN?.trim() || null;
+/**
+ * Which credential to send. A gateway key wins; otherwise the OIDC token.
+ * On Vercel functions the OIDC token arrives as the x-vercel-oidc-token
+ * request header, not as an env var (that only exists at build time and
+ * under `vercel env pull`), so the header is the fallback.
+ */
+export function pickGatewayToken(
+  env: { AI_GATEWAY_API_KEY?: string; VERCEL_OIDC_TOKEN?: string },
+  oidcHeader: string | null | undefined,
+): string | null {
+  return env.AI_GATEWAY_API_KEY?.trim() || env.VERCEL_OIDC_TOKEN?.trim() || oidcHeader?.trim() || null;
+}
+
+export async function gatewayToken(): Promise<string | null> {
+  let header: string | null = null;
+  try {
+    const { headers } = await import("next/headers");
+    header = (await headers()).get("x-vercel-oidc-token");
+  } catch {
+    // Outside a request (scripts, tests): env only.
+  }
+  const { AI_GATEWAY_API_KEY, VERCEL_OIDC_TOKEN } = process.env;
+  return pickGatewayToken({ AI_GATEWAY_API_KEY, VERCEL_OIDC_TOKEN }, header);
 }
 
 export type Illustration = { bytes: Uint8Array; contentType: string; model: string };

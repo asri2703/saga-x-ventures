@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { categoryFor, isArticleCategory, slugFor } from "../articles/types";
 import { ARTICLE_HEADINGS, articleMessage, parseArticleReply } from "../articles/write";
-import { HOUSE_STYLE, illustrationPrompt } from "../articles/image";
+import { HOUSE_STYLE, illustrationPrompt, pickGatewayToken } from "../articles/image";
 
 describe("slugFor", () => {
   it("makes a plain, hyphenated slug with a short suffix", () => {
@@ -83,5 +83,14 @@ describe("illustrationPrompt", () => {
     expect(p).toContain(HOUSE_STYLE);
     expect(HOUSE_STYLE).toMatch(/no people/);
     expect(HOUSE_STYLE).toMatch(/no logos/);
+  });
+});
+
+describe("pickGatewayToken", () => {
+  it("prefers the gateway key, then the OIDC env var, then the request header", () => {
+  expect(pickGatewayToken({ AI_GATEWAY_API_KEY: " key ", VERCEL_OIDC_TOKEN: "env" }, "hdr")).toBe("key");
+  expect(pickGatewayToken({ VERCEL_OIDC_TOKEN: "env" }, "hdr")).toBe("env");
+  expect(pickGatewayToken({ AI_GATEWAY_API_KEY: "  " }, " hdr ")).toBe("hdr");
+  expect(pickGatewayToken({}, null)).toBeNull();
   });
 });

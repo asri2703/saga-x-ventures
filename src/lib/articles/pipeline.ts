@@ -31,7 +31,7 @@ export function storyInput(story: FeedItem, now: Date): StoryInput {
 export type DraftResult = { ok: true; id: string; imageError: string | null } | { ok: false; error: string };
 
 async function attachPicture(id: string, prompt: string): Promise<string | null> {
-  const token = gatewayToken();
+  const token = await gatewayToken();
   if (!token) return "AI_GATEWAY_API_KEY is not set, so no picture was drawn.";
   try {
     const picture = await drawIllustration(prompt, token);
@@ -41,7 +41,9 @@ async function attachPicture(id: string, prompt: string): Promise<string | null>
     return null;
   } catch (error) {
     console.error("articles: picture failed", error);
-    return "The picture could not be drawn just now. Try again from the article.";
+    // Our own gateway messages carry only a status code, so they are safe to show.
+    const why = error instanceof Error && error.message.startsWith("AI Gateway") ? ` (${error.message})` : "";
+    return `The picture could not be drawn just now${why}. Try again from the article.`;
   }
 }
 
