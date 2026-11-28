@@ -45,36 +45,36 @@ export function TabIsland({ base, admin = false }: { base: string; admin?: boole
       aria-label="HQ"
       className="fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden"
     >
-      <ul className="flex w-full max-w-md items-stretch justify-between gap-1 rounded-2xl border border-border/60 bg-dock p-1.5 shadow-[0_8px_24px_rgba(11,37,69,0.28)]">
+      <ul className="hq-glass flex items-center gap-1 rounded-full p-1.5">
         {TABS.map((t) => {
           const active = isActive(t.href);
           return (
-            <li key={t.name} className="flex-1">
+            <li key={t.name}>
               <Link
                 href={`${base}${t.href}` || "/"}
                 aria-current={active ? "page" : undefined}
                 title={t.name}
                 className={cn(
-                  "flex items-center justify-center rounded-xl py-3 transition-colors",
-                  active ? "bg-dock-active text-dock-active-foreground" : "text-dock-foreground/75 active:bg-white/10",
+                  "grid size-11 place-items-center rounded-full transition-colors",
+                  active ? "bg-primary text-primary-foreground shadow-sm" : "text-foreground/70 active:bg-foreground/10",
                 )}
               >
-                <t.icon className="size-6" aria-hidden />
+                <t.icon className="size-5" aria-hidden />
                 <span className="sr-only">{t.name}</span>
               </Link>
             </li>
           );
         })}
-        <li className="flex-1">
+        <li>
           <DropdownMenu>
             <DropdownMenuTrigger
               className={cn(
-                "flex w-full items-center justify-center rounded-xl py-3 outline-none focus-visible:ring-2 focus-visible:ring-dock-active",
-                moreActive ? "bg-dock-active text-dock-active-foreground" : "text-dock-foreground/75",
+                "grid size-11 place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                moreActive ? "bg-primary text-primary-foreground shadow-sm" : "text-foreground/70",
               )}
               title="Settings"
             >
-              <Settings className="size-6" aria-hidden />
+              <Settings className="size-5" aria-hidden />
               <span className="sr-only">Settings</span>
             </DropdownMenuTrigger>
             <DropdownMenuContent side="top" align="end" sideOffset={10} className="hq w-56">
