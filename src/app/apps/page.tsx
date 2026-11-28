@@ -7,9 +7,7 @@ import { CotOverviewBlock } from "@/components/hq/cot-blocks";
 import { ComingUp } from "@/components/hq/macro-blocks";
 import { SectionHead } from "@/components/hq/page-head";
 import { FrontPage } from "@/components/hq/front-page";
-import { MarketDirection, type DirectionRow } from "@/components/hq/market-direction";
-import { ASSETS } from "@/lib/terminal/classify";
-import { leansByWindow, PLAIN_NAME } from "@/lib/terminal/direction";
+import { MarketsCard } from "@/components/hq/markets-card";
 import { upcoming } from "@/lib/macro/calendar";
 import { nextRelease } from "@/lib/cot/schedule";
 import { readCotLatest } from "@/lib/cot/store";
@@ -39,21 +37,9 @@ async function load() {
         console.error("hq overview: could not read COT", error);
         return [];
       }),
-      // A week of stories for the direction card's three windows.
-      readFeed({ since: week, minImpact: "medium", limit: 600 }),
+      // The latest rail reads the newest of these.
+      readFeed({ since: week, minImpact: "medium", limit: 40 }),
     ]);
-    const leans = leansByWindow(recent, ASSETS, now);
-    const direction: DirectionRow[] = ASSETS.map((symbol) => {
-      const view = cot.find((v) => v.market.symbol === symbol);
-      return {
-        symbol,
-        name: PLAIN_NAME[symbol] ?? symbol,
-        leans: leans[symbol],
-        cot: view
-          ? { slug: view.market.slug, history: view.history.map((h) => h.value * view.market.pairSign) }
-          : null,
-      };
-    });
     return {
       ok: true as const,
       now,
@@ -62,7 +48,6 @@ async function load() {
       top: top.filter((t) => t.category).slice(0, 16),
       recent,
       cot,
-      direction,
       next: nextRelease(new Date(now)),
     };
   } catch (error) {
@@ -85,7 +70,7 @@ export default async function Overview() {
     );
   }
 
-  const { stats, breakdown, top, now, cot, next, direction, recent } = data;
+  const { stats, breakdown, top, now, cot, next, recent } = data;
   // The lead is the first high-impact story with a picture, else the top one.
   const lead = top.slice(0, 6).find((s) => s.impact === "high" && s.image_url) ?? top[0];
   const others = top.filter((s) => s.id !== lead?.id);
@@ -116,7 +101,7 @@ export default async function Overview() {
         </Card>
       )}
 
-      <MarketDirection rows={direction} base={base} today={today} />
+      <MarketsCard base={base} today={today} />
 
       <section className="flex flex-col gap-3">
         <SectionHead title="Coming up" href={`${base}/macro`} linkLabel="Economy" />
