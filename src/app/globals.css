@@ -3462,9 +3462,14 @@ html.lenis {
    exist only inside `.hq`, so nothing on the public site can pick them up by
    accident: a `bg-primary` outside the dashboard resolves to nothing.
 
-   The values are the site's own palette, not shadcn's greys. Paper is the
-   ground, pine is the ink and the primary action, sand is the hover. Ruby
-   stays reserved for destructive actions, as it is the site's one alarm.
+   Mastery's palette: white and navy by day, deep navy by night. The
+   reader picks the mode with the switch in the header; it is kept in the
+   hq_theme cookie so the page is drawn in that mode from the first paint.
+   Dark applies to the .hq wrapper (.hq-dark, set on the server) and, once
+   the page runs, to portals too (html[data-hq-theme="dark"] .hq).
+   Beyond shadcn's set: up and down for market moves, link, highlight for
+   the selected thing, warn for drafts and developing stories, and dock for
+   the phone's tab bar.
 --------------------------------------------------------------------------- */
 
 @theme inline {
@@ -3494,28 +3499,439 @@ html.lenis {
   --color-sidebar-accent-foreground: var(--hq-foreground);
   --color-sidebar-border: var(--hq-border);
   --color-sidebar-ring: var(--hq-ring);
+  --color-up: var(--hq-up);
+  --color-up-soft: var(--hq-up-soft);
+  --color-down: var(--hq-down);
+  --color-down-soft: var(--hq-down-soft);
+  --color-link: var(--hq-link);
+  --color-highlight: var(--hq-highlight);
+  --color-highlight-foreground: var(--hq-highlight-foreground);
+  --color-highlight-border: var(--hq-highlight-border);
+  --color-warn-soft: var(--hq-warn-soft);
+  --color-warn-foreground: var(--hq-warn-foreground);
+  --color-dock: var(--hq-dock);
+  --color-dock-foreground: var(--hq-dock-foreground);
+  --color-dock-active: var(--hq-dock-active);
+  --color-dock-active-foreground: var(--hq-dock-active-foreground);
 }
 
 .hq {
-  --hq-background: #faf4e8; /* paper-raised */
-  --hq-foreground: #163a30; /* pine */
-  --hq-card: #fffdf8;
-  --hq-muted: #f2e9d8; /* paper */
-  --hq-muted-foreground: #566e65; /* pine-faint */
-  --hq-accent: #f0dcae; /* sand */
-  --hq-primary: #163a30;
-  --hq-primary-foreground: #faf4e8;
-  --hq-destructive: #c81f30; /* ruby-deep */
-  --hq-border: #dcd0b8; /* rule */
-  --hq-ring: #3e5d53; /* pine-soft */
-  --hq-sidebar: #f2e9d8;
+  /* Day: white and navy. */
+  --hq-background: #f5f7fb;
+  --hq-foreground: #0b1f3a;
+  --hq-card: #ffffff;
+  --hq-muted: #eef2f8;
+  --hq-muted-foreground: #5a6b85;
+  --hq-accent: #e6edf8;
+  --hq-primary: #0b2545;
+  --hq-primary-foreground: #ffffff;
+  --hq-destructive: #c8323b;
+  --hq-border: #dfe5ef;
+  --hq-ring: #2d5ba8;
+  --hq-sidebar: #ffffff;
+  --hq-up: #12805c;
+  --hq-up-soft: #ddf2ea;
+  --hq-down: #c8323b;
+  --hq-down-soft: #fbe3e5;
+  --hq-link: #1d5fd6;
+  --hq-highlight: #dce7f8;
+  --hq-highlight-foreground: #0b2545;
+  --hq-highlight-border: #b7cbee;
+  --hq-warn-soft: #fdf0d5;
+  --hq-warn-foreground: #7a5200;
+  --hq-dock: #0b2545;
+  --hq-dock-foreground: #e8eef8;
+  --hq-dock-active: #ffffff;
+  --hq-dock-active-foreground: #0b2545;
   --radius: 0.75rem;
 
   background: var(--hq-background);
   color: var(--hq-foreground);
 }
 
+/* Night: deep navy. */
+.hq.hq-dark,
+html[data-hq-theme="dark"] .hq {
+  --hq-background: #071426;
+  --hq-foreground: #e6edf7;
+  --hq-card: #0d1e36;
+  --hq-muted: #12263f;
+  --hq-muted-foreground: #8fa2bc;
+  --hq-accent: #16304f;
+  --hq-primary: #e6edf7;
+  --hq-primary-foreground: #0b2545;
+  --hq-destructive: #f0616d;
+  --hq-border: #1d3352;
+  --hq-ring: #6c9bea;
+  --hq-sidebar: #0a1a2f;
+  --hq-up: #34c38f;
+  --hq-up-soft: #0f3a2e;
+  --hq-down: #f0707b;
+  --hq-down-soft: #3d1a22;
+  --hq-link: #7fb0ff;
+  --hq-highlight: #1b3a63;
+  --hq-highlight-foreground: #e6edf7;
+  --hq-highlight-border: #2c5288;
+  --hq-warn-soft: #3a2e10;
+  --hq-warn-foreground: #f3c96b;
+  --hq-dock: #0d1e36;
+  --hq-dock-foreground: #c9d6e8;
+  --hq-dock-active: #e6edf7;
+  --hq-dock-active-foreground: #0b2545;
+  color-scheme: dark;
+}
+
+/* TradingView widgets are iframes with a light page inside. Under the dark
+   mode's color-scheme the browser paints such an iframe white; keeping the
+   container on the normal scheme lets their transparent background show. */
+.hq .tradingview-widget-container {
+  color-scheme: normal;
+}
+
+/* The phone's tab bar: frosted glass over the page, sized to its icons.
+   A see-through fill with blur and saturation, a light rim and a soft drop
+   shadow; deeper and dimmer at night. Browsers without backdrop-filter get
+   a more solid fill so the icons stay readable. */
+.hq-glass {
+  background: rgb(255 255 255 / 0.62);
+  border: 1px solid rgb(255 255 255 / 0.7);
+  box-shadow:
+    0 0 0 1px rgb(11 37 69 / 0.06),
+    0 10px 30px rgb(11 37 69 / 0.18);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+}
+
+.hq.hq-dark .hq-glass,
+html[data-hq-theme="dark"] .hq .hq-glass {
+  background: rgb(13 30 54 / 0.55);
+  border-color: rgb(255 255 255 / 0.1);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.25),
+    0 10px 30px rgb(0 0 0 / 0.45);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .hq-glass {
+    background: rgb(255 255 255 / 0.94);
+  }
+  .hq.hq-dark .hq-glass,
+  html[data-hq-theme="dark"] .hq .hq-glass {
+    background: rgb(13 30 54 / 0.96);
+  }
+}
+
+/* The alerts card (alerts-bell.tsx): a soft rounded card, icon tiles with
+   a gentle top-lit gradient and inner bevel, and a round header button. */
+.hq-activity {
+  border-color: color-mix(in srgb, var(--hq-border) 80%, transparent);
+  background: var(--hq-card);
+  box-shadow: 0 12px 32px rgb(11 37 69 / 0.14);
+}
+
+/* Radix focuses the card when it opens; the public site's :focus-visible
+   rule would square its corners and ring it in ruby. Items keep their own focus. */
+.hq-activity:focus-visible {
+  border-radius: 20px;
+  outline: none;
+}
+
+.hq-tile {
+  border: 1px solid rgb(255 255 255 / 0.6);
+  background: linear-gradient(180deg, #f4f6fb 0%, #eef1f7 55%, #e6eaf2 100%);
+  box-shadow:
+    inset 1px 1px 2px rgb(255 255 255 / 0.8),
+    inset -1px -1px 2px rgb(140 155 185 / 0.22),
+    0 1px 2px rgb(11 37 69 / 0.06);
+}
+
+.hq-chip {
+  background: linear-gradient(135deg, rgb(91 116 160 / 0.85), rgb(11 37 69 / 0.85));
+}
+
+.hq.hq-dark .hq-activity,
+html[data-hq-theme="dark"] .hq .hq-activity {
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.5);
+}
+
+.hq.hq-dark .hq-tile,
+html[data-hq-theme="dark"] .hq .hq-tile {
+  border-color: rgb(255 255 255 / 0.08);
+  background: linear-gradient(180deg, #1c3354 0%, #152a46 55%, #0f2138 100%);
+  box-shadow:
+    inset 1px 1px 1px rgb(255 255 255 / 0.08),
+    inset -1px -1px 3px rgb(0 0 0 / 0.5);
+}
+
+.hq.hq-dark .hq-chip,
+html[data-hq-theme="dark"] .hq .hq-chip {
+  background: linear-gradient(135deg, #2c5288, #1b3a63);
+}
+
+/* Loading skeletons (hq-skeletons.tsx): a soft band sweeps across each
+   block, left to right. Transform only, so it stays smooth; readers who ask
+   for less motion get the still block. */
+.hq-bone {
+  position: relative;
+  overflow: hidden;
+  background: var(--hq-muted);
+}
+
+.hq-bone::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--hq-card) 70%, transparent) 50%,
+    transparent 100%
+  );
+  animation: hq-shimmer 1.4s ease-in-out infinite;
+}
+
+.hq.hq-dark .hq-bone::after,
+html[data-hq-theme="dark"] .hq .hq-bone::after {
+  background: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 0.07) 50%, transparent 100%);
+}
+
+@keyframes hq-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hq-bone::after {
+    animation: none;
+    display: none;
+  }
+}
+
+/* From Uiverse.io by andrew-demchenk0 - https://uiverse.io/andrew-demchenk0/honest-stingray-90
+   MIT License, Copyright (c) andrew-demchenk0 (A)
+   The light/dark switch in HQ's header (theme-switch.tsx), scaled to three
+   quarters of the original (64x34 to 48x26) with the same proportions,
+   colours and motion. Classes are prefixed so nothing else on the site can
+   collide with them. */
+.hq-theme-switch {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  width: 48px;
+  height: 26px;
+}
+
+.hq-theme-input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.hq-theme-slider {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  background-color: #73c0fc;
+  transition: 0.4s;
+  border-radius: 30px;
+}
+
+.hq-theme-slider::before {
+  position: absolute;
+  content: "";
+  height: 22px;
+  width: 22px;
+  border-radius: 20px;
+  left: 2px;
+  bottom: 2px;
+  z-index: 2;
+  background-color: #e8e8e8;
+  transition: 0.4s;
+}
+
+.hq-theme-sun svg {
+  position: absolute;
+  top: 4px;
+  left: 27px;
+  z-index: 1;
+  width: 18px;
+  height: 18px;
+  animation: hq-theme-rotate 15s linear infinite;
+  pointer-events: none;
+}
+
+.hq-theme-moon svg {
+  fill: #73c0fc;
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  z-index: 1;
+  width: 18px;
+  height: 18px;
+  animation: hq-theme-tilt 5s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes hq-theme-rotate {
+  0% {
+    transform: rotate(0);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes hq-theme-tilt {
+  0% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-10deg);
+  }
+  75% {
+    transform: rotate(10deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+.hq-theme-input:checked + .hq-theme-slider {
+  background-color: #183153;
+}
+
+.hq-theme-input:focus + .hq-theme-slider {
+  box-shadow: 0 0 1px #183153;
+}
+
+.hq-theme-input:focus-visible + .hq-theme-slider {
+  outline: 2px solid var(--hq-ring);
+  outline-offset: 2px;
+}
+
+.hq-theme-input:checked + .hq-theme-slider::before {
+  transform: translateX(22px);
+}
+
+/* In dark mode the night track needs a rim to stand off the navy header. */
+.hq.hq-dark .hq-theme-input:checked + .hq-theme-slider,
+html[data-hq-theme="dark"] .hq .hq-theme-input:checked + .hq-theme-slider {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hq-theme-sun svg,
+  .hq-theme-moon svg {
+    animation: none;
+  }
+  .hq-theme-slider,
+  .hq-theme-slider::before {
+    transition-duration: 0s;
+  }
+}
+
 /* HQ headline face. The variable is set by next/font on the .hq wrapper. */
 @theme inline {
   --font-news: var(--font-newsreader), Georgia, "Times New Roman", serif;
+}
+
+/* ---------------------------------------------------------------------------
+   HQ trend arrows (trend-icon.tsx): solid arrows with depth, not line icons.
+   A darker copy sits behind, nudged down-right, as the arrow's side; the face
+   has a light-to-dark gradient and a soft shadow. Up arrows lift and down
+   arrows drop while they pulse, so the direction reads in motion too.
+   Transform and opacity only; still for readers who ask for less motion.
+--------------------------------------------------------------------------- */
+
+.trend3d {
+  --t-light: #8fd1a5;
+  --t-mid: #3f9a62;
+  --t-dark: #22603b;
+  --t-side: #173f28;
+  position: relative;
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  filter: drop-shadow(0 1px 1.5px rgb(22 58 48 / 0.35));
+  animation: trend-lift 1.6s ease-in-out infinite;
+}
+
+.trend3d[data-trend="down"] {
+  --t-light: #f2a3ab;
+  --t-mid: #d0525f;
+  --t-dark: #9c2a37;
+  --t-side: #6a1822;
+  animation-name: trend-drop;
+}
+
+.trend3d::before,
+.trend3d::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(50% 0%, 100% 52%, 68% 52%, 68% 100%, 32% 100%, 32% 52%, 0% 52%);
+}
+
+.trend3d[data-trend="down"]::before,
+.trend3d[data-trend="down"]::after {
+  clip-path: polygon(50% 100%, 100% 48%, 68% 48%, 68% 0%, 32% 0%, 32% 48%, 0% 48%);
+}
+
+/* The side face: the extrusion that makes it read as solid. */
+.trend3d::before {
+  background: var(--t-side);
+  transform: translate(7%, 9%);
+}
+
+/* The front face, lit from the top left. */
+.trend3d::after {
+  background: linear-gradient(140deg, var(--t-light) 0%, var(--t-mid) 48%, var(--t-dark) 100%);
+}
+
+.trend3d[data-trend="flat"] {
+  animation: none;
+  filter: none;
+}
+
+.trend3d[data-trend="flat"]::before {
+  display: none;
+}
+
+.trend3d[data-trend="flat"]::after {
+  clip-path: inset(40% 10% 40% 10% round 2px);
+  background: var(--hq-muted-foreground, #566e65);
+}
+
+@keyframes trend-lift {
+  0%,
+  100% {
+    transform: translateY(8%);
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(-10%);
+    opacity: 0.55;
+  }
+}
+
+@keyframes trend-drop {
+  0%,
+  100% {
+    transform: translateY(-8%);
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(10%);
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trend3d {
+    animation: none;
+  }
 }
