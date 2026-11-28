@@ -5,7 +5,7 @@ import { bearerKey, hashKey, makeApiKey } from "../brands/keys";
 import { brandAccess, brandSlug, malaysiaDay } from "../brands/types";
 import { parseBrandForm } from "../brands/form";
 import { leanWord, presentArticle, presentInsight, presentStory } from "../brands/present";
-import { summariseUsage } from "../brands/usage";
+import { summariseUsage, windowStart } from "../brands/usage";
 import { RISK_DISCLAIMER } from "../brands/disclaimer";
 import { parseBriefTranslation, parseTranslation } from "../i18n/translate";
 import { ARTICLE_HEADINGS_MS, INSIGHT_HEADINGS_MS, headingMap } from "../i18n/headings";
@@ -351,5 +351,12 @@ describe("risk disclaimer", () => {
     expect(RISK_DISCLAIMER.en).toMatch(/lose/);
     expect(RISK_DISCLAIMER.ms).toMatch(/bukan nasihat kewangan/);
     expect(RISK_DISCLAIMER.ms).toMatch(/rugi/);
+  });
+});
+
+describe("windowStart", () => {
+  it("counts days back from today in Malaysia", () => {
+    expect(windowStart(1, new Date("2026-11-27T20:00:00Z"))).toBe("2026-11-28");
+    expect(windowStart(14, new Date("2026-11-28T04:00:00Z"))).toBe("2026-11-15");
   });
 });

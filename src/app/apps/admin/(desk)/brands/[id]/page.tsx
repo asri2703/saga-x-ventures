@@ -6,8 +6,7 @@ import { EditBrandForm, NewKeyForm } from "@/components/hq/brand-forms";
 import { SectionHead } from "@/components/hq/page-head";
 import { hqBase } from "@/lib/hq";
 import { listKeys, readBrand, readUsage } from "@/lib/brands/store";
-import { malaysiaDay } from "@/lib/brands/types";
-import { summariseUsage } from "@/lib/brands/usage";
+import { summariseUsage, windowStart } from "@/lib/brands/usage";
 import { deleteBrandAction, revokeKeyAction } from "../actions";
 
 /** One brand: its plan, its API keys and how much it has called. */
@@ -24,7 +23,7 @@ export default async function BrandPage(props: PageProps<"/apps/admin/brands/[id
   const { id } = await props.params;
   const [base, brand] = await Promise.all([hqBase(), readBrand(id).catch(() => null)]);
   if (!brand) notFound();
-  const since = malaysiaDay(new Date(Date.now() - 13 * 86_400_000));
+  const since = windowStart(14);
   const [keys, usage] = await Promise.all([listKeys(id), readUsage(since, id).catch(() => [])]);
   const summary = summariseUsage(usage);
 

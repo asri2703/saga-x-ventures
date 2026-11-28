@@ -3,8 +3,7 @@ import Link from "next/link";
 import { PageHead, SectionHead } from "@/components/hq/page-head";
 import { hqBase } from "@/lib/hq";
 import { listBrands, readUsage } from "@/lib/brands/store";
-import { malaysiaDay } from "@/lib/brands/types";
-import { summariseUsage } from "@/lib/brands/usage";
+import { summariseUsage, windowStart } from "@/lib/brands/usage";
 
 /** API calls across every brand: who calls, how much, and for what. */
 
@@ -13,7 +12,7 @@ export const metadata: Metadata = { title: "Usage" };
 
 export default async function UsagePage() {
   const base = await hqBase();
-  const since = malaysiaDay(new Date(Date.now() - 29 * 86_400_000));
+  const since = windowStart(30);
   let failed = false;
   let rows: Awaited<ReturnType<typeof readUsage>> = [];
   let names = new Map<string, string>();

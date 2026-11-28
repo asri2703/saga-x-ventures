@@ -20,3 +20,8 @@ export function summariseUsage(rows: Pick<UsageRow, "brand_id" | "day" | "endpoi
     byBrand: sorted(byBrand).map(([brandId, calls]) => ({ brandId, calls })),
   };
 }
+
+/** The first Malaysian day of a window ending today, `days` long. */
+export function windowStart(days: number, now: Date = new Date()): string {
+  return new Date(now.getTime() + 8 * 3_600_000 - (days - 1) * 86_400_000).toISOString().slice(0, 10);
+}
