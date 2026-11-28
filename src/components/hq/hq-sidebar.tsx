@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   Bell,
   ChartLine,
+  FileText,
   KeyRound,
   LayoutDashboard,
   Newspaper,
@@ -47,7 +48,10 @@ export const MAIN: NavItem[] = [
 ];
 
 /** Only for the signed-in admin: writing insights is not for every reader of HQ. */
-export const ADMIN_ITEMS: NavItem[] = [{ name: "Insights", href: "/insights", icon: NotebookPen }];
+export const ADMIN_ITEMS: NavItem[] = [
+  { name: "Insights", href: "/insights", icon: NotebookPen },
+  { name: "Articles", href: "/articles", icon: FileText },
+];
 
 export const SETTINGS: NavItem[] = [
   { name: "Alerts", href: "/alerts", icon: Bell },

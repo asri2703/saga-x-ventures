@@ -27,6 +27,15 @@ const retiredServicePaths = [
  */
 const APPS_HOST = "apps\\.(sagaxventures\\.com|localhost)";
 
+/** The Supabase project's host, for article pictures served from its Storage. */
+const SUPABASE_HOST = (() => {
+  try {
+    return new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").hostname;
+  } catch {
+    return "";
+  }
+})();
+
 const nextConfig: NextConfig = {
   /* Mastery Terminal's story photos are hotlinked from the libraries that
      supply them (Unsplash, Pexels, Wikimedia Commons), as their terms ask.
@@ -36,6 +45,10 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "images.unsplash.com" },
       { protocol: "https", hostname: "images.pexels.com" },
       { protocol: "https", hostname: "upload.wikimedia.org" },
+      // Article illustrations, drawn by AI and kept in Supabase Storage.
+      ...(SUPABASE_HOST
+        ? [{ protocol: "https" as const, hostname: SUPABASE_HOST, pathname: "/storage/v1/object/public/article-images/**" }]
+        : []),
     ],
   },
   async rewrites() {

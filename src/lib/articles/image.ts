@@ -1,0 +1,49 @@
+/**
+ * The article's illustration, drawn by an image model through Vercel AI
+ * Gateway. Every prompt carries the house style: an editorial illustration
+ * in Mastery's navy and gold, symbolic, with no people, logos or text, so a
+ * picture can never pass for a photograph of the real event.
+ *
+ * Auth: AI_GATEWAY_API_KEY, or the deployment's VERCEL_OIDC_TOKEN on Vercel.
+ */
+
+export const IMAGE_MODEL = "bfl/flux-2-pro";
+
+export const HOUSE_STYLE =
+  "Editorial illustration for a financial news site. Flat vector shapes with soft grain and gentle depth, deep navy (#0b2545) and warm gold (#d4a537) with muted accents, calm and clear composition, wide 16:9 framing. Symbolic only: no people, no faces, no hands, no logos, no flags with text, no letters, words or numbers anywhere in the image, not photorealistic.";
+
+export function illustrationPrompt(subject: string): string {
+  return `${subject.trim()}\n\n${HOUSE_STYLE}`;
+}
+
+export function gatewayToken(): string | null {
+  return process.env.AI_GATEWAY_API_KEY?.trim() || process.env.VERCEL_OIDC_TOKEN?.trim() || null;
+}
+
+export type Illustration = { bytes: Uint8Array; contentType: string; model: string };
+
+export async function drawIllustration(subject: string, token: string, model = IMAGE_MODEL): Promise<Illustration> {
+  const r = await fetch("https://ai-gateway.vercel.sh/v1/images/generations", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model,
+      prompt: illustrationPrompt(subject),
+      n: 1,
+      size: "1344x768",
+      response_format: "b64_json",
+      providerOptions: { blackForestLabs: { outputFormat: "jpeg" } },
+    }),
+    signal: AbortSignal.timeout(120_000),
+  });
+  if (!r.ok) {
+    // Status only: the gateway's message can echo account details.
+    throw new Error(`AI Gateway answered ${r.status}`);
+  }
+  const body = (await r.json()) as { data?: { b64_json?: string }[] };
+  const b64 = body.data?.[0]?.b64_json;
+  if (!b64) throw new Error("AI Gateway sent no image");
+  const bytes = Uint8Array.from(Buffer.from(b64, "base64"));
+  const png = bytes[0] === 0x89 && bytes[1] === 0x50;
+  return { bytes, contentType: png ? "image/png" : "image/jpeg", model };
+}
