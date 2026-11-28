@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { motion, MotionConfig } from "motion/react";
 import { ChevronRight } from "lucide-react";
@@ -8,13 +8,12 @@ import { COT_MARKETS } from "@/lib/cot/markets";
 import { CHART_SYMBOL, PLAIN_NAME } from "@/lib/terminal/direction";
 import { cn } from "@/lib/utils";
 import { InstrumentIcon } from "./instrument-icon";
-import { TradingViewEmbed } from "./tradingview-embed";
 import { TradingViewMini } from "./tradingview-mini";
 
 /**
  * The overview's markets card: a price chart for the picked instrument
- * (gold first) beside live quotes for gold, the dollar index and the seven
- * majors. Prices and charts are TradingView's free widgets, credited.
+ * (gold first), from TradingView's free widget with its credit, beside
+ * whatever the page puts next to it (the coming releases).
  */
 
 const INSTRUMENTS = ["XAUUSD", "DXY", "EURUSD", "GBPUSD", "USDJPY", "USDCHF", "AUDUSD", "USDCAD", "NZDUSD"] as const;
@@ -26,19 +25,7 @@ const RANGES = [
   { id: "12M", label: "1Y" },
 ] as const;
 
-const QUOTES = {
-  width: "100%",
-  height: "100%",
-  showSymbolLogo: true,
-  symbolsGroups: [
-    {
-      name: "Gold and FX",
-      symbols: INSTRUMENTS.map((s) => ({ name: CHART_SYMBOL[s], displayName: s === "XAUUSD" ? "Gold" : s === "DXY" ? "Dollar index" : s })),
-    },
-  ],
-};
-
-export function MarketsCard({ base, today }: { base: string; today: string }) {
+export function MarketsCard({ base, today, aside }: { base: string; today: string; aside?: ReactNode }) {
   const [range, setRange] = useState<(typeof RANGES)[number]["id"]>("1D");
   const [picked, setPicked] = useState<(typeof INSTRUMENTS)[number]>("XAUUSD");
   const cot = COT_MARKETS.find((m) => m.symbol === picked);
@@ -76,7 +63,7 @@ export function MarketsCard({ base, today }: { base: string; today: string }) {
           </div>
         </header>
 
-        <div className="grid border-t border-border lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+        <div className="grid border-t border-border lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
           <div className="flex min-w-0 flex-col gap-3 bg-muted/40 p-4 sm:p-5 lg:border-r lg:border-border">
             <div className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]" role="group" aria-label="Chart instrument">
               {INSTRUMENTS.map((s) => (
@@ -116,17 +103,7 @@ export function MarketsCard({ base, today }: { base: string; today: string }) {
             </div>
           </div>
 
-          <div className="flex min-w-0 flex-col">
-            <TradingViewEmbed widget="market-quotes" config={QUOTES} className="h-[470px]" />
-            <a
-              href="https://www.tradingview.com/"
-              rel="noopener nofollow"
-              target="_blank"
-              className="border-t border-border px-4 py-2 text-[11px] text-muted-foreground hover:text-foreground sm:px-5"
-            >
-              Live quotes by TradingView
-            </a>
-          </div>
+          {aside ? <div className="flex min-w-0 flex-col gap-3 p-4 sm:p-5">{aside}</div> : null}
         </div>
       </section>
     </MotionConfig>

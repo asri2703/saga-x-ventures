@@ -43,19 +43,19 @@ export function eventTime(at: Date): string {
 }
 
 /** The next few scheduled releases, soonest first, each with a live countdown. */
-export function ComingUp({ events, base }: { events: NextEvent[]; base: string }) {
+export function ComingUp({ events, base, stacked = false }: { events: NextEvent[]; base: string; stacked?: boolean }) {
   if (events.length === 0) {
     return <p className="text-sm text-muted-foreground">No scheduled US release in the next two weeks.</p>;
   }
   return (
-    <ol className="grid gap-3 sm:grid-cols-3">
+    <ol className={stacked ? "flex flex-col gap-2.5" : "grid gap-3 sm:grid-cols-3"}>
       {events.map((e) => {
         const Icon = EVENT_ICON[e.kind];
         return (
           <li key={`${e.kind}-${e.at.toISOString()}`}>
             <Link
               href={`${base}/macro/${EVENT_SERIES[e.kind]}`}
-              className="group flex h-full flex-col gap-2 rounded-xl border border-border bg-card p-4 transition-colors hover:border-foreground/30"
+              className={`group flex h-full flex-col gap-2 rounded-xl border border-border bg-card transition-colors hover:border-foreground/30 ${stacked ? "p-3.5" : "p-4"}`}
             >
               <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
                 <Icon className="size-3.5" aria-hidden /> {eventTime(e.at)} MYT

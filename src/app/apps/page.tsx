@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ago } from "@/components/hq/story-badges";
 import { BreakingBanner } from "@/components/hq/story-card";
@@ -101,12 +103,21 @@ export default async function Overview() {
         </Card>
       )}
 
-      <MarketsCard base={base} today={today} />
-
-      <section className="flex flex-col gap-3">
-        <SectionHead title="Coming up" href={`${base}/macro`} linkLabel="Economy" />
-        <ComingUp events={upcoming(new Date(now), 14).slice(0, 3)} base={base} />
-      </section>
+      <MarketsCard
+        base={base}
+        today={today}
+        aside={
+          <>
+            <div className="flex items-baseline justify-between gap-2">
+              <h3 className="font-news text-lg font-semibold">Coming up</h3>
+              <Link href={`${base}/macro`} className="inline-flex items-center text-sm font-semibold text-link hover:underline">
+                Economy <ChevronRight className="size-4" aria-hidden />
+              </Link>
+            </div>
+            <ComingUp events={upcoming(new Date(now), 21).slice(0, 4)} base={base} stacked />
+          </>
+        }
+      />
 
       <CotOverviewBlock views={cot} next={next} base={base} />
 
