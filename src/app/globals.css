@@ -3621,6 +3621,53 @@ html[data-hq-theme="dark"] .hq .hq-glass {
   }
 }
 
+/* The alerts card (alerts-bell.tsx): a soft rounded card, icon tiles with
+   a gentle top-lit gradient and inner bevel, and a round header button. */
+.hq-activity {
+  border-color: color-mix(in srgb, var(--hq-border) 80%, transparent);
+  background: var(--hq-card);
+  box-shadow: 0 12px 32px rgb(11 37 69 / 0.14);
+}
+
+/* Radix focuses the card when it opens; the public site's :focus-visible
+   rule would square its corners and ring it in ruby. Items keep their own focus. */
+.hq-activity:focus-visible {
+  border-radius: 20px;
+  outline: none;
+}
+
+.hq-tile {
+  border: 1px solid rgb(255 255 255 / 0.6);
+  background: linear-gradient(180deg, #f4f6fb 0%, #eef1f7 55%, #e6eaf2 100%);
+  box-shadow:
+    inset 1px 1px 2px rgb(255 255 255 / 0.8),
+    inset -1px -1px 2px rgb(140 155 185 / 0.22),
+    0 1px 2px rgb(11 37 69 / 0.06);
+}
+
+.hq-chip {
+  background: linear-gradient(135deg, rgb(91 116 160 / 0.85), rgb(11 37 69 / 0.85));
+}
+
+.hq.hq-dark .hq-activity,
+html[data-hq-theme="dark"] .hq .hq-activity {
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.5);
+}
+
+.hq.hq-dark .hq-tile,
+html[data-hq-theme="dark"] .hq .hq-tile {
+  border-color: rgb(255 255 255 / 0.08);
+  background: linear-gradient(180deg, #1c3354 0%, #152a46 55%, #0f2138 100%);
+  box-shadow:
+    inset 1px 1px 1px rgb(255 255 255 / 0.08),
+    inset -1px -1px 3px rgb(0 0 0 / 0.5);
+}
+
+.hq.hq-dark .hq-chip,
+html[data-hq-theme="dark"] .hq .hq-chip {
+  background: linear-gradient(135deg, #2c5288, #1b3a63);
+}
+
 /* Loading skeletons (hq-skeletons.tsx): a soft band sweeps across each
    block, left to right. Transform only, so it stays smooth; readers who ask
    for less motion get the still block. */

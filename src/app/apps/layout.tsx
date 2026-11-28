@@ -32,7 +32,8 @@ export const metadata: Metadata = {
 async function recentAlerts(): Promise<BellAlert[]> {
   if (!pushConfigured()) return [];
   try {
-    return (await readAlertLog(8)) as BellAlert[];
+    // Enough for the bell to count to 99+.
+    return (await readAlertLog(100)) as BellAlert[];
   } catch (error) {
     console.error("hq shell: could not read alerts", error);
     return [];
