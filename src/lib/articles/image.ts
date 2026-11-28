@@ -1,8 +1,9 @@
 /**
  * The article's illustration, drawn by an image model through Vercel AI
- * Gateway. Every prompt carries the house style: an editorial illustration
- * in Mastery's navy and gold, symbolic, with no people, logos or text, so a
- * picture can never pass for a photograph of the real event.
+ * Gateway. Every prompt carries the house style: a photorealistic 3D scene
+ * graded to Mastery's navy and gold, with no people, logos or text, and
+ * never the real event itself. Pages label it "AI illustration" so it is
+ * not mistaken for a news photograph.
  *
  * Auth: AI_GATEWAY_API_KEY, or the deployment's VERCEL_OIDC_TOKEN on Vercel.
  */
@@ -10,7 +11,7 @@
 export const IMAGE_MODEL = "bfl/flux-2-pro";
 
 export const HOUSE_STYLE =
-  "Rich editorial illustration for a financial news site, in the manner of a magazine cover painting: detailed, layered scene with foreground, midground and background, dramatic cinematic lighting, atmospheric haze, strong focal point, textured painterly finish with fine detail. Palette led by deep navy (#0b2545) and warm gold (#d4a537), with supporting colours the scene needs. Wide 16:9 framing. No identifiable people, no faces, no real public figures, no logos, no flags with text, no letters, words or numbers anywhere in the image, not a photograph.";
+  "Photorealistic 3D render for a financial news site: realistic materials and textures, physically based lighting, cinematic golden-hour or blue-hour light, shallow depth of field, high detail, a strong focal point with foreground, midground and background. Colour grade leans to deep navy (#0b2545) and warm gold (#d4a537). Wide 16:9 framing. A calm, representative scene, not a depiction of a specific real event: no damage, fire, explosions or disaster. No identifiable people, no faces, no real public figures, no logos, no flags with text, no letters, words or numbers anywhere in the image.";
 
 export function illustrationPrompt(subject: string): string {
   return `${subject.trim()}\n\n${HOUSE_STYLE}`;
