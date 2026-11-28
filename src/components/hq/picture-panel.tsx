@@ -12,7 +12,7 @@ import {
   pickPhotoAction,
   type PictureState,
   type SearchState,
-} from "@/app/apps/picture-actions";
+} from "@/app/apps/admin/picture-actions";
 import { MAX_UPLOAD_BYTES, pictureCaption, type PictureKind } from "@/lib/pictures/rules";
 import { cn } from "@/lib/utils";
 

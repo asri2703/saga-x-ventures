@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { Loader2, PenLine } from "lucide-react";
-import { draftAction, saveArticleAction, type ArticleState } from "@/app/apps/articles/actions";
+import { draftAction, saveArticleAction, type ArticleState } from "@/app/apps/admin/(desk)/articles/actions";
 import { ARTICLE_CATEGORIES, type ArticleBody } from "@/lib/articles/types";
 import { cn } from "@/lib/utils";
 

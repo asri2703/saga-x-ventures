@@ -5,13 +5,11 @@ import { usePathname } from "next/navigation";
 import {
   Bell,
   ChartLine,
-  FileText,
-  KeyRound,
   LayoutDashboard,
+  LogIn,
   Newspaper,
-  NotebookPen,
-  Radio,
   Scale,
+  ShieldCheck,
   type LucideIcon,
 } from "lucide-react";
 import { SettingsAccordion } from "./settings-accordion";
@@ -36,9 +34,9 @@ type NavItem = { name: string; href: string; icon: LucideIcon; soon?: boolean };
  * serves it without the prefix, so `base` is "" there and "/apps" on the main
  * domain; the layout works that out from the request host.
  *
- * The four main places sit at the top. Everything that sets the terminal up
- * rather than being read every day (alert choices, sources, API clients)
- * folds under Settings at the very bottom. New alerts arrive on the bell.
+ * The four main places sit at the top. Alert choices and the way into the
+ * admin desk (insights, articles, brands, API keys, sources) fold under
+ * Settings at the very bottom. New alerts arrive on the bell.
  */
 export const MAIN: NavItem[] = [
   { name: "Overview", href: "", icon: LayoutDashboard },
@@ -47,17 +45,15 @@ export const MAIN: NavItem[] = [
   { name: "Smart Money", href: "/cot", icon: Scale },
 ];
 
-/** Only for the signed-in admin: writing insights is not for every reader of HQ. */
-export const ADMIN_ITEMS: NavItem[] = [
-  { name: "Insights", href: "/insights", icon: NotebookPen },
-  { name: "Articles", href: "/articles", icon: FileText },
-];
-
-export const SETTINGS: NavItem[] = [
-  { name: "Alerts", href: "/alerts", icon: Bell },
-  { name: "Sources", href: "/sources", icon: Radio, soon: true },
-  { name: "API clients", href: "/clients", icon: KeyRound, soon: true },
-];
+/** Settings, with the admin desk for the signed-in admin and its sign-in for everyone else. */
+export function settingsFor(admin: boolean): NavItem[] {
+  return [
+    { name: "Alerts", href: "/alerts", icon: Bell },
+    admin
+      ? { name: "Admin", href: "/admin", icon: ShieldCheck }
+      : { name: "Admin sign in", href: "/admin/login", icon: LogIn },
+  ];
+}
 
 export function HqSidebar({ base, admin = false }: { base: string; admin?: boolean }) {
   const pathname = usePathname();
@@ -82,7 +78,7 @@ export function HqSidebar({ base, admin = false }: { base: string; admin?: boole
           <SidebarGroupLabel>Mastery Terminal</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {[...MAIN, ...(admin ? ADMIN_ITEMS : [])].map((item) => {
+              {MAIN.map((item) => {
                 const active = isActive(item.href);
                 return (
                   <SidebarMenuItem key={item.name}>
@@ -101,7 +97,7 @@ export function HqSidebar({ base, admin = false }: { base: string; admin?: boole
       </SidebarContent>
 
       <SidebarFooter className="gap-3 px-4 pb-4 group-data-[collapsible=icon]:px-2">
-        <SettingsAccordion items={SETTINGS} base={base} isActive={isActive} />
+        <SettingsAccordion items={settingsFor(admin)} base={base} isActive={isActive} />
         <p className="px-2 text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
           Internal preview. Not linked from the public site.
         </p>

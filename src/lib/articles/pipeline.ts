@@ -1,14 +1,16 @@
 import { upcoming } from "@/lib/macro/calendar";
 import { readStory, type FeedItem } from "@/lib/terminal/store";
+import { makeMalay } from "@/lib/i18n/content";
 import { drawPicture } from "@/lib/pictures/store";
 import { createArticle } from "./store";
 import { categoryFor, slugFor } from "./types";
 import { ARTICLE_MODEL, writeArticle, type StoryInput } from "./write";
 
 /**
- * From a wire story to a draft article with its picture. The text is saved
- * first; the picture follows, and if drawing it fails the draft keeps no
- * picture and says why, so Asri can try again from its page.
+ * From a wire story to a draft article with its picture and Malay version.
+ * The English is saved first; the picture and the Malay follow side by side,
+ * and if either fails the draft keeps going and says why, so Asri can try
+ * again from its page.
  */
 
 const KL = "Asia/Kuala_Lumpur";
@@ -52,5 +54,10 @@ export async function draftFromStory(storyId: string): Promise<DraftResult> {
     model: ARTICLE_MODEL,
     image_model: null,
   });
-  return { ok: true, id, imageError: await drawPicture("article", id, article.imagePrompt) };
+  // Picture and Malay version side by side; neither failing loses the draft.
+  const [imageError] = await Promise.all([
+    drawPicture("article", id, article.imagePrompt),
+    makeMalay("article", id).catch((e) => console.error("articles: Malay version failed", e)),
+  ]);
+  return { ok: true, id, imageError };
 }
