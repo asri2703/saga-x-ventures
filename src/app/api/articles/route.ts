@@ -1,6 +1,7 @@
 import { authorised } from "@/lib/record-feed";
 import { listArticles } from "@/lib/articles/store";
 import { ARTICLE_CATEGORIES, isArticleCategory } from "@/lib/articles/types";
+import { pictureCaption } from "@/lib/pictures/rules";
 
 /**
  * Published articles, for Mastery Signal's server to read and show its
@@ -11,8 +12,9 @@ import { ARTICLE_CATEGORIES, isArticleCategory } from "@/lib/articles/types";
  *
  * `limit` 1 to 100 (default 20), optional `category` (gold, currencies,
  * economy, central-banks, geopolitics, trade, energy), optional `slug` for
- * one article. Newest published first. Pictures are AI illustrations and
- * carry image_credit "AI illustration" for the reader.
+ * one article. Newest published first. Pictures are AI illustrations,
+ * uploads or library photos; image_credit is the line to print under one
+ * and image_link, when set, is where the credit should link.
  */
 
 export const dynamic = "force-dynamic";
@@ -42,7 +44,8 @@ export async function GET(request: Request): Promise<Response> {
       sections: r.body.sections,
       image_url: r.image_url,
       image_alt: r.image_alt,
-      image_credit: r.image_url ? "AI illustration" : null,
+      image_credit: r.image_url ? pictureCaption(r.image_source ?? "ai", r.image_credit) : null,
+      image_link: r.image_url ? r.image_link : null,
       published_at: r.published_at,
       updated_at: r.updated_at,
     }));

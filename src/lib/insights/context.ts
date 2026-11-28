@@ -44,15 +44,15 @@ function when(iso: string): string {
 
 const signed = (n: number) => `${n > 0 ? "+" : ""}${n.toLocaleString("en-US")}`;
 
-const CALL = { up: "UP (bullish for gold)", down: "DOWN (bearish for gold)", flat: "SIDEWAYS (no clear direction)" };
+const CALL = { up: "UP (gold higher)", down: "DOWN (gold lower)", flat: "SIDEWAYS (no clear direction)" };
 
 /** The context as numbered blocks of plain facts, for the writer's prompt. */
 export function contextText(ctx: InsightContext): string {
   const out: string[] = [];
   out.push(`TOPIC: ${ctx.topic.name}`);
   out.push(`AS OF: ${when(ctx.asOf)} Malaysia time`);
-  out.push(`ASRI'S CALL ON GOLD: ${CALL[ctx.call.direction]}`);
-  out.push(`ASRI'S NOTES: ${ctx.call.notes?.trim() || "(none)"}`);
+  out.push(`OUR CALL ON GOLD: ${CALL[ctx.call.direction]}`);
+  out.push(`OUR NOTES: ${ctx.call.notes?.trim() || "(none)"}`);
 
   out.push("", "LATEST DATA:");
   if (ctx.series.length === 0) out.push("- (no series for this topic)");

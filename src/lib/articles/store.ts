@@ -2,8 +2,7 @@ import { serviceClient } from "@/lib/supabase";
 import type { Article, ArticleBody, ArticleCategory } from "./types";
 
 const COLUMNS =
-  "id, slug, category, title, body, image_url, image_prompt, image_alt, story_id, model, image_model, status, created_at, updated_at, published_at";
-const BUCKET = "article-images";
+  "id, slug, category, title, body, image_url, image_prompt, image_alt, story_id, model, image_model, image_source, image_credit, image_link, status, created_at, updated_at, published_at";
 
 export async function listArticles(opts: { publishedOnly?: boolean; limit?: number; category?: ArticleCategory } = {}) {
   let query = serviceClient()
@@ -72,12 +71,4 @@ export async function setArticleStatus(id: string, status: Article["status"]): P
 export async function deleteArticle(id: string): Promise<void> {
   const { error } = await serviceClient().from("articles").delete().eq("id", id);
   if (error) throw error;
-}
-
-/** Stores an illustration in the public bucket and returns its URL. */
-export async function uploadImage(path: string, bytes: Uint8Array, contentType: string): Promise<string> {
-  const storage = serviceClient().storage.from(BUCKET);
-  const { error } = await storage.upload(path, bytes, { contentType, upsert: true, cacheControl: "31536000" });
-  if (error) throw error;
-  return storage.getPublicUrl(path).data.publicUrl;
 }

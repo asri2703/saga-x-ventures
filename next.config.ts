@@ -37,6 +37,11 @@ const SUPABASE_HOST = (() => {
 })();
 
 const nextConfig: NextConfig = {
+  /* Photo uploads for articles and insights go through a server action.
+     4 MB photos plus the form; Vercel functions take up to 4.5 MB. */
+  experimental: {
+    serverActions: { bodySizeLimit: "4.5mb" },
+  },
   /* Mastery Terminal's story photos are hotlinked from the libraries that
      supply them (Unsplash, Pexels, Wikimedia Commons), as their terms ask.
      Nothing else is loaded from another origin. */

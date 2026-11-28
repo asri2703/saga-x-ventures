@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ArrowLeft, ImageOff } from "lucide-react";
-import { ArticleEditForm, RedrawForm } from "@/components/hq/article-forms";
+import { ArrowLeft } from "lucide-react";
+import { ArticleEditForm } from "@/components/hq/article-forms";
+import { PictureFigure, PicturePanel } from "@/components/hq/picture-panel";
 import { hqBase } from "@/lib/hq";
 import { isAdmin } from "@/lib/hq-admin";
 import { readArticle } from "@/lib/articles/store";
 import { ARTICLE_CATEGORIES } from "@/lib/articles/types";
+import { photoQuery } from "@/lib/pictures/rules";
 import { deleteArticleAction, publishArticleAction } from "../actions";
 
 /** One article as members will read it, with edit, picture, publish and delete. Admin only. */
@@ -73,18 +74,13 @@ export default async function ArticlePage(props: PageProps<"/apps/articles/[id]"
       </div>
 
       <article className="flex flex-col gap-5">
-        <figure className="flex flex-col gap-1.5">
-          <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl bg-muted">
-            {item.image_url ? (
-              <Image src={item.image_url} alt={item.image_alt ?? ""} fill priority sizes="(min-width: 768px) 768px, 100vw" className="object-cover" />
-            ) : (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-sm text-muted-foreground">
-                <ImageOff className="size-6" aria-hidden /> No picture yet. Draw one below.
-              </div>
-            )}
-          </div>
-          {item.image_url ? <figcaption className="text-xs text-muted-foreground">AI illustration</figcaption> : null}
-        </figure>
+        <PictureFigure
+          url={item.image_url}
+          alt={item.image_alt}
+          source={item.image_source}
+          credit={item.image_credit}
+          link={item.image_link}
+        />
         <header className="flex flex-col gap-3 border-b border-border pb-5">
           <p className="text-xs font-semibold text-link">
             {ARTICLE_CATEGORIES[item.category] ?? item.category}
@@ -100,13 +96,19 @@ export default async function ArticlePage(props: PageProps<"/apps/articles/[id]"
           </section>
         ))}
         <p className="border-t border-border pt-4 text-xs text-muted-foreground">
-          Ditulis dengan bantuan AI berdasarkan laporan media dan data HQ. Untuk pendidikan, bukan nasihat kewangan.
+          Written with AI from news reports and HQ&apos;s data. For education, not financial advice.
         </p>
       </article>
 
       <section className="flex flex-col gap-3">
         <h2 className="font-news text-xl font-semibold">Picture</h2>
-        <RedrawForm id={item.id} prompt={item.image_prompt ?? ""} />
+        <PicturePanel
+          kind="article"
+          id={item.id}
+          prompt={item.image_prompt ?? ""}
+          query={photoQuery(item.title)}
+          hasPicture={Boolean(item.image_url)}
+        />
       </section>
 
       <section className="flex flex-col gap-3">

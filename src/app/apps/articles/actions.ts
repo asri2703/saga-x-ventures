@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { hqBase } from "@/lib/hq";
 import { requireAdmin } from "@/lib/hq-admin";
-import { draftFromStory, redrawPicture } from "@/lib/articles/pipeline";
+import { draftFromStory } from "@/lib/articles/pipeline";
 import { deleteArticle, setArticleStatus, updateArticle } from "@/lib/articles/store";
 import { isArticleCategory } from "@/lib/articles/types";
 
@@ -60,21 +60,6 @@ export async function saveArticleAction(_prev: ArticleState, form: FormData): Pr
   }
   revalidatePath(`/apps/articles/${id}`);
   return { error: null, note: "Saved" };
-}
-
-export async function redrawAction(_prev: ArticleState, form: FormData): Promise<ArticleState> {
-  await requireAdmin();
-  const id = text(form, "id");
-  const prompt = text(form, "prompt").trim().slice(0, 1200);
-  try {
-    const problem = await redrawPicture(id, prompt);
-    if (problem) return { error: problem };
-  } catch (error) {
-    console.error("articles: could not redraw", error);
-    return { error: "Could not draw the picture just now. Try again." };
-  }
-  revalidatePath(`/apps/articles/${id}`);
-  return { error: null, note: "New picture drawn" };
 }
 
 export async function publishArticleAction(form: FormData): Promise<void> {

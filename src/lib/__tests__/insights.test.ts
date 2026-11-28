@@ -29,8 +29,9 @@ const CTX: InsightContext = {
 
 describe("contextText", () => {
   const text = contextText(CTX);
-  it("states the call and the notes as Asri gave them", () => {
-    expect(text).toContain("ASRI'S CALL ON GOLD: DOWN (bearish for gold)");
+  it("states the call and the notes as given, without a name", () => {
+    expect(text).toContain("OUR CALL ON GOLD: DOWN (gold lower)");
+    expect(text).not.toMatch(/asri|bearish for gold|bullish for gold/i);
     expect(text).toContain("Sell rallies 3680, risk is a weak print");
   });
   it("lists releases with units, Saga's estimate and the next release in Malaysia time", () => {
@@ -45,7 +46,7 @@ describe("contextText", () => {
   });
   it("says so when there are no notes or stories", () => {
     const empty = contextText({ ...CTX, call: { direction: "flat", notes: null }, news: [], cot: [] });
-    expect(empty).toContain("ASRI'S NOTES: (none)");
+    expect(empty).toContain("OUR NOTES: (none)");
     expect(empty).toContain("(none in the last 30 days)");
     expect(empty).toContain("(no COT data)");
   });
@@ -53,8 +54,9 @@ describe("contextText", () => {
 
 describe("insightPrompt", () => {
   it("asks for the language's own headings", () => {
-    expect(insightPrompt("en")).toContain('"Our call"');
-    expect(insightPrompt("ms")).toContain('"Pandangan kami"');
+    expect(insightPrompt("en")).toContain('"Market prediction"');
+    expect(insightPrompt("ms")).toContain('"Ramalan pasaran"');
+    expect(insightPrompt("en")).not.toMatch(/Asri/);
     expect(insightPrompt("ms")).toContain("Bahasa Melayu");
   });
 });
@@ -69,7 +71,7 @@ describe("parseInsightReply", () => {
     expect(parsed?.body.sections).toHaveLength(7);
   });
   it("refuses an article without the call", () => {
-    const noCall = JSON.stringify({ title: "x", summary: "y", sections: sections.filter((s) => s.heading !== "Our call") });
+    const noCall = JSON.stringify({ title: "x", summary: "y", sections: sections.filter((s) => s.heading !== "Market prediction") });
     expect(parseInsightReply(noCall, "en")).toBeNull();
   });
   it("refuses broken or empty answers", () => {

@@ -1,7 +1,7 @@
 import { upcoming } from "@/lib/macro/calendar";
 import { readStory, type FeedItem } from "@/lib/terminal/store";
-import { drawIllustration, gatewayToken } from "./image";
-import { createArticle, readArticle, updateArticle, uploadImage } from "./store";
+import { drawPicture } from "@/lib/pictures/store";
+import { createArticle } from "./store";
 import { categoryFor, slugFor } from "./types";
 import { ARTICLE_MODEL, writeArticle, type StoryInput } from "./write";
 
@@ -30,22 +30,6 @@ export function storyInput(story: FeedItem, now: Date): StoryInput {
 
 export type DraftResult = { ok: true; id: string; imageError: string | null } | { ok: false; error: string };
 
-async function attachPicture(id: string, prompt: string): Promise<string | null> {
-  const token = await gatewayToken();
-  if (!token) return "AI_GATEWAY_API_KEY is not set, so no picture was drawn.";
-  try {
-    const picture = await drawIllustration(prompt, token);
-    const ext = picture.contentType === "image/png" ? "png" : "jpg";
-    const url = await uploadImage(`${id}/${Date.now()}.${ext}`, picture.bytes, picture.contentType);
-    await updateArticle(id, { image_url: url, image_model: picture.model });
-    return null;
-  } catch (error) {
-    console.error("articles: picture failed", error);
-    // Our own gateway messages carry only a status code, so they are safe to show.
-    const why = error instanceof Error && error.message.startsWith("AI Gateway") ? ` (${error.message})` : "";
-    return `The picture could not be drawn just now${why}. Try again from the article.`;
-  }
-}
 
 export async function draftFromStory(storyId: string): Promise<DraftResult> {
   const apiKey = process.env.ANTHROPIC_API_KEY;
@@ -68,14 +52,5 @@ export async function draftFromStory(storyId: string): Promise<DraftResult> {
     model: ARTICLE_MODEL,
     image_model: null,
   });
-  return { ok: true, id, imageError: await attachPicture(id, article.imagePrompt) };
-}
-
-export async function redrawPicture(id: string, prompt?: string): Promise<string | null> {
-  const article = await readArticle(id);
-  if (!article) return "That article no longer exists.";
-  const subject = prompt?.trim() || article.image_prompt;
-  if (!subject) return "There is no picture prompt to draw from.";
-  if (prompt?.trim()) await updateArticle(id, { image_prompt: subject });
-  return attachPicture(id, subject);
+  return { ok: true, id, imageError: await drawPicture("article", id, article.imagePrompt) };
 }

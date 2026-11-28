@@ -2,25 +2,34 @@ import { contextText, type InsightContext } from "./context";
 import type { InsightBody, Language } from "./topics";
 
 /**
- * Writes an insight: Asri gives the topic and his call on gold, Sonnet writes
- * the article around it from HQ's data. The call is his and stays his; the
- * writer explains it and names what could prove it wrong, and may state only
- * numbers that are in the data it was given.
+ * Writes an insight: Asri gives the topic and the call on gold, Sonnet writes
+ * the article around it from HQ's data. The call stays as given; the writer
+ * explains it as "our analysis", names what could prove it wrong, and may
+ * state only numbers that are in the data it was given. The call itself goes
+ * last, as the Market prediction, which the page shows in a box: readers who
+ * only want the direction find it without reading the rest.
  */
 
 export const INSIGHT_MODEL = "claude-sonnet-5-5";
 
 export const HEADINGS = {
-  en: ["What the data says", "What the market expects", "What the news is saying", "Smart money", "Our call", "Risks to the call", "What to watch"],
-  ms: ["Apa kata data", "Jangkaan pasaran", "Apa kata berita", "Smart money", "Pandangan kami", "Risiko pandangan ini", "Apa perlu diperhati"],
+  en: ["What the data says", "What the market expects", "What the news is saying", "Smart money", "Risks to this view", "What to watch", "Market prediction"],
+  ms: ["Apa kata data", "Jangkaan pasaran", "Apa kata berita", "Smart money", "Risiko pandangan ini", "Apa perlu diperhati", "Ramalan pasaran"],
 } as const;
+
+/** The section the page lifts into the prediction box; older drafts used "Our call". */
+export const PREDICTION_HEADINGS = ["Market prediction", "Ramalan pasaran", "Our call", "Pandangan kami"];
+
+export function isPredictionHeading(heading: string): boolean {
+  return PREDICTION_HEADINGS.includes(heading.trim());
+}
 
 export function insightPrompt(language: Language): string {
   const lang = language === "ms" ? "Bahasa Melayu (Malaysian, natural and clear; keep market terms like NFP, CPI, Fed, yield in English)" : "plain English";
   const headings = HEADINGS[language].map((h, i) => `${i + 1}. "${h}"`).join("\n");
   return `You write market insights for Mastery Signal members, who trade gold (XAUUSD) and the major forex pairs. Write in ${lang}.
 
-You get a block of DATA from HQ (official releases, Saga's own estimates, the next release time, the Fed's lean, the news wire and CFTC positioning) and ASRI'S CALL on gold. Asri is the analyst; the call is his.
+You get a block of DATA from HQ (official releases, Saga's own estimates, the next release time, the Fed's lean, the news wire and CFTC positioning) and OUR CALL on gold. Write as Mastery Signal's analysis team: "we", "our analysis". Never name the analyst or any person on the team.
 
 Write one article with these sections, in this order and with exactly these headings:
 ${headings}
@@ -28,9 +37,11 @@ ${headings}
 Rules:
 - Every number, date and fact must come from DATA. Never invent figures, forecasts, consensus numbers, prices, quotes or events. If something is not in DATA, do not mention it.
 - "Saga estimate" is our own estimate, not the market consensus; call it that.
-- Keep Asri's call exactly as given in "Our call", and explain it with the data. Never change or soften it.
-- Where the data points the other way, say so plainly in "Risks to the call". Do not hide it.
-- Price levels, entries or targets appear only if Asri's notes give them; repeat them exactly, never add new ones.
+- Keep the call exactly as given, and explain it with the data. Never change or soften it.
+- Where the data points the other way, say so plainly in "${HEADINGS[language][4]}". Do not hide it.
+- "${HEADINGS[language][6]}" comes last and is short: one sentence that states the direction for gold plainly (up, down or sideways), then one sentence with the main reason. A reader who reads only this section must know the direction.
+- Price levels, entries or targets appear only if OUR NOTES give them; repeat them exactly, never add new ones.
+- Never use the words "bullish" or "bearish"; say up, down or sideways.
 - Times are Malaysia time.
 - Short paragraphs, two to four sentences each section. No bullet lists, no emojis, no hype.
 
@@ -65,7 +76,7 @@ export function parseInsightReply(text: string, language: Language): ParsedInsig
     }))
     .filter((s) => s.heading && s.text);
   // The call must be there, under its own heading.
-  if (!sections.some((s) => s.heading === HEADINGS[language][4])) return null;
+  if (!sections.some((s) => s.heading === HEADINGS[language][6])) return null;
   return { title, body: { summary, sections } };
 }
 

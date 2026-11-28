@@ -2,13 +2,8 @@
 
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
-import { ImageIcon, Loader2, PenLine } from "lucide-react";
-import {
-  draftAction,
-  redrawAction,
-  saveArticleAction,
-  type ArticleState,
-} from "@/app/apps/articles/actions";
+import { Loader2, PenLine } from "lucide-react";
+import { draftAction, saveArticleAction, type ArticleState } from "@/app/apps/articles/actions";
 import { ARTICLE_CATEGORIES, type ArticleBody } from "@/lib/articles/types";
 import { cn } from "@/lib/utils";
 
@@ -112,28 +107,6 @@ export function ArticleEditForm({
       </label>
       <div className="flex items-center gap-3">
         <Submit busy="Saving">Save changes</Submit>
-        <Message state={state} />
-      </div>
-    </form>
-  );
-}
-
-export function RedrawForm({ id, prompt }: { id: string; prompt: string }) {
-  const [state, action] = useActionState(redrawAction, START);
-  return (
-    <form action={action} className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:p-5">
-      <input type="hidden" name="id" value={id} />
-      <label className="flex flex-col gap-1.5 text-sm font-medium">
-        What the picture shows
-        <textarea name="prompt" defaultValue={prompt} rows={3} maxLength={1200} className={field} />
-      </label>
-      <p className="text-xs text-muted-foreground">
-        The house style is added for you: navy and gold editorial illustration, no people, logos or text.
-      </p>
-      <div className="flex items-center gap-3">
-        <Submit busy="Drawing, about 20 seconds" quiet>
-          <ImageIcon className="size-4" aria-hidden /> Draw a new picture
-        </Submit>
         <Message state={state} />
       </div>
     </form>

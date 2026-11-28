@@ -58,6 +58,9 @@ export type Article = {
   story_id: string | null;
   model: string | null;
   image_model: string | null;
+  image_source: "ai" | "upload" | "unsplash" | "pexels" | "wikimedia" | null;
+  image_credit: string | null;
+  image_link: string | null;
   status: "draft" | "published";
   created_at: string;
   updated_at: string;

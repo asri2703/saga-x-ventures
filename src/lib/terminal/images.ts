@@ -39,12 +39,13 @@ export function creditLine(credit: string, source: string | null): string {
 
 /* ---------------------------------- Unsplash ---------------------------------- */
 
-/** Picks the first usable landscape result from a search response. */
-export function parseUnsplashSearch(
-  body: unknown,
-): (Omit<StoryImage, "source"> & { downloadLocation: string }) | null {
+type UnsplashHit = Omit<StoryImage, "source"> & { downloadLocation: string; thumb: string };
+
+/** Every usable landscape result from a search response, in order. */
+export function parseUnsplashList(body: unknown): UnsplashHit[] {
   const results = (body as { results?: unknown })?.results;
-  if (!Array.isArray(results)) return null;
+  if (!Array.isArray(results)) return [];
+  const out: UnsplashHit[] = [];
   for (const r of results as Record<string, unknown>[]) {
     const urls = r.urls as Record<string, unknown> | undefined;
     const user = r.user as Record<string, unknown> | undefined;
@@ -55,15 +56,24 @@ export function parseUnsplashSearch(
     const profile = typeof userLinks?.html === "string" ? userLinks.html : "";
     const download = typeof links?.download_location === "string" ? links.download_location : "";
     if (!raw.startsWith("https://images.unsplash.com/") || !name || !profile) continue;
-    return {
+    const join = raw.includes("?") ? "&" : "?";
+    out.push({
       // Sized by Unsplash's image service rather than downloaded and resized.
-      url: `${raw}${raw.includes("?") ? "&" : "?"}w=1200&h=675&fit=crop&auto=format&q=75`,
+      url: `${raw}${join}w=1200&h=675&fit=crop&auto=format&q=75`,
+      thumb: `${raw}${join}w=400&h=225&fit=crop&auto=format&q=60`,
       credit: name,
       link: `${profile}?${UTM}`,
       downloadLocation: download,
-    };
+    });
   }
-  return null;
+  return out;
+}
+
+/** Picks the first usable landscape result from a search response. */
+export function parseUnsplashSearch(body: unknown): (Omit<StoryImage, "source"> & { downloadLocation: string }) | null {
+  const first = parseUnsplashList(body)[0];
+  if (!first) return null;
+  return { url: first.url, credit: first.credit, link: first.link, downloadLocation: first.downloadLocation };
 }
 
 async function fromUnsplash(query: string, accessKey: string): Promise<StoryImage | null> {
@@ -89,18 +99,25 @@ async function fromUnsplash(query: string, accessKey: string): Promise<StoryImag
 
 /* ----------------------------------- Pexels ----------------------------------- */
 
-export function parsePexelsSearch(body: unknown): StoryImage | null {
+export function parsePexelsList(body: unknown): (StoryImage & { thumb: string })[] {
   const photos = (body as { photos?: unknown })?.photos;
-  if (!Array.isArray(photos)) return null;
+  if (!Array.isArray(photos)) return [];
+  const out: (StoryImage & { thumb: string })[] = [];
   for (const p of photos as Record<string, unknown>[]) {
     const src = p.src as Record<string, unknown> | undefined;
     const url = typeof src?.landscape === "string" ? src.landscape : typeof src?.large === "string" ? src.large : "";
     const name = typeof p.photographer === "string" ? p.photographer : "";
     const page = typeof p.url === "string" ? p.url : "";
     if (!url.startsWith("https://images.pexels.com/") || !name || !page) continue;
-    return { url, credit: name, link: page, source: "pexels" };
+    const thumb = typeof src?.medium === "string" && src.medium.startsWith("https://images.pexels.com/") ? src.medium : url;
+    out.push({ url, thumb, credit: name, link: page, source: "pexels" });
   }
-  return null;
+  return out;
+}
+
+export function parsePexelsSearch(body: unknown): StoryImage | null {
+  const first = parsePexelsList(body)[0];
+  return first ? { url: first.url, credit: first.credit, link: first.link, source: first.source } : null;
 }
 
 async function fromPexels(query: string, key: string): Promise<StoryImage | null> {
@@ -122,9 +139,10 @@ function stripTags(html: string): string {
   return html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 }
 
-export function parseCommonsSearch(body: unknown): StoryImage | null {
+export function parseCommonsList(body: unknown): StoryImage[] {
   const pages = (body as { query?: { pages?: Record<string, unknown> } })?.query?.pages;
-  if (!pages || typeof pages !== "object") return null;
+  if (!pages || typeof pages !== "object") return [];
+  const out: StoryImage[] = [];
   const list = Object.values(pages) as Record<string, unknown>[];
   list.sort((a, b) => Number(a.index ?? 0) - Number(b.index ?? 0));
   for (const p of list) {
@@ -140,14 +158,18 @@ export function parseCommonsSearch(body: unknown): StoryImage | null {
     if (!FREE_LICENCE.test(licence) || !url.startsWith("https://upload.wikimedia.org/") || !page) continue;
     // Landscape only: a portrait photo cropped to 16:9 loses its subject.
     if (!width || !height || width / height < 1.2) continue;
-    return {
+    out.push({
       url,
       credit: `${artist || "Unknown author"} / Wikimedia Commons, ${licence}`,
       link: page,
       source: "wikimedia",
-    };
+    });
   }
-  return null;
+  return out;
+}
+
+export function parseCommonsSearch(body: unknown): StoryImage | null {
+  return parseCommonsList(body)[0] ?? null;
 }
 
 async function fromCommons(query: string): Promise<StoryImage | null> {
@@ -170,6 +192,88 @@ async function fromCommons(query: string): Promise<StoryImage | null> {
   });
   if (!r.ok) throw new Error(`Wikimedia answered ${r.status}`);
   return parseCommonsSearch(await r.json());
+}
+
+/* ----------------------------- Picker (HQ pictures) ---------------------------- */
+
+/** One photo the picker can offer: full URL, a small preview, and its credit. */
+export type PhotoOption = StoryImage & { thumb: string; downloadLocation?: string };
+
+/**
+ * Several photos for a query from every library with a key, Unsplash first,
+ * for Asri to choose from. A library that fails is skipped.
+ */
+export async function searchPhotos(query: string, keys: ImageKeys, perLibrary = 6): Promise<PhotoOption[]> {
+  const q = query.trim().slice(0, 100);
+  if (!q) return [];
+  const jobs: Promise<PhotoOption[]>[] = [];
+  if (keys.unsplash) {
+    const params = new URLSearchParams({ query: q, orientation: "landscape", per_page: String(perLibrary), content_filter: "high" });
+    jobs.push(
+      fetch(`https://api.unsplash.com/search/photos?${params}`, {
+        headers: { Authorization: `Client-ID ${keys.unsplash}`, "Accept-Version": "v1" },
+        signal: AbortSignal.timeout(10_000),
+        cache: "no-store",
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((b) => parseUnsplashList(b).map((h) => ({ ...h, source: "unsplash" as const }))),
+    );
+  }
+  if (keys.pexels) {
+    const params = new URLSearchParams({ query: q, orientation: "landscape", per_page: String(perLibrary) });
+    jobs.push(
+      fetch(`https://api.pexels.com/v1/search?${params}`, {
+        headers: { Authorization: keys.pexels },
+        signal: AbortSignal.timeout(10_000),
+        cache: "no-store",
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((b) => parsePexelsList(b)),
+    );
+  }
+  const params = new URLSearchParams({
+    action: "query",
+    format: "json",
+    generator: "search",
+    gsrsearch: `filetype:bitmap ${q}`,
+    gsrnamespace: "6",
+    gsrlimit: String(perLibrary * 2),
+    prop: "imageinfo",
+    iiprop: "url|extmetadata|size",
+    iiurlwidth: "1200",
+    origin: "*",
+  });
+  jobs.push(
+    fetch(`https://commons.wikimedia.org/w/api.php?${params}`, {
+      headers: { "User-Agent": UA },
+      signal: AbortSignal.timeout(10_000),
+      cache: "no-store",
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((b) => parseCommonsList(b).slice(0, perLibrary).map((h) => ({ ...h, thumb: h.url }))),
+  );
+  const settled = await Promise.allSettled(jobs);
+  return settled.flatMap((s) => (s.status === "fulfilled" ? s.value : []));
+}
+
+/** Where a picked photo may be hotlinked from; anything else is refused. */
+export function isLibraryUrl(url: string, source: string): boolean {
+  const host = source === "unsplash" ? "images.unsplash.com" : source === "pexels" ? "images.pexels.com" : source === "wikimedia" ? "upload.wikimedia.org" : "";
+  try {
+    const u = new URL(url);
+    return Boolean(host) && u.protocol === "https:" && u.hostname === host;
+  } catch {
+    return false;
+  }
+}
+
+/** Tells Unsplash a photo was used, as its API guidelines require. */
+export async function pingUnsplashDownload(downloadLocation: string, accessKey: string): Promise<void> {
+  if (!downloadLocation.startsWith("https://api.unsplash.com/")) return;
+  await fetch(downloadLocation, {
+    headers: { Authorization: `Client-ID ${accessKey}` },
+    signal: AbortSignal.timeout(5_000),
+  }).catch(() => undefined);
 }
 
 /* ------------------------------------ Chain ----------------------------------- */
