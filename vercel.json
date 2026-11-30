@@ -21,6 +21,14 @@
     {
       "path": "/api/cot/refresh",
       "schedule": "40 1 * * 2-6"
+    },
+    {
+      "path": "/api/insights/prepare",
+      "schedule": "30 14 * * *"
+    },
+    {
+      "path": "/api/insights/prepare",
+      "schedule": "0 23 * * *"
     }
   ]
 }

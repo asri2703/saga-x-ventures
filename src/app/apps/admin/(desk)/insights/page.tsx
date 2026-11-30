@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHead, SectionHead } from "@/components/hq/page-head";
 import { Composer } from "@/components/hq/insight-forms";
+import { CircleDashed } from "lucide-react";
 import { ago } from "@/components/hq/story-badges";
 import { TrendIcon } from "@/components/hq/trend-icon";
 import { hqBase } from "@/lib/hq";
@@ -60,7 +61,11 @@ export default async function InsightsPage() {
             {data.items.map((item) => (
               <li key={item.id}>
                 <Link href={`${base}/admin/insights/${item.id}`} className="group flex items-start gap-3 py-3.5">
-                  <TrendIcon trend={item.direction} className="mt-0.5 size-5" label={`gold ${item.direction}`} />
+                  {item.direction ? (
+                    <TrendIcon trend={item.direction} className="mt-0.5 size-5" label={`gold ${item.direction}`} />
+                  ) : (
+                    <CircleDashed className="mt-0.5 size-5 text-highlight-foreground" aria-label="waiting for your call" />
+                  )}
                   <span className="flex min-w-0 flex-1 flex-col gap-1">
                     <span className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                       <span
@@ -72,6 +77,11 @@ export default async function InsightsPage() {
                       >
                         {item.status === "published" ? "Published" : "Draft"}
                       </span>
+                      {item.direction ? null : (
+                        <span className="rounded bg-highlight px-1.5 py-px font-semibold text-highlight-foreground">
+                          Waiting for your call
+                        </span>
+                      )}
                       {topicBySlug(item.topic)?.name ?? item.topic} · {ago(item.created_at, now)}
                       {item.language === "en" ? ` · ${malayLabel(item.ms_status)}` : " · Malay only"}
                     </span>

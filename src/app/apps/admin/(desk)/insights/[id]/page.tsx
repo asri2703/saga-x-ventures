@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { EditForm } from "@/components/hq/insight-forms";
+import { CallForm, EditForm } from "@/components/hq/insight-forms";
 import { MalayPanel } from "@/components/hq/malay-panel";
 import { PictureFigure, PicturePanel } from "@/components/hq/picture-panel";
 import { RiskNote } from "@/components/hq/risk-note";
@@ -10,7 +10,7 @@ import { TrendIcon } from "@/components/hq/trend-icon";
 import { hqBase } from "@/lib/hq";
 import { isAdmin } from "@/lib/hq-admin";
 import { readInsight } from "@/lib/insights/store";
-import { LANGUAGES, topicBySlug } from "@/lib/insights/topics";
+import { canPublish, LANGUAGES, topicBySlug } from "@/lib/insights/topics";
 import { isPredictionHeading } from "@/lib/insights/write";
 import { insightPicturePrompt, photoQuery } from "@/lib/pictures/rules";
 import { deleteAction, publishAction } from "../actions";
@@ -51,6 +51,10 @@ export default async function InsightPage(props: PageProps<"/apps/admin/insights
   const topicName = topicBySlug(item.topic)?.name ?? item.topic;
   const prediction = item.body.sections.find((s) => isPredictionHeading(s.heading));
   const rest = item.body.sections.filter((s) => s !== prediction);
+  // Null means HQ prepared this when the release landed and stopped before
+  // the prediction. There is no box to show yet, only the form that makes
+  // one — and the picture is asked for as "flat", a scene that takes no side.
+  const call = item.direction;
 
   return (
     <div className="mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-6">
@@ -72,20 +76,24 @@ export default async function InsightPage(props: PageProps<"/apps/admin/insights
           >
             {published ? `Published ${item.published_at ? stamp(item.published_at) : ""}` : "Draft, not sent to brands yet"}
           </span>
-          <form action={publishAction} className="ml-auto">
-            <input type="hidden" name="id" value={item.id} />
-            <input type="hidden" name="status" value={published ? "draft" : "published"} />
-            <button
-              type="submit"
-              className={
-                published
-                  ? "rounded-lg border border-border px-3 py-1.5 text-sm font-semibold"
-                  : "rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground"
-              }
-            >
-              {published ? "Unpublish" : "Publish to brands"}
-            </button>
-          </form>
+          {canPublish(item) ? (
+            <form action={publishAction} className="ml-auto">
+              <input type="hidden" name="id" value={item.id} />
+              <input type="hidden" name="status" value={published ? "draft" : "published"} />
+              <button
+                type="submit"
+                className={
+                  published
+                    ? "rounded-lg border border-border px-3 py-1.5 text-sm font-semibold"
+                    : "rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground"
+                }
+              >
+                {published ? "Unpublish" : "Publish to brands"}
+              </button>
+            </form>
+          ) : (
+            <span className="ml-auto text-sm text-muted-foreground">Give the call below to publish this.</span>
+          )}
         </div>
       ) : null}
 
@@ -99,10 +107,16 @@ export default async function InsightPage(props: PageProps<"/apps/admin/insights
         />
         <header className="flex flex-col gap-3 border-b border-border pb-5">
           <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-            <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 font-semibold text-foreground">
-              <TrendIcon trend={item.direction} className="size-4" label={CALL[item.direction]} />
-              {CALL[item.direction]}
-            </span>
+            {call ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 font-semibold text-foreground">
+                <TrendIcon trend={call} className="size-4" label={CALL[call]} />
+                {CALL[call]}
+              </span>
+            ) : (
+              <span className="rounded-full bg-highlight px-2 py-0.5 font-semibold text-highlight-foreground">
+                Waiting for your call
+              </span>
+            )}
             {topicName} · {stamp(item.created_at)} MYT · {LANGUAGES[item.language]}
           </p>
           <h1 className="font-news text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">{item.title}</h1>
@@ -114,33 +128,37 @@ export default async function InsightPage(props: PageProps<"/apps/admin/insights
             <p className="leading-relaxed whitespace-pre-line">{s.text}</p>
           </section>
         ))}
-        <aside
-          aria-labelledby="market-prediction"
-          className={
-            item.direction === "up"
-              ? "flex flex-col gap-3 rounded-2xl border border-up/30 bg-up-soft p-5"
-              : item.direction === "down"
-                ? "flex flex-col gap-3 rounded-2xl border border-down/30 bg-down-soft p-5"
-                : "flex flex-col gap-3 rounded-2xl border border-border bg-muted p-5"
-          }
-        >
-          <h2 id="market-prediction" className="font-news text-xl font-semibold">
-            Market prediction
-          </h2>
-          <p
+        {call ? (
+          <aside
+            aria-labelledby="market-prediction"
             className={
-              item.direction === "up"
-                ? "flex items-center gap-2 text-2xl font-semibold text-up"
-                : item.direction === "down"
-                  ? "flex items-center gap-2 text-2xl font-semibold text-down"
-                  : "flex items-center gap-2 text-2xl font-semibold text-foreground"
+              call === "up"
+                ? "flex flex-col gap-3 rounded-2xl border border-up/30 bg-up-soft p-5"
+                : call === "down"
+                  ? "flex flex-col gap-3 rounded-2xl border border-down/30 bg-down-soft p-5"
+                  : "flex flex-col gap-3 rounded-2xl border border-border bg-muted p-5"
             }
           >
-            <TrendIcon trend={item.direction} className="size-7" label={CALL[item.direction]} />
-            {CALL[item.direction]}
-          </p>
-          {prediction ? <p className="leading-relaxed whitespace-pre-line">{prediction.text}</p> : null}
-        </aside>
+            <h2 id="market-prediction" className="font-news text-xl font-semibold">
+              Market prediction
+            </h2>
+            <p
+              className={
+                call === "up"
+                  ? "flex items-center gap-2 text-2xl font-semibold text-up"
+                  : call === "down"
+                    ? "flex items-center gap-2 text-2xl font-semibold text-down"
+                    : "flex items-center gap-2 text-2xl font-semibold text-foreground"
+              }
+            >
+              <TrendIcon trend={call} className="size-7" label={CALL[call]} />
+              {CALL[call]}
+            </p>
+            {prediction ? <p className="leading-relaxed whitespace-pre-line">{prediction.text}</p> : null}
+          </aside>
+        ) : (
+          <CallForm id={item.id} />
+        )}
         <RiskNote lang="en" extra="Saga estimates are our own, not market consensus." />
       </article>
 
@@ -150,7 +168,7 @@ export default async function InsightPage(props: PageProps<"/apps/admin/insights
           <PicturePanel
             kind="insight"
             id={item.id}
-            prompt={item.image_prompt ?? insightPicturePrompt(topicName, item.direction)}
+            prompt={item.image_prompt ?? insightPicturePrompt(topicName, call ?? "flat")}
             query={photoQuery(`gold ${topicName}`)}
             hasPicture={Boolean(item.image_url)}
           />

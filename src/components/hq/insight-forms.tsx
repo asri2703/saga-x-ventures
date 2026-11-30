@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { Loader2, Sparkles } from "lucide-react";
-import { generateAction, saveAction, type ActionState } from "@/app/apps/admin/(desk)/insights/actions";
+import { callAction, generateAction, saveAction, type ActionState } from "@/app/apps/admin/(desk)/insights/actions";
 import type { InsightBody } from "@/lib/insights/topics";
 import { cn } from "@/lib/utils";
 import { TrendIcon } from "./trend-icon";
@@ -98,6 +98,70 @@ export function Composer({ topics }: { topics: { slug: string; name: string }[] 
           Claude Sonnet writes it in English from HQ&apos;s data, then makes the Malay version. Both wait as a draft until you
           press Publish.
         </p>
+        <FormError state={state} />
+      </div>
+    </form>
+  );
+}
+
+/**
+ * The call on a draft HQ prepared when the release landed.
+ *
+ * The article is on the page above this; the direction is the one thing
+ * missing, and it is the one thing no job may decide. Nothing is
+ * pre-selected: a default here is a call made by the layout.
+ */
+export function CallForm({ id }: { id: string }) {
+  const [state, action] = useActionState(callAction, START);
+  const [call, setCall] = useState<(typeof CALLS)[number]["value"] | null>(null);
+  return (
+    <form action={action} className="flex flex-col gap-4 rounded-2xl border border-highlight-border bg-highlight p-5">
+      <input type="hidden" name="id" value={id} />
+      <div className="flex flex-col gap-1">
+        <h2 className="font-news text-xl font-semibold text-highlight-foreground">Waiting for your call</h2>
+        <p className="text-sm text-highlight-foreground/80">
+          HQ wrote this from the data as the release landed, and stopped before the prediction. Read it, then give the
+          direction for gold &mdash; only that section gets written.
+        </p>
+      </div>
+
+      <fieldset className="flex flex-col gap-1.5">
+        <legend className="mb-1.5 text-sm font-medium text-highlight-foreground">Market prediction for gold</legend>
+        <input type="hidden" name="direction" value={call ?? ""} />
+        <div className="flex flex-wrap gap-2">
+          {CALLS.map((c) => (
+            <button
+              key={c.value}
+              type="button"
+              aria-pressed={call === c.value}
+              onClick={() => setCall(c.value)}
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-semibold transition-colors",
+                call === c.value
+                  ? "border-foreground bg-background text-foreground"
+                  : "border-highlight-border text-highlight-foreground/70 hover:text-highlight-foreground",
+              )}
+            >
+              <TrendIcon trend={c.value} className="size-4" label={c.label} />
+              {c.label}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+
+      <label className="flex flex-col gap-1.5 text-sm font-medium text-highlight-foreground">
+        Notes (optional)
+        <textarea
+          name="notes"
+          rows={3}
+          maxLength={1000}
+          placeholder="Levels or anything to stress, e.g. buy dips 3620-3630, risk is a hot wage number."
+          className={field}
+        />
+      </label>
+
+      <div className="flex flex-col gap-2">
+        <Submit busy="Writing the prediction">Give the call</Submit>
         <FormError state={state} />
       </div>
     </form>

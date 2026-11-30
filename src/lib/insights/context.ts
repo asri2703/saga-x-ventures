@@ -19,7 +19,8 @@ export type SeriesFacts = {
 export type InsightContext = {
   topic: { slug: string; name: string };
   asOf: string;
-  call: { direction: "up" | "down" | "flat"; notes: string | null };
+  /** Null while a draft waits for Asri's call; the writer is told so plainly. */
+  call: { direction: "up" | "down" | "flat"; notes: string | null } | null;
   series: SeriesFacts[];
   next: { name: string; at: string } | null;
   fed: { lean: string; tone: string } | null;
@@ -51,8 +52,8 @@ export function contextText(ctx: InsightContext): string {
   const out: string[] = [];
   out.push(`TOPIC: ${ctx.topic.name}`);
   out.push(`AS OF: ${when(ctx.asOf)} Malaysia time`);
-  out.push(`OUR CALL ON GOLD: ${CALL[ctx.call.direction]}`);
-  out.push(`OUR NOTES: ${ctx.call.notes?.trim() || "(none)"}`);
+  out.push(`OUR CALL ON GOLD: ${ctx.call ? CALL[ctx.call.direction] : "(not given yet)"}`);
+  out.push(`OUR NOTES: ${ctx.call?.notes?.trim() || "(none)"}`);
 
   out.push("", "LATEST DATA:");
   if (ctx.series.length === 0) out.push("- (no series for this topic)");

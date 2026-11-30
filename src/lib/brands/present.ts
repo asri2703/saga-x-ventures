@@ -100,11 +100,17 @@ export function presentInsight(i: Insight, lang: Lang) {
     title,
     summary: body.summary,
     sections: body.sections.filter((s) => s !== prediction),
-    prediction: {
-      direction: i.direction,
-      label: PREDICTION_LABEL[lang][i.direction],
-      text: prediction?.text ?? null,
-    },
+    /* Null while a prepared draft is waiting for the call. Such an
+       insight is never published, so a brand should not meet one — but
+       the field is nullable rather than invented, because a label that
+       says "sideways" when nobody has decided is a call we did not make. */
+    prediction: i.direction
+      ? {
+          direction: i.direction,
+          label: PREDICTION_LABEL[lang][i.direction],
+          text: prediction?.text ?? null,
+        }
+      : null,
     image: presentImage(i, lang),
     published_at: i.published_at,
     updated_at: i.updated_at,
