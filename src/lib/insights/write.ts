@@ -52,8 +52,8 @@ export function insightPrompt(language: Language, withCall: boolean): string {
     .map((h, i) => `${i + 1}. "${h}"`)
     .join("\n");
   const source = withCall
-    ? "(official releases, Saga's own estimates, the next release time, the Fed's lean, the news wire and CFTC positioning) and OUR CALL on gold"
-    : "(official releases, Saga's own estimates, the next release time, the Fed's lean, the news wire and CFTC positioning)";
+    ? "(official releases, our own estimates, the next release time, the Fed's lean, the news wire and CFTC positioning) and OUR CALL on gold"
+    : "(official releases, our own estimates, the next release time, the Fed's lean, the news wire and CFTC positioning)";
   return `You write market insights for traders of gold (XAUUSD) and the major forex pairs. Several trading brands publish them under their own names. Write in ${lang}.
 
 You get a block of DATA from HQ ${source}. Write as the analysis team: "we", "our analysis". Never name a company, a brand, the analyst or any person on the team.
@@ -63,7 +63,7 @@ ${headings}
 
 Rules:
 - Every number, date and fact must come from DATA. Never invent figures, forecasts, consensus numbers, prices, quotes or events. If something is not in DATA, do not mention it.
-- "Saga estimate" is our own estimate, not the market consensus; call it that.
+- A figure marked "our own estimate" was worked out here from the official history. It is not the market consensus: call it "our own estimate", never "consensus", and never attach a company name to it.
 ${
   withCall
     ? `- Keep the call exactly as given, and explain it with the data. Never change or soften it.

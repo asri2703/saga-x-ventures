@@ -63,7 +63,7 @@ export function contextText(ctx: InsightContext): string {
     out.push(`- ${s.def.name} (${s.def.unit}, ${s.def.source}): ${releases || "no data"}`);
     if (s.estimate) {
       out.push(
-        `  Saga estimate for ${formatDate(s.estimate.period, s.def.frequency)}: ${fmt(s.estimate.value)} (${s.estimate.method})`,
+        `  Our own estimate for ${formatDate(s.estimate.period, s.def.frequency)}: ${fmt(s.estimate.value)} (${s.estimate.method})`,
       );
     }
     if (s.gap) out.push(`  ${formatDate(s.gap, "Monthly")} was not published (2025 government shutdown).`);
