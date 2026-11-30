@@ -4,9 +4,20 @@ import type { Direction, Insight, InsightBody, Language } from "./topics";
 const COLUMNS =
   "id, topic, direction, prepared_for, language, notes, title, body, model, image_url, image_prompt, image_alt, image_source, image_credit, image_link, title_ms, body_ms, image_alt_ms, ms_status, ms_updated_at, status, created_at, updated_at, published_at";
 
-export async function listInsights(opts: { publishedOnly?: boolean; limit?: number } = {}): Promise<Insight[]> {
+export async function listInsights(
+  opts: {
+    publishedOnly?: boolean;
+    limit?: number;
+    /** Only these, for a brand that may see only what it was sent. */
+    ids?: string[];
+    /** Only what changed since, for a brand syncing from a cursor. */
+    updatedSince?: Date;
+  } = {},
+): Promise<Insight[]> {
   let query = serviceClient().from("insights").select(COLUMNS).order("created_at", { ascending: false });
   if (opts.publishedOnly) query = query.eq("status", "published");
+  if (opts.ids) query = query.in("id", opts.ids);
+  if (opts.updatedSince) query = query.gt("updated_at", opts.updatedSince.toISOString());
   const { data, error } = await query.limit(opts.limit ?? 50);
   if (error) throw error;
   return (data ?? []) as Insight[];

@@ -94,4 +94,16 @@ export function intParam(url: URL, name: string, fallback: number, min: number, 
   return Math.min(max, Math.max(min, n));
 }
 
+/**
+ * The sync cursor: `?since=` an ISO time the brand got from our last answer.
+ * Anything unreadable is treated as no cursor at all — a brand that sends
+ * nonsense gets the plain newest-first list rather than silence.
+ */
+export function sinceParam(url: URL): Date | null {
+  const raw = url.searchParams.get("since");
+  if (!raw) return null;
+  const at = new Date(raw);
+  return Number.isNaN(at.getTime()) ? null : at;
+}
+
 export const notFound = (what: string) => fail(404, `${what} not found.`);

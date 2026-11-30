@@ -6,6 +6,7 @@ import { ArticleEditForm } from "@/components/hq/article-forms";
 import { MalayPanel } from "@/components/hq/malay-panel";
 import { PictureFigure, PicturePanel } from "@/components/hq/picture-panel";
 import { RiskNote } from "@/components/hq/risk-note";
+import { SendPanel } from "@/components/hq/send-panel";
 import { hqBase } from "@/lib/hq";
 import { isAdmin } from "@/lib/hq-admin";
 import { readArticle } from "@/lib/articles/store";
@@ -49,31 +50,14 @@ export default async function ArticlePage(props: PageProps<"/apps/admin/articles
         <ArrowLeft className="size-4" aria-hidden /> Articles
       </Link>
 
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card px-4 py-3">
-        <span
-          className={
-            published
-              ? "rounded bg-up-soft px-2 py-0.5 text-xs font-semibold text-up"
-              : "rounded bg-warn-soft px-2 py-0.5 text-xs font-semibold text-warn-foreground"
-          }
-        >
-          {published ? `Published ${item.published_at ? stamp(item.published_at) : ""}` : "Draft, not sent to brands yet"}
-        </span>
-        <form action={publishArticleAction} className="ml-auto">
-          <input type="hidden" name="id" value={item.id} />
-          <input type="hidden" name="status" value={published ? "draft" : "published"} />
-          <button
-            type="submit"
-            className={
-              published
-                ? "rounded-lg border border-border px-3 py-1.5 text-sm font-semibold"
-                : "rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground"
-            }
-          >
-            {published ? "Unpublish" : "Publish to brands"}
-          </button>
-        </form>
-      </div>
+      <SendPanel
+        kind="article"
+        id={item.id}
+        feature="articles"
+        published={published}
+        action={publishArticleAction}
+        base={base}
+      />
 
       <article className="flex flex-col gap-5">
         <PictureFigure
