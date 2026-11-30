@@ -1,76 +1,123 @@
 "use client";
 
+import { useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import {
+  ChevronDown,
+  ChevronRight,
+  FileText,
+  Gauge,
+  KeyRound,
+  LayoutDashboard,
+  LogOut,
+  Newspaper,
+  Rss,
+  type LucideIcon,
+} from "lucide-react";
 import { signOutAction } from "@/app/apps/admin/auth-actions";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 
-const ITEMS = [
-  { name: "Overview", href: "/admin" },
-  { name: "Insights", href: "/admin/insights" },
-  { name: "Articles", href: "/admin/articles" },
-  { name: "Brands", href: "/admin/brands" },
-  { name: "Usage", href: "/admin/usage" },
-  { name: "Sources", href: "/admin/sources" },
+type Item = { name: string; href: string; icon: LucideIcon };
+
+const ITEMS: Item[] = [
+  { name: "Overview", href: "/admin", icon: LayoutDashboard },
+  { name: "Insights", href: "/admin/insights", icon: Newspaper },
+  { name: "Articles", href: "/admin/articles", icon: FileText },
+  { name: "Brands", href: "/admin/brands", icon: KeyRound },
+  { name: "Usage", href: "/admin/usage", icon: Gauge },
+  { name: "Sources", href: "/admin/sources", icon: Rss },
 ];
 
 /**
- * The admin desk's own sections, as the same floating island the phone's
- * navigation uses at the foot of the screen.
+ * The admin desk's sections, as one menu rather than a row of tabs.
  *
- * It was a row of pills on a hairline rule, which is a different object
- * from the island below it and read as part of the page rather than as a
- * way out of it. One shape for navigation, wherever it sits.
+ * Six names side by side ran the width of the desk and still scrolled on a
+ * phone, which spends the whole top of the page on places the person is not
+ * going. A menu spends one button: the section they are in, open to the rest.
  *
- * The island does not float over the page here: this row scrolls away
- * with the desk, because an admin page is a long form and a bar pinned to
- * the top would eat the room a form needs. It is the look that is shared,
- * not the position.
+ * The open menu is the list from the phone's own sheet — an icon, the name,
+ * and a chevron saying it leads somewhere — so moving around the desk looks
+ * the same on a laptop as it does in the hand.
  *
- * Sign out sits inside the island behind a divider. It is not a section,
- * and a pill of its own in the same row would read as one.
+ * The island does not float over the page here: an admin page is a long form
+ * and a bar pinned to the top takes the room a form needs. What is shared is
+ * the look, not the position.
  */
 export function AdminNav({ base }: { base: string }) {
   const here = usePathname().replace(/\/$/, "");
+  const isHere = (href: string) => {
+    const full = `${base}${href}`;
+    return href === "/admin" ? here === full : here === full || here.startsWith(`${full}/`);
+  };
+  // The deepest match wins, so /admin/insights does not read as Overview.
+  const current = [...ITEMS].reverse().find((item) => isHere(item.href)) ?? ITEMS[0];
+  const signOut = useRef<HTMLFormElement>(null);
+
   return (
-    <nav aria-label="Admin" className="mx-auto flex w-full max-w-5xl min-w-0 justify-center">
-      <div className="hq-glass flex min-w-0 max-w-full items-center gap-1 rounded-full p-1.5">
-        {/* The sections scroll under the thumb when they outgrow a phone;
-            the scrollbar is hidden because a bar across the island's foot
-            cuts the shape in half. */}
-        <div className="flex min-w-0 gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <nav aria-label="Admin" className="flex w-full min-w-0">
+      <form ref={signOut} action={signOutAction} className="hidden" />
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          className="hq-glass flex min-w-0 items-center gap-2 rounded-full py-1.5 pr-3 pl-1.5 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          aria-label={`Admin sections, now on ${current.name}`}
+        >
+          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
+            <current.icon className="size-4" aria-hidden />
+          </span>
+          <span className="truncate">{current.name}</span>
+          <ChevronDown className="size-4 shrink-0 text-foreground/50" aria-hidden />
+        </DropdownMenuTrigger>
+
+        <DropdownMenuContent align="start" sideOffset={8} className="hq w-64">
           {ITEMS.map((item) => {
-            const href = `${base}${item.href}`;
-            const active = item.href === "/admin" ? here === href : here === href || here.startsWith(`${href}/`);
+            const active = item.href === current.href;
             return (
-              <Link
-                key={item.href}
-                href={href}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium whitespace-nowrap transition-colors",
-                  active
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "text-foreground/70 hover:bg-foreground/5 hover:text-foreground",
-                )}
-              >
-                {item.name}
-              </Link>
+              <DropdownMenuItem key={item.href} asChild className="gap-3 py-2.5">
+                <Link href={`${base}${item.href}`} aria-current={active ? "page" : undefined}>
+                  <span
+                    className={cn(
+                      "grid size-8 shrink-0 place-items-center rounded-lg",
+                      active ? "bg-primary text-primary-foreground" : "bg-foreground/5 text-foreground/70",
+                    )}
+                  >
+                    <item.icon className="size-4" aria-hidden />
+                  </span>
+                  <span className={cn("truncate", active && "font-medium")}>{item.name}</span>
+                  <ChevronRight className="ml-auto size-4 shrink-0 text-foreground/35" aria-hidden />
+                </Link>
+              </DropdownMenuItem>
             );
           })}
-        </div>
 
-        <span aria-hidden className="h-5 w-px shrink-0 bg-foreground/10" />
+          <DropdownMenuSeparator />
 
-        <form action={signOutAction} className="shrink-0">
-          <button
-            type="submit"
-            className="rounded-full px-3 py-1.5 text-sm font-medium text-foreground/70 transition-colors hover:bg-foreground/5 hover:text-foreground"
+          {/* The way out lives in the same list as the places to go, at the
+              bottom where it is not reached for by accident. */}
+          <DropdownMenuItem
+            className="gap-3 py-2.5"
+            onSelect={(event) => {
+              // The menu unmounts the moment an item is chosen, which cancels
+              // a form submitted from inside it. The form lives outside, and
+              // the item asks it to submit rather than closing first.
+              event.preventDefault();
+              signOut.current?.requestSubmit();
+            }}
           >
+            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-foreground/5 text-foreground/70">
+              <LogOut className="size-4" aria-hidden />
+            </span>
             Sign out
-          </button>
-        </form>
-      </div>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </nav>
   );
 }
