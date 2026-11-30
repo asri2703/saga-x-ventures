@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Settings, type LucideIcon } from "lucide-react";
-import { ADMIN_ITEMS, MAIN, SETTINGS } from "./hq-sidebar";
+import { MAIN, settingsFor } from "./hq-sidebar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -31,7 +31,7 @@ const TABS: Tab[] = PHONE_ORDER.map((href) => MAIN.find((m) => m.href === href))
 );
 
 export function TabIsland({ base, admin = false }: { base: string; admin?: boolean }) {
-  const MORE: (Tab & { soon?: boolean })[] = admin ? [...ADMIN_ITEMS, ...SETTINGS] : SETTINGS;
+  const MORE: (Tab & { soon?: boolean })[] = settingsFor(admin);
   const pathname = usePathname();
   const here = pathname.replace(/\/$/, "") || "/";
   const isActive = (href: string) => {

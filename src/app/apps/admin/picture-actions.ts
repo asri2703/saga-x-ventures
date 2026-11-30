@@ -27,8 +27,8 @@ function target(form: FormData): { kind: PictureKind; id: string } | null {
 
 function refresh(kind: PictureKind, id: string) {
   const section = kind === "article" ? "articles" : "insights";
-  revalidatePath(`/apps/${section}`);
-  revalidatePath(`/apps/${section}/${id}`);
+  revalidatePath(`/apps/admin/${section}`);
+  revalidatePath(`/apps/admin/${section}/${id}`);
 }
 
 export async function drawPictureAction(_prev: PictureState, form: FormData): Promise<PictureState> {

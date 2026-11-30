@@ -1,7 +1,7 @@
 import type { Category } from "@/lib/terminal/classify";
 
 /**
- * Articles for Mastery Signal's members: news write-ups in English, one per
+ * Articles for every brand: news write-ups in English and Malay, one per
  * wire story Asri picks, with an AI illustration. Pure types and helpers.
  */
 
@@ -61,6 +61,11 @@ export type Article = {
   image_source: "ai" | "upload" | "unsplash" | "pexels" | "wikimedia" | null;
   image_credit: string | null;
   image_link: string | null;
+  title_ms: string | null;
+  body_ms: ArticleBody | null;
+  image_alt_ms: string | null;
+  ms_status: "pending" | "ready" | "stale" | "failed" | null;
+  ms_updated_at: string | null;
   status: "draft" | "published";
   created_at: string;
   updated_at: string;

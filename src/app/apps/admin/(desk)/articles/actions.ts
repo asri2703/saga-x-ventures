@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { hqBase } from "@/lib/hq";
 import { requireAdmin } from "@/lib/hq-admin";
+import { markMalayStale } from "@/lib/i18n/content";
 import { draftFromStory } from "@/lib/articles/pipeline";
 import { deleteArticle, setArticleStatus, updateArticle } from "@/lib/articles/store";
 import { isArticleCategory } from "@/lib/articles/types";
@@ -33,8 +34,8 @@ export async function draftAction(_prev: ArticleState, form: FormData): Promise<
     console.error("articles: could not write", error);
     return { error: "Could not write the article just now. Try again in a minute." };
   }
-  revalidatePath("/apps/articles");
-  redirect(`${await hqBase()}/articles/${id}`);
+  revalidatePath("/apps/admin/articles");
+  redirect(`${await hqBase()}/admin/articles/${id}`);
 }
 
 export async function saveArticleAction(_prev: ArticleState, form: FormData): Promise<ArticleState> {
@@ -54,11 +55,12 @@ export async function saveArticleAction(_prev: ArticleState, form: FormData): Pr
   if (!isArticleCategory(category)) return { error: "Pick a category." };
   try {
     await updateArticle(id, { title, category, body: { dek, sections }, ...(imageAlt ? { image_alt: imageAlt } : {}) });
+    await markMalayStale("article", id);
   } catch (error) {
     console.error("articles: could not save", error);
     return { error: "Could not save. Try again." };
   }
-  revalidatePath(`/apps/articles/${id}`);
+  revalidatePath(`/apps/admin/articles/${id}`);
   return { error: null, note: "Saved" };
 }
 
@@ -66,13 +68,13 @@ export async function publishArticleAction(form: FormData): Promise<void> {
   await requireAdmin();
   const id = text(form, "id");
   await setArticleStatus(id, text(form, "status") === "published" ? "published" : "draft");
-  revalidatePath("/apps/articles");
-  revalidatePath(`/apps/articles/${id}`);
+  revalidatePath("/apps/admin/articles");
+  revalidatePath(`/apps/admin/articles/${id}`);
 }
 
 export async function deleteArticleAction(form: FormData): Promise<void> {
   await requireAdmin();
   await deleteArticle(text(form, "id"));
-  revalidatePath("/apps/articles");
-  redirect(`${await hqBase()}/articles`);
+  revalidatePath("/apps/admin/articles");
+  redirect(`${await hqBase()}/admin/articles`);
 }

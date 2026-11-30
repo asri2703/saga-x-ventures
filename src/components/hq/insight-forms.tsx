@@ -2,8 +2,8 @@
 
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
-import { Loader2, Lock, Sparkles } from "lucide-react";
-import { generateAction, saveAction, signInAction, type ActionState } from "@/app/apps/insights/actions";
+import { Loader2, Sparkles } from "lucide-react";
+import { generateAction, saveAction, type ActionState } from "@/app/apps/admin/(desk)/insights/actions";
 import type { InsightBody } from "@/lib/insights/topics";
 import { cn } from "@/lib/utils";
 import { TrendIcon } from "./trend-icon";
@@ -35,23 +35,6 @@ function FormError({ state }: { state: ActionState }) {
   ) : null;
 }
 
-export function SignInForm() {
-  const [state, action] = useActionState(signInAction, START);
-  return (
-    <form action={action} className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4 sm:p-5">
-      <p className="flex items-center gap-2 text-sm font-semibold">
-        <Lock className="size-4" aria-hidden /> Writing is locked
-      </p>
-      <p className="text-sm text-muted-foreground">Enter the HQ admin key to write and publish insights on this browser.</p>
-      <div className="flex flex-wrap gap-2">
-        <input name="key" type="password" autoComplete="current-password" aria-label="HQ admin key" className={cn(field, "max-w-xs")} />
-        <Submit busy="Checking">Sign in</Submit>
-      </div>
-      <FormError state={state} />
-    </form>
-  );
-}
-
 const CALLS = [
   { value: "up", label: "Up" },
   { value: "down", label: "Down" },
@@ -63,28 +46,19 @@ export function Composer({ topics }: { topics: { slug: string; name: string }[] 
   const [call, setCall] = useState<(typeof CALLS)[number]["value"]>("up");
   return (
     <form action={action} className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4 sm:p-5">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className="flex flex-col gap-1.5 text-sm font-medium">
-          Topic
-          <select name="topic" className={field} defaultValue={topics[0]?.slug}>
-            {topics.map((t) => (
-              <option key={t.slug} value={t.slug}>
-                {t.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1.5 text-sm font-medium">
-          Language
-          <select name="language" className={field} defaultValue="en">
-            <option value="en">English</option>
-            <option value="ms">Bahasa Melayu</option>
-          </select>
-        </label>
-      </div>
+      <label className="flex flex-col gap-1.5 text-sm font-medium">
+        Topic
+        <select name="topic" className={field} defaultValue={topics[0]?.slug}>
+          {topics.map((t) => (
+            <option key={t.slug} value={t.slug}>
+              {t.name}
+            </option>
+          ))}
+        </select>
+      </label>
 
       <fieldset className="flex flex-col gap-1.5">
-        <legend className="mb-1.5 text-sm font-medium">Your call on gold</legend>
+        <legend className="mb-1.5 text-sm font-medium">Market prediction for gold</legend>
         <input type="hidden" name="direction" value={call} />
         <div className="flex flex-wrap gap-2">
           {CALLS.map((c) => (
@@ -117,11 +91,12 @@ export function Composer({ topics }: { topics: { slug: string; name: string }[] 
       </label>
 
       <div className="flex flex-col gap-2">
-        <Submit busy="Writing, about 30 seconds">
+        <Submit busy="Writing in English and Malay, about a minute">
           <Sparkles className="size-4" aria-hidden /> Write the insight
         </Submit>
         <p className="text-xs text-muted-foreground">
-          Claude Sonnet writes it from HQ&apos;s data and saves it as a draft. Nothing is published until you press Publish.
+          Claude Sonnet writes it in English from HQ&apos;s data, then makes the Malay version. Both wait as a draft until you
+          press Publish.
         </p>
         <FormError state={state} />
       </div>

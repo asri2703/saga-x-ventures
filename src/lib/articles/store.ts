@@ -2,7 +2,7 @@ import { serviceClient } from "@/lib/supabase";
 import type { Article, ArticleBody, ArticleCategory } from "./types";
 
 const COLUMNS =
-  "id, slug, category, title, body, image_url, image_prompt, image_alt, story_id, model, image_model, image_source, image_credit, image_link, status, created_at, updated_at, published_at";
+  "id, slug, category, title, body, image_url, image_prompt, image_alt, story_id, model, image_model, image_source, image_credit, image_link, title_ms, body_ms, image_alt_ms, ms_status, ms_updated_at, status, created_at, updated_at, published_at";
 
 export async function listArticles(opts: { publishedOnly?: boolean; limit?: number; category?: ArticleCategory } = {}) {
   let query = serviceClient()
@@ -71,4 +71,16 @@ export async function setArticleStatus(id: string, status: Article["status"]): P
 export async function deleteArticle(id: string): Promise<void> {
   const { error } = await serviceClient().from("articles").delete().eq("id", id);
   if (error) throw error;
+}
+
+export async function readPublishedBySlug(slug: string): Promise<Article | null> {
+  if (!/^[a-z0-9-]{1,90}$/.test(slug)) return null;
+  const { data, error } = await serviceClient()
+    .from("articles")
+    .select(COLUMNS)
+    .eq("slug", slug)
+    .eq("status", "published")
+    .maybeSingle();
+  if (error) throw error;
+  return (data as Article | null) ?? null;
 }

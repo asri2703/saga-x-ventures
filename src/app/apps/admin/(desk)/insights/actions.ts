@@ -3,14 +3,15 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { hqBase } from "@/lib/hq";
-import { requireAdmin, signIn, signOut } from "@/lib/hq-admin";
+import { requireAdmin } from "@/lib/hq-admin";
+import { makeMalay, markMalayStale } from "@/lib/i18n/content";
 import { compileContext } from "@/lib/insights/compile";
 import { createDraft, deleteInsight, setStatus, updateInsight } from "@/lib/insights/store";
-import { DIRECTIONS, LANGUAGES, topicBySlug, type Direction, type Language } from "@/lib/insights/topics";
+import { DIRECTIONS, topicBySlug, type Direction } from "@/lib/insights/topics";
 import { INSIGHT_MODEL, writeInsight } from "@/lib/insights/write";
 
 /**
- * Insight actions. Each one checks the admin cookie itself: the forms only
+ * Insight actions. Each one checks the admin session itself: the forms only
  * show when signed in, but a request can be sent without the form.
  */
 
@@ -21,31 +22,15 @@ const text = (form: FormData, name: string) => {
   return typeof v === "string" ? v : "";
 };
 
-export async function signInAction(_prev: ActionState, form: FormData): Promise<ActionState> {
-  const ok = await signIn(text(form, "key"));
-  if (!ok) {
-    // A little friction against guessing.
-    await new Promise((r) => setTimeout(r, 800));
-    return { error: "That key is not right." };
-  }
-  revalidatePath("/apps/insights");
-  return { error: null };
-}
-
-export async function signOutAction(): Promise<void> {
-  await signOut();
-  revalidatePath("/apps/insights");
-}
-
 export async function generateAction(_prev: ActionState, form: FormData): Promise<ActionState> {
   await requireAdmin();
   const topic = topicBySlug(text(form, "topic"));
   const direction = text(form, "direction") as Direction;
-  const language = text(form, "language") as Language;
+  // Written in English; the Malay version follows straight after.
+  const language = "en" as const;
   const notes = text(form, "notes").trim().slice(0, 1000) || null;
   if (!topic) return { error: "Pick a topic." };
   if (!DIRECTIONS.includes(direction)) return { error: "Pick your call: up, down or sideways." };
-  if (!(language in LANGUAGES)) return { error: "Pick a language." };
 
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) return { error: "ANTHROPIC_API_KEY is not set here, so the writer cannot run. Add it to .env.local." };
@@ -69,8 +54,10 @@ export async function generateAction(_prev: ActionState, form: FormData): Promis
     console.error("insights: could not write", error);
     return { error: "Could not write the insight just now. Try again in a minute." };
   }
-  revalidatePath("/apps/insights");
-  redirect(`${await hqBase()}/insights/${id}`);
+  // A failed translation leaves the English draft as it is; Asri can retry.
+  await makeMalay("insight", id).catch((e) => console.error("insights: Malay version failed", e));
+  revalidatePath("/apps/admin/insights");
+  redirect(`${await hqBase()}/admin/insights/${id}`);
 }
 
 export async function saveAction(_prev: ActionState, form: FormData): Promise<ActionState> {
@@ -87,12 +74,13 @@ export async function saveAction(_prev: ActionState, form: FormData): Promise<Ac
   if (!title || !summary || sections.length === 0) return { error: "Title, summary and at least one section are needed." };
   try {
     await updateInsight(id, { title, body: { summary, sections } });
+    await markMalayStale("insight", id);
   } catch (error) {
     console.error("insights: could not save", error);
     return { error: "Could not save. Try again." };
   }
-  revalidatePath("/apps/insights");
-  revalidatePath(`/apps/insights/${id}`);
+  revalidatePath("/apps/admin/insights");
+  revalidatePath(`/apps/admin/insights/${id}`);
   return { error: null };
 }
 
@@ -100,13 +88,13 @@ export async function publishAction(form: FormData): Promise<void> {
   await requireAdmin();
   const id = text(form, "id");
   await setStatus(id, text(form, "status") === "published" ? "published" : "draft");
-  revalidatePath("/apps/insights");
-  revalidatePath(`/apps/insights/${id}`);
+  revalidatePath("/apps/admin/insights");
+  revalidatePath(`/apps/admin/insights/${id}`);
 }
 
 export async function deleteAction(form: FormData): Promise<void> {
   await requireAdmin();
   await deleteInsight(text(form, "id"));
-  revalidatePath("/apps/insights");
-  redirect(`${await hqBase()}/insights`);
+  revalidatePath("/apps/admin/insights");
+  redirect(`${await hqBase()}/admin/insights`);
 }
