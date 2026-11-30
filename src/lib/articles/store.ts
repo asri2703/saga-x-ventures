@@ -4,13 +4,25 @@ import type { Article, ArticleBody, ArticleCategory } from "./types";
 const COLUMNS =
   "id, slug, category, title, body, image_url, image_prompt, image_alt, story_id, model, image_model, image_source, image_credit, image_link, title_ms, body_ms, image_alt_ms, ms_status, ms_updated_at, status, created_at, updated_at, published_at";
 
-export async function listArticles(opts: { publishedOnly?: boolean; limit?: number; category?: ArticleCategory } = {}) {
+export async function listArticles(
+  opts: {
+    publishedOnly?: boolean;
+    limit?: number;
+    category?: ArticleCategory;
+    /** Only these, for a brand that may see only what it was sent. */
+    ids?: string[];
+    /** Only what changed since, for a brand syncing from a cursor. */
+    updatedSince?: Date;
+  } = {},
+) {
   let query = serviceClient()
     .from("articles")
     .select(COLUMNS)
     .order(opts.publishedOnly ? "published_at" : "created_at", { ascending: false });
   if (opts.publishedOnly) query = query.eq("status", "published");
   if (opts.category) query = query.eq("category", opts.category);
+  if (opts.ids) query = query.in("id", opts.ids);
+  if (opts.updatedSince) query = query.gt("updated_at", opts.updatedSince.toISOString());
   const { data, error } = await query.limit(opts.limit ?? 50);
   if (error) throw error;
   return (data ?? []) as Article[];

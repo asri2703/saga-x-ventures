@@ -7,6 +7,7 @@ import { requireAdmin } from "@/lib/hq-admin";
 import { markMalayStale } from "@/lib/i18n/content";
 import { draftFromStory } from "@/lib/articles/pipeline";
 import { deleteArticle, setArticleStatus, updateArticle } from "@/lib/articles/store";
+import { forget, setSendings, split, withdrawEverywhere } from "@/lib/brands/publications";
 import { isArticleCategory } from "@/lib/articles/types";
 
 /**
@@ -64,17 +65,32 @@ export async function saveArticleAction(_prev: ArticleState, form: FormData): Pr
   return { error: null, note: "Saved" };
 }
 
+/**
+ * Publishes an article and sends it to the ticked brands, or takes it back
+ * from everywhere. Unpublishing withdraws it from every brand: a piece that
+ * is no longer published must not stay on a client's site.
+ */
 export async function publishArticleAction(form: FormData): Promise<void> {
   await requireAdmin();
   const id = text(form, "id");
-  await setArticleStatus(id, text(form, "status") === "published" ? "published" : "draft");
+  const publishing = text(form, "status") === "published";
+  await setArticleStatus(id, publishing ? "published" : "draft");
+  if (publishing) {
+    const { send, withdraw } = split(form.getAll("offered").map(String), form.getAll("brands").map(String));
+    await setSendings("article", id, send, withdraw);
+  } else {
+    await withdrawEverywhere("article", id);
+  }
   revalidatePath("/apps/admin/articles");
   revalidatePath(`/apps/admin/articles/${id}`);
 }
 
 export async function deleteArticleAction(form: FormData): Promise<void> {
   await requireAdmin();
-  await deleteArticle(text(form, "id"));
+  const id = text(form, "id");
+  // The piece is going; its record of where it went goes with it.
+  await forget("article", id);
+  await deleteArticle(id);
   revalidatePath("/apps/admin/articles");
   redirect(`${await hqBase()}/admin/articles`);
 }

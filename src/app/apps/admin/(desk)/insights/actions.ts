@@ -7,6 +7,7 @@ import { requireAdmin } from "@/lib/hq-admin";
 import { makeMalay, markMalayStale } from "@/lib/i18n/content";
 import { compileContext } from "@/lib/insights/compile";
 import { createDraft, deleteInsight, readInsight, setCall, setStatus, updateInsight } from "@/lib/insights/store";
+import { forget, setSendings, split, withdrawEverywhere } from "@/lib/brands/publications";
 import { DIRECTIONS, topicBySlug, type Direction } from "@/lib/insights/topics";
 import { HEADINGS, INSIGHT_MODEL, writeInsight, writePrediction } from "@/lib/insights/write";
 
@@ -127,17 +128,32 @@ export async function saveAction(_prev: ActionState, form: FormData): Promise<Ac
   return { error: null };
 }
 
+/**
+ * Publishes an insight and sends it to the ticked brands, or takes it back
+ * from everywhere. Unpublishing withdraws it from every brand: a piece that
+ * is no longer published must not stay on a client's site.
+ */
 export async function publishAction(form: FormData): Promise<void> {
   await requireAdmin();
   const id = text(form, "id");
-  await setStatus(id, text(form, "status") === "published" ? "published" : "draft");
+  const publishing = text(form, "status") === "published";
+  await setStatus(id, publishing ? "published" : "draft");
+  if (publishing) {
+    const { send, withdraw } = split(form.getAll("offered").map(String), form.getAll("brands").map(String));
+    await setSendings("insight", id, send, withdraw);
+  } else {
+    await withdrawEverywhere("insight", id);
+  }
   revalidatePath("/apps/admin/insights");
   revalidatePath(`/apps/admin/insights/${id}`);
 }
 
 export async function deleteAction(form: FormData): Promise<void> {
   await requireAdmin();
-  await deleteInsight(text(form, "id"));
+  const id = text(form, "id");
+  // The piece is going; its record of where it went goes with it.
+  await forget("insight", id);
+  await deleteInsight(id);
   revalidatePath("/apps/admin/insights");
   redirect(`${await hqBase()}/admin/insights`);
 }
