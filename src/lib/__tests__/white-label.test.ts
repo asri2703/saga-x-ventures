@@ -3,6 +3,9 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { AI_NOTE, RISK_DISCLAIMER } from "@/lib/brands/disclaimer";
 import { presentArticle, presentInsight } from "@/lib/brands/present";
+import { contextText, type InsightContext } from "@/lib/insights/context";
+import { insightPrompt } from "@/lib/insights/write";
+import { ARTICLE_PROMPT } from "@/lib/articles/write";
 import type { Article } from "@/lib/articles/types";
 import type { Insight } from "@/lib/insights/topics";
 
@@ -59,6 +62,53 @@ const insight = {
   published_at: "2026-12-01T00:00:00Z",
   updated_at: "2026-12-01T00:00:00Z",
 } as unknown as Insight;
+
+const CONTEXT: InsightContext = {
+  topic: { slug: "nfp", name: "Jobs report (NFP)" },
+  asOf: "2026-11-28T11:00:00Z",
+  call: { direction: "up", notes: "Buy dips 3620" },
+  series: [
+    {
+      def: { slug: "nfp", name: "Nonfarm payrolls", unit: "Change in jobs, thousands", suffix: "K", decimals: 0, frequency: "Monthly", source: "BLS" },
+      recent: [{ date: "2026-10-01", value: 64 }],
+      estimate: { period: "2026-11-01", value: 88, method: "Average of the last three months" },
+      gap: null,
+    },
+  ],
+  next: { name: "Jobs report (NFP)", at: "2026-12-04T13:30:00Z" },
+  fed: null,
+  news: [],
+  lean: [],
+  cot: [],
+};
+
+describe("what the writer is told", () => {
+  /**
+   * The leak that got through: the prompt told the writer to call our own
+   * figure a "Saga estimate", and it did, inside an insight a brand had
+   * published. The guard below watched what we hand a brand; it never watched
+   * what we hand the writer, and the writer is where the words come from.
+   */
+  it("never puts our name in the insight prompt", () => {
+    for (const lang of ["en", "ms"] as const) {
+      for (const withCall of [true, false]) {
+        expect(insightPrompt(lang, withCall)).not.toMatch(OURS);
+      }
+    }
+  });
+
+  it("never puts our name in the article prompt", () => {
+    expect(ARTICLE_PROMPT).not.toMatch(OURS);
+  });
+
+  it("never puts our name in the data an insight is written from", () => {
+    expect(contextText(CONTEXT)).not.toMatch(OURS);
+  });
+
+  it("still calls our own figure ours, so it is never mistaken for consensus", () => {
+    expect(contextText(CONTEXT)).toContain("Our own estimate");
+  });
+});
 
 describe("the detector", () => {
   it("would catch us if we were there", () => {

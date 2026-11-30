@@ -36,7 +36,7 @@ describe("contextText", () => {
   });
   it("lists releases with units, Saga's estimate and the next release in Malaysia time", () => {
     expect(text).toContain("Nonfarm payrolls (Change in jobs, thousands, BLS): September 2026 119K; October 2026 64K");
-    expect(text).toContain("Saga estimate for November 2026: 88K");
+    expect(text).toContain("Our own estimate for November 2026: 88K");
     expect(text).toMatch(/NEXT RELEASE: Jobs report \(NFP\), Fri 4 Dec, 21:30 Malaysia time/);
   });
   it("carries news flow, COT and stories", () => {

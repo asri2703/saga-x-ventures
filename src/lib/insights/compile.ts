@@ -12,7 +12,7 @@ import type { Direction, Topic } from "./topics";
 
 /**
  * Gathers everything HQ knows about a topic right now: the series and their
- * last releases with Saga's estimates, the next release, the Fed's lean when
+ * last releases with our own estimates, the next release, the Fed's lean when
  * it matters, the wire's stories and how they lean, and the COT positions.
  */
 
