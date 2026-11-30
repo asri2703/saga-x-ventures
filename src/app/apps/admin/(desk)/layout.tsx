@@ -1,5 +1,4 @@
 import { redirect } from "next/navigation";
-import { AdminNav } from "@/components/hq/admin-nav";
 import { hqBase } from "@/lib/hq";
 import { isAdmin } from "@/lib/hq-admin";
 
@@ -13,7 +12,6 @@ export default async function AdminDeskLayout({ children }: { children: React.Re
   if (!admin) redirect(`${base}/admin/login`);
   return (
     <div className="flex w-full min-w-0 flex-col gap-6">
-      <AdminNav base={base} />
       {children}
     </div>
   );
