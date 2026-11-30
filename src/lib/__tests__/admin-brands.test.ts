@@ -187,6 +187,7 @@ const INSIGHT: Insight = {
   id: "i1",
   topic: "cpi",
   direction: "up",
+  prepared_for: null,
   language: "en",
   notes: "buy dips",
   title: "Hot CPI keeps gold bid",
@@ -358,5 +359,15 @@ describe("windowStart", () => {
   it("counts days back from today in Malaysia", () => {
     expect(windowStart(1, new Date("2026-11-27T20:00:00Z"))).toBe("2026-11-28");
     expect(windowStart(14, new Date("2026-11-28T04:00:00Z"))).toBe("2026-11-15");
+  });
+});
+
+describe("an insight with no call yet", () => {
+  it("gives a brand no prediction rather than a guessed one", () => {
+  // A prepared draft is not published, so this should not arise — but the
+  // payload says null rather than guessing a direction, because a label
+  // reading "sideways" would be a call we did not make.
+    const waiting = presentInsight({ ...INSIGHT, direction: null }, "en");
+    expect(waiting.prediction).toBeNull();
   });
 });

@@ -163,6 +163,29 @@ export function nextEventFor(slug: string, now: Date): NextEvent | null {
   return kind ? nextEvent(kind, now) : null;
 }
 
+/**
+ * Every release that landed in the last `lookbackHours`, soonest first.
+ *
+ * The sweep that drafts an insight reads this rather than "did one happen
+ * in the last hour": a run that was skipped, a deployment that was down for
+ * an afternoon, or a release that lands while the macro job is still
+ * fetching would all lose the draft for good. A window means a later run
+ * still catches it, and the draft's own uniqueness — one per release
+ * instant — is what stops a second one being written.
+ */
+export function justReleased(now: Date, lookbackHours: number): NextEvent[] {
+  const from = now.getTime() - lookbackHours * 3_600_000;
+  const out: NextEvent[] = [];
+  for (const kind of Object.keys(EVENTS) as EventKind[]) {
+    const e = EVENTS[kind];
+    for (const day of e.days) {
+      const at = newYorkInstant(day, e.hour, e.minute);
+      if (at.getTime() <= now.getTime() && at.getTime() > from) out.push({ kind, name: e.name, at });
+    }
+  }
+  return out.sort((a, b) => a.at.getTime() - b.at.getTime());
+}
+
 /** Every event in the next `days`, soonest first, for the calendar strip. */
 export function upcoming(now: Date, days: number): NextEvent[] {
   const end = now.getTime() + days * 86_400_000;

@@ -53,6 +53,21 @@ export function topicBySlug(slug: string): Topic | undefined {
   return TOPICS.find((t) => t.slug === slug);
 }
 
+/**
+ * A call is what makes an insight publishable. Brands read the prediction
+ * box; an insight that reaches them without one is a page with a hole in
+ * it, and the only thing that could fill the hole is a direction nobody
+ * decided.
+ */
+export function canPublish(insight: { direction: Direction | null }): boolean {
+  return insight.direction !== null;
+}
+
+/** The topic a scheduled release belongs to, for the draft the sweep writes. */
+export function topicByEvent(event: EventKind): Topic | undefined {
+  return TOPICS.find((t) => t.event === event);
+}
+
 export const DIRECTIONS = ["up", "down", "flat"] as const;
 export type Direction = (typeof DIRECTIONS)[number];
 export const LANGUAGES = { en: "English", ms: "Bahasa Melayu" } as const;
@@ -63,7 +78,8 @@ export type InsightBody = { summary: string; sections: { heading: string; text: 
 export type Insight = {
   id: string;
   topic: string;
-  direction: Direction;
+  /** Null while a prepared draft waits for Asri's call. */
+  direction: Direction | null;
   language: Language;
   notes: string | null;
   title: string;
@@ -80,6 +96,8 @@ export type Insight = {
   image_alt_ms: string | null;
   ms_status: "pending" | "ready" | "stale" | "failed" | null;
   ms_updated_at: string | null;
+  /** The release instant this was prepared for; null when Asri wrote it himself. */
+  prepared_for: string | null;
   status: "draft" | "published";
   created_at: string;
   updated_at: string;

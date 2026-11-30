@@ -24,7 +24,7 @@ const goldMove = (s: FeedItem) => s.assets?.find((a) => a.symbol === "XAUUSD")?.
 
 export async function compileContext(
   topic: Topic,
-  call: { direction: Direction; notes: string | null },
+  call: { direction: Direction; notes: string | null } | null,
   now = Date.now(),
 ): Promise<InsightContext> {
   const since = new Date(now - 3 * 365 * DAY).toISOString().slice(0, 10);
@@ -99,7 +99,7 @@ export async function compileContext(
   return {
     topic: { slug: topic.slug, name: topic.name },
     asOf: new Date(now).toISOString(),
-    call: { direction: call.direction, notes: call.notes },
+    call: call ? { direction: call.direction, notes: call.notes } : null,
     series,
     next: next ? { name: next.name, at: next.at.toISOString() } : null,
     fed,

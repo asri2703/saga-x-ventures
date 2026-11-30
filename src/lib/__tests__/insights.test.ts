@@ -54,10 +54,10 @@ describe("contextText", () => {
 
 describe("insightPrompt", () => {
   it("asks for the language's own headings", () => {
-    expect(insightPrompt("en")).toContain('"Market prediction"');
-    expect(insightPrompt("ms")).toContain('"Ramalan pasaran"');
-    expect(insightPrompt("en")).not.toMatch(/Asri/);
-    expect(insightPrompt("ms")).toContain("Bahasa Melayu");
+    expect(insightPrompt("en", true)).toContain('"Market prediction"');
+    expect(insightPrompt("ms", true)).toContain('"Ramalan pasaran"');
+    expect(insightPrompt("en", true)).not.toMatch(/Asri/);
+    expect(insightPrompt("ms", true)).toContain("Bahasa Melayu");
   });
 });
 
@@ -66,21 +66,21 @@ describe("parseInsightReply", () => {
   const good = JSON.stringify({ title: "Gold to ease into NFP", summary: "We see gold lower. Hiring is slowing.", sections });
 
   it("reads a full article, even with words around the JSON", () => {
-    const parsed = parseInsightReply(`Here it is:\n${good}\nDone.`, "en");
+    const parsed = parseInsightReply(`Here it is:\n${good}\nDone.`, "en", true);
     expect(parsed?.title).toBe("Gold to ease into NFP");
     expect(parsed?.body.sections).toHaveLength(7);
   });
   it("refuses an article without the call", () => {
     const noCall = JSON.stringify({ title: "x", summary: "y", sections: sections.filter((s) => s.heading !== "Market prediction") });
-    expect(parseInsightReply(noCall, "en")).toBeNull();
+    expect(parseInsightReply(noCall, "en", true)).toBeNull();
   });
   it("refuses broken or empty answers", () => {
-    expect(parseInsightReply("not json", "en")).toBeNull();
-    expect(parseInsightReply('{"title": "", "summary": "y", "sections": []}', "en")).toBeNull();
+    expect(parseInsightReply("not json", "en", true)).toBeNull();
+    expect(parseInsightReply('{"title": "", "summary": "y", "sections": []}', "en", true)).toBeNull();
   });
   it("drops empty sections", () => {
     const withBlank = JSON.stringify({ title: "t", summary: "s", sections: [...sections, { heading: "Extra", text: "" }] });
-    expect(parseInsightReply(withBlank, "en")?.body.sections).toHaveLength(7);
+    expect(parseInsightReply(withBlank, "en", true)?.body.sections).toHaveLength(7);
   });
 });
 
