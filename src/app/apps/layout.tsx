@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Newsreader } from "next/font/google";
 import { cookies, headers } from "next/headers";
 import { AlertsBell, type BellAlert } from "@/components/hq/alerts-bell";
+import { adminEmail } from "@/lib/admin-login";
 import { HqSidebar } from "@/components/hq/hq-sidebar";
 import { TabIsland } from "@/components/hq/tab-island";
 import { ThemeSwitch } from "@/components/hq/theme-switch";
@@ -68,7 +69,7 @@ export default async function HqLayout({ children }: LayoutProps<"/apps">) {
             <div className="min-w-0 flex-1 p-4 pb-28 sm:p-6 sm:pb-28 md:pb-8 lg:p-8">{children}</div>
           </SidebarInset>
         </SidebarProvider>
-        <TabIsland base={base} admin={admin} />
+        <TabIsland base={base} admin={admin} email={admin ? adminEmail() : null} />
       </TooltipProvider>
     </div>
   );
