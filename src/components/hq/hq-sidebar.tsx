@@ -62,11 +62,13 @@ export const MAIN: NavItem[] = [
 /**
  * The admin desk's own sections. They used to be a row of tabs on the desk
  * itself, which spent the top of every admin page on places the person is not
- * going. The desk is a place inside Settings, so its sections live where the
- * rest of HQ's navigation lives: this list, under Admin.
+ * going. They belong with the rest of HQ's navigation: a group of their own in
+ * the sidebar for the signed-in admin, and one level inside Others on a phone.
  */
 export const ADMIN_SECTIONS: NavItem[] = [
-  { name: "Overview", href: "/admin", icon: LayoutDashboard, exact: true },
+  // The desk's home wears the admin mark, not the terminal's own Overview
+  // icon: folded to icons the two sit in the same column.
+  { name: "Overview", href: "/admin", icon: ShieldCheck, exact: true },
   { name: "Insights", href: "/admin/insights", icon: Sparkles },
   { name: "Articles", href: "/admin/articles", icon: FileText },
   { name: "Brands", href: "/admin/brands", icon: KeyRound },
@@ -128,10 +130,43 @@ export function HqSidebar({ base, admin = false }: { base: string; admin?: boole
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
+
+        {/* The desk's own sections, as a group beside the terminal's rather
+            than folded away under Settings: once the admin is signed in this
+            is where the work is, and a rule and a name are enough to say the
+            places below it are a different job. Nothing of it exists for a
+            visitor. */}
+        {admin ? (
+          <SidebarGroup className="border-t border-sidebar-border pt-3">
+            <SidebarGroupLabel>Admin</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {ADMIN_SECTIONS.map((item) => {
+                  const active = isActive(item.href, item.exact);
+                  return (
+                    <SidebarMenuItem key={item.name}>
+                      <SidebarMenuButton asChild isActive={active} tooltip={item.name}>
+                        <Link href={`${base}${item.href}`} aria-current={active ? "page" : undefined}>
+                          <item.icon />
+                          <span>{item.name}</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  );
+                })}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ) : null}
       </SidebarContent>
 
       <SidebarFooter className="gap-3 px-4 pb-4 group-data-[collapsible=icon]:px-2">
-        <SettingsAccordion items={settingsFor(admin)} base={base} isActive={isActive} admin={admin} />
+        <SettingsAccordion
+          items={settingsFor(admin).filter((item) => !item.items)}
+          base={base}
+          isActive={isActive}
+          admin={admin}
+        />
         <p className="px-2 text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
           Internal preview. Not linked from the public site.
         </p>

@@ -23,10 +23,10 @@ import {
  * height and the chevron turns. Folded to icons, the gear opens the sidebar
  * and the list. Motion follows the reader's reduced-motion setting.
  *
- * A row that holds other places — Admin, with the desk's sections — opens
- * the same way one level in, and its own first row is the desk itself.
- * Sign out closes the list, because it is the way out of everything in it;
- * it appears only for a real session.
+ * The admin desk's sections are not in here: for a signed-in admin they are
+ * a group of their own further up the sidebar. Sign out closes this list,
+ * because it is the way out of everything in it, and appears only for a real
+ * session.
  */
 
 const spring: Transition = { type: "spring", stiffness: 600, damping: 50, mass: 1 };
@@ -84,43 +84,6 @@ function Leaf({
   );
 }
 
-function Branch({
-  item,
-  base,
-  isActive,
-}: {
-  item: NavItem & { items: NavItem[] };
-  base: string;
-  isActive: (href: string, exact?: boolean) => boolean;
-}) {
-  // Inside the desk the sections are already open: the list is where the
-  // person is, not somewhere they have to ask for again on every page.
-  const inside = item.items.some((child) => isActive(child.href, child.exact));
-  const [open, setOpen] = useState(inside);
-  return (
-    <SidebarMenuSubItem>
-      {/* A row of places, not a place: it opens the list. The desk itself is
-          the first row inside, so nothing is a click further away. */}
-      <SidebarMenuSubButton asChild isActive={inside && !open}>
-        <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="w-full">
-          <item.icon />
-          <span>{item.name}</span>
-          <motion.span animate={{ rotate: open ? 180 : 0 }} className="ml-auto flex text-muted-foreground">
-            <ChevronDown className="size-4" aria-hidden />
-          </motion.span>
-        </button>
-      </SidebarMenuSubButton>
-      <Fold open={open}>
-        <SidebarMenuSub>
-          {item.items.map((child) => (
-            <Leaf key={child.name} item={child} base={base} isActive={isActive} />
-          ))}
-        </SidebarMenuSub>
-      </Fold>
-    </SidebarMenuSubItem>
-  );
-}
-
 export function SettingsAccordion({
   items,
   base,
@@ -167,13 +130,9 @@ export function SettingsAccordion({
 
           <Fold open={shown} id="hq-settings-list">
             <SidebarMenuSub>
-              {items.map((item) =>
-                item.items ? (
-                  <Branch key={item.name} item={{ ...item, items: item.items }} base={base} isActive={isActive} />
-                ) : (
-                  <Leaf key={item.name} item={item} base={base} isActive={isActive} />
-                ),
-              )}
+              {items.map((item) => (
+                <Leaf key={item.name} item={item} base={base} isActive={isActive} />
+              ))}
               {admin ? (
                 <SidebarMenuSubItem>
                   <form action={signOutAction}>
