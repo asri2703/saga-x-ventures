@@ -68,6 +68,27 @@ export async function setArticleStatus(id: string, status: Article["status"]): P
   if (error) throw error;
 }
 
+/** Whether the morning job has already written the article for this day. */
+export async function articlePreparedOn(day: string): Promise<boolean> {
+  const { count, error } = await serviceClient()
+    .from("articles")
+    .select("id", { count: "exact", head: true })
+    .eq("prepared_for", day);
+  if (error) throw error;
+  return (count ?? 0) > 0;
+}
+
+/**
+ * Claims a day for a draft. False when the day is already taken: the unique
+ * index is what decides, not a count read a moment earlier.
+ */
+export async function markPrepared(id: string, day: string): Promise<boolean> {
+  const { error } = await serviceClient().from("articles").update({ prepared_for: day }).eq("id", id);
+  if (!error) return true;
+  if ((error as { code?: string }).code === "23505") return false;
+  throw error;
+}
+
 export async function deleteArticle(id: string): Promise<void> {
   const { error } = await serviceClient().from("articles").delete().eq("id", id);
   if (error) throw error;

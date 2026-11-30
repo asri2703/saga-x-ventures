@@ -29,6 +29,10 @@
     {
       "path": "/api/insights/prepare",
       "schedule": "0 23 * * *"
+    },
+    {
+      "path": "/api/articles/prepare",
+      "schedule": "50 22 * * *"
     }
   ]
 }
