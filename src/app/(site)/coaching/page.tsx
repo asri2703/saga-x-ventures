@@ -44,8 +44,8 @@ export default function CoachingPage() {
               One to one, not a class of thirty
             </h1>
             <p className="mt-7 text-lg leading-relaxed text-pine-soft">
-              Three classes, about a day each, just the two of us. Take
-              them in order or take one on its own.
+              Three classes, about a day each, just the two of us. Take them in
+              order or take one on its own.
             </p>
           </div>
         </Container>
@@ -64,8 +64,8 @@ export default function CoachingPage() {
                 Take this if you want to trade yourself
               </h2>
               <p className="mt-3 leading-relaxed text-pine-soft">
-                You want to place your own trades, and understand what you
-                are looking at while you do it.
+                You want to place your own trades, and understand what you are
+                looking at while you do it.
               </p>
             </Panel>
             <Panel>
@@ -81,7 +81,7 @@ export default function CoachingPage() {
                     rel="noopener noreferrer"
                     className="text-pine underline decoration-ruby decoration-2 underline-offset-4"
                   >
-                    Fukyaa does that instead
+                    AI Auto Trade does that instead
                   </Link>
                 ) : null}
                 , and it asks for a funded account rather than a class fee.
@@ -95,12 +95,10 @@ export default function CoachingPage() {
       {/* The ladder. */}
       <Section tone="raised">
         <Container>
-          <h2 className="display text-4xl text-pine">
-            The three classes
-          </h2>
+          <h2 className="display text-4xl text-pine">The three classes</h2>
           <p className="mt-4 max-w-xl leading-relaxed text-pine-soft">
-            Each one assumes the one before it. Most people should start
-            at the top.
+            Each one assumes the one before it. Most people should start at the
+            top.
           </p>
 
           {/* Numbered, because this is a real sequence: each class assumes
@@ -177,9 +175,8 @@ export default function CoachingPage() {
               Tell me where you are
             </h2>
             <p className="mx-auto mt-5 max-w-xl leading-relaxed text-paper/80">
-              Tell me what you have traded and which class you need. We
-              fix the dates first. The payment link comes
-              after that, not before.
+              Tell me what you have traded and which class you need. We fix the
+              dates first. The payment link comes after that, not before.
             </p>
 
             <div className="mt-9">

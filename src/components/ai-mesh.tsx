@@ -145,7 +145,7 @@ export function AiMesh() {
       <div className="connect-hub">
         <Image
           src="/fukyaa-mark.png"
-          alt="Fukyaa"
+          alt="AI Auto Trade"
           width={256}
           height={256}
           priority

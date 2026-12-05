@@ -34,12 +34,7 @@ import { ReasonShowcase } from "@/components/reason-showcase";
 import { SectionHeading } from "@/components/section-heading";
 import { RecordChart } from "@/components/record-chart";
 import { StepTrack } from "@/components/step-track";
-import {
-  ActionSweep,
-  ActionOut,
-  Eyebrow,
-  Scallop,
-} from "@/components/shell";
+import { ActionSweep, ActionOut, Eyebrow, Scallop } from "@/components/shell";
 
 /* The record is read from the feed at render. An hour is the EA's own
    interval, and the ingest route revalidates this page on every post, so
@@ -114,7 +109,11 @@ function steps(): Step[] {
         "They are what logs you into MetaTrader 5",
         "This is the account you deposit into",
       ],
-      action: { label: "Open the account", href: "/go/broker-standard", tone: "ink" },
+      action: {
+        label: "Open the account",
+        href: "/go/broker-standard",
+        tone: "ink",
+      },
     },
     {
       n: 2,
@@ -310,22 +309,22 @@ export default async function PammPage() {
                 One account, shared results
               </h2>
               <p className="mt-5 leading-relaxed text-paper/80">
-                With PAMM, you allocate funds to an account I trade. Your
-                result is calculated according to your share of that account.
-                Copytrade works differently: trades are copied into your own
-                trading account.
+                With PAMM, you allocate funds to an account I trade. Your result
+                is calculated according to your share of that account. Copytrade
+                works differently: trades are copied into your own trading
+                account.
               </p>
             </div>
 
             <div data-reveal>
               <Eyebrow tone="onDark">Why people join</Eyebrow>
               <h2 className="display mt-3 text-4xl text-paper">
-                Try Fukyaa from {formatUsd(pamm.minimumUsd)}
+                Try AI Auto Trade from {formatUsd(pamm.minimumUsd)}
               </h2>
               <p className="mt-5 leading-relaxed text-paper/80">
-                PAMM lets you test Fukyaa with a smaller amount. To run Fukyaa
-                Auto Trade on your own account, the minimum deposit is{" "}
-                {formatUsd(RENTED.depositUsd)}, plus{" "}
+                PAMM lets you test AI Auto Trade with a smaller amount. To run
+                AI Auto Trade Auto Trade on your own account, the minimum
+                deposit is {formatUsd(RENTED.depositUsd)}, plus{" "}
                 {formatMyr(fukyaa.vpsMonthlyMyr)} a month for the VPS.
               </p>
             </div>
@@ -517,8 +516,8 @@ export default async function PammPage() {
                 Plan with what you want.
               </h2>
               <p className="mt-5 leading-relaxed text-pine-soft">
-                Set a monthly target and see the deposit behind it, worked
-                from our own record.
+                Set a monthly target and see the deposit behind it, worked from
+                our own record.
               </p>
             </div>
 
@@ -554,8 +553,8 @@ export default async function PammPage() {
                 What it would have done.
               </h2>
               <p className="mt-5 leading-relaxed text-paper/80">
-                Pick what you would have put in. The line is the record
-                above, in your money, from the day it started.
+                Pick what you would have put in. The line is the record above,
+                in your money, from the day it started.
               </p>
             </div>
 
@@ -584,8 +583,8 @@ export default async function PammPage() {
             title="Four steps, in order."
           >
             <p>
-              About twenty minutes, most of it waiting on the broker. Do them
-              in this order: the last one cannot be done first.
+              About twenty minutes, most of it waiting on the broker. Do them in
+              this order: the last one cannot be done first.
             </p>
           </SectionHeading>
 
@@ -604,7 +603,10 @@ export default async function PammPage() {
       --------------------------------------------------------------- */}
       <Section id="questions">
         <Container>
-          <SectionHeading eyebrow="Questions" title="Asked before, answered here." />
+          <SectionHeading
+            eyebrow="Questions"
+            title="Asked before, answered here."
+          />
 
           <div className="mt-10 max-w-3xl divide-y divide-rule border-y border-rule">
             {FAQ.map((item) => (
