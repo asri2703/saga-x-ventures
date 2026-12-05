@@ -402,6 +402,64 @@ test("a recovery is its own message, and does not read as a failure", async () =
   expect(message.text).toContain("Amber");
 });
 
+test("a run carrying both does not call the recovered account stopped", async () => {
+  // Found by running the real send path: the subject joined every name in
+  // the message, so a run that reported one outage and one recovery read
+  // "Record feed stopped - Probe, Jade" with Jade the one that had just
+  // come back. The owner reads the subject on a phone and goes to the VPS
+  // for whichever account it names; naming the healthy one sends him to
+  // the wrong terminal while the real outage keeps running.
+  await notifyFeedStale({
+    stale: [{ label: "Onyx", login: 11111111, quietFor: 9 * 60 * 60 * 1000 }],
+    recovered: [{ label: "Jade", login: 22222222 }],
+  });
+
+  const [message] = sendEmail.mock.calls[0] as [Record<string, string>];
+  expect(message.subject).toMatch(/stopped/i);
+  expect(message.subject).toContain("Onyx");
+  expect(message.subject).not.toContain("Jade");
+  // Both still appear in the body, each under its own heading.
+  expect(message.text).toContain("Onyx");
+  expect(message.text).toContain("Jade");
+});
+
+test("a Telegram reset is retried, because that is the channel he reads", async () => {
+  // Also found by running it for real: one attempt out of four died with
+  // ECONNRESET, and the failure was swallowed. Email still goes, but the
+  // route writes "already told him" straight after and never tries again
+  // - so a transient reset plus an unread inbox is the nine-day silence
+  // this alert exists to prevent.
+  let attempts = 0;
+  vi.stubGlobal("fetch", async (url: string, init?: { body?: string }) => {
+    attempts += 1;
+    if (attempts === 1) throw new TypeError("fetch failed");
+    fetchCalls.push({ url: String(url), body: String(init?.body ?? "") });
+    return new Response("{}", { status: 200 });
+  });
+
+  await notifyFeedStale({
+    stale: [{ label: "Jade", login: 11111111, quietFor: 4 * 60 * 60 * 1000 }],
+    recovered: [],
+  });
+
+  expect(attempts).toBeGreaterThan(1);
+  expect(fetchCalls[0]?.url).toContain("api.telegram.org");
+  // The email is the record and goes regardless of the chat.
+  expect(sendEmail).toHaveBeenCalledOnce();
+});
+
+test("Telegram being down does not stop the email", async () => {
+  vi.stubGlobal("fetch", async () => {
+    throw new TypeError("fetch failed");
+  });
+
+  await notifyFeedStale({
+    stale: [{ label: "Jade", login: 11111111, quietFor: 4 * 60 * 60 * 1000 }],
+    recovered: [],
+  });
+  expect(sendEmail).toHaveBeenCalledOnce();
+});
+
 test("nothing to report sends nothing at all", async () => {
   await notifyFeedStale({ stale: [], recovered: [] });
   expect(sendEmail).not.toHaveBeenCalled();
