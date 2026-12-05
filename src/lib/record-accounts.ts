@@ -4,8 +4,8 @@ import { CENTS_PER_USD } from "@/lib/commercial";
  * The accounts whose record /copytrade publishes.
  *
  * All of them run the same EA, Fuky AA, on the same settings, and each has
- * been the master at some point. Jade is the master now; Onyx and Amber are
- * earlier ones, oldest last.
+ * been the master at some point. Jade is the master now; the rest follow in
+ * the order their slots are configured.
  *
  * They are named rather than described. "Master account", "Earlier master"
  * and "Previous master" were accurate and were MT5 terminology, which the
@@ -20,7 +20,11 @@ import { CENTS_PER_USD } from "@/lib/commercial";
  * context a tab gives, and it is enough to order them.
  *
  * The logins live in the environment, the labels here. A slot without a
- * login is simply not shown, so the page works with one account or three.
+ * login is simply not shown, so the page works with one account or four.
+ *
+ * There are four slots because the VPS runs four terminals. The count is
+ * not a design limit anybody chose — it is how many accounts there are to
+ * publish, and leaving one out would be the page editing its own record.
  *
  * The unit is not optional for the extra accounts. A cent account read as a
  * dollar one shows a balance a hundred times too large — the worst figure
@@ -69,6 +73,12 @@ const SLOTS: {
     loginEnv: "RECORD_ACCOUNT_LOGIN_3",
     unitEnv: "RECORD_ACCOUNT_UNIT_3",
     label: "Amber",
+  },
+  {
+    key: "fourth",
+    loginEnv: "RECORD_ACCOUNT_LOGIN_4",
+    unitEnv: "RECORD_ACCOUNT_UNIT_4",
+    label: "Topaz",
   },
 ];
 

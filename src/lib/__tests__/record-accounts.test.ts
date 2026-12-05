@@ -42,6 +42,33 @@ test("an extra account without a valid unit is left out, not guessed", () => {
   expect(recordAccounts({ ...base, RECORD_ACCOUNT_UNIT_2: "cents" })).toHaveLength(1);
 });
 
+test("a fourth account, so the page can hold the whole fleet", () => {
+  // The VPS runs four terminals. Three slots meant one account that is
+  // trading could not be published, and an account left out of the record
+  // is the one thing this page may not do.
+  const accounts = recordAccounts({
+    RECORD_ACCOUNT_LOGIN: "1",
+    RECORD_ACCOUNT_LOGIN_2: "2",
+    RECORD_ACCOUNT_UNIT_2: "cent",
+    RECORD_ACCOUNT_LOGIN_3: "3",
+    RECORD_ACCOUNT_UNIT_3: "cent",
+    RECORD_ACCOUNT_LOGIN_4: "4",
+    RECORD_ACCOUNT_UNIT_4: "cent",
+  });
+  expect(accounts.map((a) => [a.key, a.login, a.label])).toEqual([
+    ["master", 1, "Jade"],
+    ["second", 2, "Onyx"],
+    ["third", 3, "Amber"],
+    ["fourth", 4, "Topaz"],
+  ]);
+});
+
+test("the fourth account needs its unit too, and is not guessed", () => {
+  const base = { RECORD_ACCOUNT_LOGIN: "1", RECORD_ACCOUNT_LOGIN_4: "4" };
+  expect(recordAccounts(base)).toHaveLength(1);
+  expect(recordAccounts({ ...base, RECORD_ACCOUNT_UNIT_4: "cent" })).toHaveLength(2);
+});
+
 test("the accounts are named, not described in MT5 terms", () => {
   const accounts = recordAccounts({
     RECORD_ACCOUNT_LOGIN: "1",
