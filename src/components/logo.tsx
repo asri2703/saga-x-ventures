@@ -1,17 +1,17 @@
 import type { CSSProperties } from "react";
 
 /**
- * Brand marks, generated from the supplied logo at public/logo.svg.
+ * Brand marks, cut from the logo Asri supplied in December 2026.
  *
- * Rendered with a CSS mask rather than <img> or inlined markup, which buys us
- * two things: the SVG stays a separate cacheable file instead of adding ~9KB
- * to every page, and the colour comes from `currentColor` — so the same file
- * works white on a dark header and brand blue on a light surface.
+ * Rendered with a CSS mask rather than <img> or inlined markup, which buys
+ * two things: the file stays separately cacheable instead of riding on every
+ * page, and the colour comes from `currentColor` — so one asset is ink on
+ * the paper header and paper on a pine band. A mask reads only the alpha
+ * channel, which is why these are the transparent artwork and not the
+ * black-on-white and white-on-black pair: the colour is the page's to decide.
  *
- * Generated variants:
- *   /logo.svg       original, brand blue, untouched
- *   /logo-mark.svg  the X only, squared — used here and for the favicon
- *   /logo-full.svg  full lockup with the SAGA-X wordmark
+ *   /logo-mark.png  the X alone — here, and the favicon is built from it
+ *   /logo-full.png  the X with the saga wordmark
  */
 
 function maskStyle(src: string): CSSProperties {
@@ -39,14 +39,14 @@ export function Logo({ className = "h-8 w-8" }: { className?: string }) {
     <span
       aria-hidden
       className={`block shrink-0 bg-current ${className}`}
-      style={maskStyle("/logo-mark.svg")}
+      style={maskStyle("/logo-mark.png")}
     />
   );
 }
 
 /**
- * Full lockup including the SAGA-X wordmark. Aspect ratio is 300:187.5 (1.6:1),
- * so size it by width and let the height follow.
+ * The full lockup, X and wordmark. Aspect ratio is 1725:1374 (1.26:1), so
+ * size it by width and let the height follow.
  */
 export function LogoFull({ className = "h-10 w-16" }: { className?: string }) {
   return (
@@ -54,7 +54,7 @@ export function LogoFull({ className = "h-10 w-16" }: { className?: string }) {
       role="img"
       aria-label="Saga X Ventures"
       className={`block shrink-0 bg-current ${className}`}
-      style={maskStyle("/logo-full.svg")}
+      style={maskStyle("/logo-full.png")}
     />
   );
 }
