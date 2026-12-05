@@ -197,7 +197,7 @@ test("only the record pages reach a clock read among prerendered pages", () => {
   // first, and the guard above will then tell whoever added it what to
   // declare.
   //
-  // /copytrade joined on 26 November 2026: its "updated 12 min ago" mark
+  // /pamm (as /copytrade) joined on 26 November 2026: its "updated 12 min ago" mark
   // (`record-live.tsx`) reads the clock in the browser, and the page reads
   // the account feed, so it regenerates hourly.
   //
@@ -209,8 +209,8 @@ test("only the record pages reach a clock read among prerendered pages", () => {
     (file) => clockReachableFrom(file) && !isDynamic(read(file)),
   );
   expect(reading.map((f) => path.basename(path.dirname(f))).sort()).toEqual([
-    "copytrade",
     "fukyaa",
+    "pamm",
   ]);
   for (const file of reading) {
     expect(revalidateWindow(read(file)), file).not.toBeNull();

@@ -127,7 +127,7 @@ export function MotionRoot() {
       /* ---------------------------------------------------------------
          The hash landing.
 
-         A visitor who opens /copytrade#steps arrives with the page already
+         A visitor who opens /pamm#steps arrives with the page already
          scrolled there. The browser's jump is a native scroll, and Lenis is
          what drives `ScrollTrigger.update` here, so nothing told the
          triggers the view had moved: every reveal in that section stayed at
@@ -141,7 +141,7 @@ export function MotionRoot() {
          The landing, measured a second time.
 
          The pass above runs the moment these chunks arrive, and on a hash
-         landing the browser has not jumped yet: /copytrade#steps mounts at
+         landing the browser has not jumped yet: /pamm#steps mounts at
          the top, every section below is "held", and then the page moves to
          the anchor by a native scroll Lenis never performed and therefore
          never reported. The triggers go on believing the view is at the top

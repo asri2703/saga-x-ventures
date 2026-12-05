@@ -15,7 +15,7 @@ import {
 } from "@/lib/record";
 
 /**
- * The chart on /copytrade draws the master account's own readings, posted
+ * The chart on /pamm draws the master account's own readings, posted
  * by the reporter EA. These guard what makes that safe to publish: nothing
  * in the source is a typed-in figure, an unwired feed draws nothing, and the
  * note that says where the figures come from stays on the card.
@@ -26,7 +26,7 @@ const SOURCE = fs.readFileSync("src/lib/record.ts", "utf8");
 // page only chooses which accounts to hand it.
 const PANEL = fs.readFileSync("src/components/record-panel.tsx", "utf8");
 const FLAT = PANEL.replace(/\s+/g, " ");
-const PAGE = fs.readFileSync("src/app/(site)/copytrade/page.tsx", "utf8");
+const PAGE = fs.readFileSync("src/app/(site)/pamm/page.tsx", "utf8");
 
 test("the guards are reading the right files", () => {
   expect(SOURCE).toContain("export async function recordDays");

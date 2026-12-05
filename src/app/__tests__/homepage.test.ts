@@ -46,7 +46,7 @@ test("every package carries a figure and an action", () => {
 });
 
 test("no package links to an outbound key that is not set", () => {
-  // A key can be declared before its URL exists — `copytrade-join` was, until
+  // A key can be declared before its URL exists — `pamm-join` is, until
   // 25 November 2026. A card linking to "" is a link to the current page: it
   // looks like it worked and did not, which is worse than saying nothing.
   for (const card of [...masteryPlanCards(), ...fukyaaPlanCards()]) {
@@ -61,7 +61,7 @@ test("the products the packages sell still exist", () => {
   // Renaming a product key would otherwise leave the section selling nothing.
   expect(getProduct("mastery-signal")).toBeDefined();
   expect(getProduct("fukyaa")).toBeDefined();
-  expect(getProduct("copytrade")).toBeDefined();
+  expect(getProduct("pamm")).toBeDefined();
 });
 
 /* ------------------------------------------------------------------ *

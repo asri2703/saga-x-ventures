@@ -14,43 +14,31 @@
  * Copytrade
  * ------------------------------------------------------------------ */
 
-export const copytrade = {
-  minimumUsd: 500,
-  /**
-   * The share of the month's gain that settles to the master account.
-   *
-   * Monthly, not weekly. The weekly model this file carried until 25
-   * November 2026 was deleted that day, when the broker's join screen was
-   * found saying "There are no fees"; the owner has since set the terms
-   * himself, and they are a monthly settlement. The old figure happened to
-   * be the same 30, which is exactly why the period is written down beside
-   * it rather than left in prose.
-   */
+/**
+ * PAMM: one master account, many people's capital inside it.
+ *
+ * It replaces copytrade (December 2026). Copying never worked well with the
+ * Fuky AA strategy — it trades too fast for a follower's account to mirror
+ * cleanly — so the capital is pooled into one account that trades once
+ * instead of fifty accounts trying to trade the same thing at the same
+ * moment.
+ *
+ * The minimum is a fifth of copytrade's because the barrier was the point:
+ * 500 USD put the product out of reach of the people asking for it.
+ */
+export const pamm = {
+  minimumUsd: 100,
+  /** The share of the month's gain that settles to the manager. */
   masterSharePct: 30,
 } as const;
 
-/** What stays with the client. Derived: two numbers that must add to 100
-    are one number and a subtraction. */
-export function copytradeInvestorSharePct(): number {
-  return 100 - copytrade.masterSharePct;
+/** What stays with the investor. One number and a subtraction, as above. */
+export function pammInvestorSharePct(): number {
+  return 100 - pamm.masterSharePct;
 }
 
 export function formatPct(pct: number): string {
   return `${pct}%`;
-}
-
-/**
- * The same minimum, as the broker's own screen states it.
- *
- * The copy account is a cent account: the broker counts it in cents and
- * writes the minimum as 50,000, not 500. Somebody who deposits 500 sees a
- * balance a hundred times larger than the money they put in, and that is the
- * single most alarming thing about the first screen they land on. The page
- * says so — and derives the figure, because two descriptions of one deposit
- * is how they come to disagree.
- */
-export function copytradeMinimumCents(): number {
-  return copytrade.minimumUsd * CENTS_PER_USD;
 }
 
 /** Not a rate anyone sets. A cent account's unit is a hundredth of a dollar. */
@@ -221,7 +209,7 @@ export function masteryPlanSavingMyr(plan: MasteryPlan): number {
  * them.
  */
 export type FukyaaPlan = {
-  key: "rented-vps" | "included-vps" | "copytrade";
+  key: "rented-vps" | "included-vps" | "pamm";
   name: string;
   depositUsd: number;
   /** Monthly server rental, or null when the deposit covers it. */
@@ -253,11 +241,11 @@ export const fukyaaPlans: FukyaaPlan[] = [
     recommended: true,
   },
   {
-    key: "copytrade",
-    name: "Copytrade",
-    depositUsd: copytrade.minimumUsd,
+    key: "pamm",
+    name: "PAMM",
+    depositUsd: pamm.minimumUsd,
     vpsMonthlyMyr: null,
-    gainSharePct: copytrade.masterSharePct,
+    gainSharePct: pamm.masterSharePct,
     automated: false,
     recommended: false,
   },
@@ -308,7 +296,7 @@ export function sellableFor(key: string): Sellable | null {
   }
 
   const pack = fukyaaPlans.find((plan) => plan.key === key);
-  if (pack && pack.key !== "copytrade") {
+  if (pack && pack.key !== "pamm") {
     return {
       key: pack.key,
       product: "fukyaa",

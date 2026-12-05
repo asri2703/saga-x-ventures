@@ -13,7 +13,7 @@
  */
 
 import { site } from "@/lib/site";
-import { copytrade, fukyaaPlans } from "@/lib/commercial";
+import { fukyaaPlans, pamm } from "@/lib/commercial";
 
 export type OutboundKey =
   | "broker-cent"
@@ -22,7 +22,7 @@ export type OutboundKey =
   | "mastery-site"
   | "mastery-broker-access"
   | "fukyaa-register"
-  | "copytrade-join"
+  | "pamm-join"
   | "whatsapp";
 
 /**
@@ -57,11 +57,17 @@ export const outbound: Record<OutboundKey, string> = {
   // reason this redirect exists.
   "mastery-broker-access": "https://www.masterysignal.com/ads/signal",
   "fukyaa-register": "https://fukyaa.com/register",
-  // The broker's own copy portal. The number in the path is the subscription
-  // being followed — the master account — so copying the wrong one would
-  // silently mirror somebody else's trades. Written down once, here.
-  "copytrade-join":
-    "https://copytrading.hmvest.com/portal/registration/subscription/83454/fukyaa",
+  // The broker's own PAMM portal, where an investor joins the master
+  // account. The address carries the master's own id, so the wrong one
+  // would quietly put somebody's money in another manager's pool: it is
+  // written down once, here, and nowhere else.
+  //
+  // EMPTY UNTIL THE MASTER ACCOUNT EXISTS. The Harmovest PAMM master is
+  // opened on 7 December 2026; until its id is known there is no honest
+  // address to send anyone to, and a button that goes to the wrong pool is
+  // worse than a step that says "not yet". `/go/pamm-join` answers 404
+  // while this is empty — see the guard in pamm-terms.test.ts.
+  "pamm-join": "",
   // Built from site.ts rather than copied. A second set of digits means
   // changing the number updates the footer, the tel: link and the schema
   // while the float on every page keeps dialling the old one.
@@ -70,7 +76,7 @@ export const outbound: Record<OutboundKey, string> = {
 
 export type ProductKey =
   | "mastery-signal"
-  | "copytrade"
+  | "pamm"
   | "fukyaa"
   | "coaching"
   | "broker-partnership"
@@ -185,21 +191,20 @@ export const products: Product[] = [
     external: false,
   },
   {
-    key: "copytrade",
-    name: "Copytrade",
-    forWho: "I'd rather follow a person than a system.",
+    key: "pamm",
+    name: "PAMM",
+    forWho: "I'd rather my money traded alongside his than on its own.",
     summary:
-      "You follow the master account from your own. The money stays with you and the broker runs the copying.",
+      "Your deposit joins one managed account at the broker. It trades once for everybody, and each person's share of the result is their own.",
     steps: [
-      { label: "Open a cent account", outbound: "broker-cent" },
+      { label: "Open a standard account", outbound: "broker-standard" },
       { label: "Fund it with the minimum", outbound: null },
-      { label: "Join the copy", outbound: "copytrade-join" },
+      { label: "Join the PAMM", outbound: null },
     ],
-    requirement: () =>
-      `Minimum ${copytrade.minimumUsd.toLocaleString("en-MY")} USD deposit`,
-    account: "cent",
+    requirement: () => `Minimum ${pamm.minimumUsd.toLocaleString("en-MY")} USD deposit`,
+    account: "standard",
     lane: "retail",
-    href: "/copytrade",
+    href: "/pamm",
     cta: "See how it works",
     external: false,
   },

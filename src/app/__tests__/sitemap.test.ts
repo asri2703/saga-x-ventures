@@ -12,7 +12,7 @@ test("the sitemap lists the trading pages", () => {
   expect(paths()).toEqual(
     expect.arrayContaining([
       "",
-      "/copytrade",
+      "/pamm",
       "/fukyaa",
       "/coaching",
       "/events",

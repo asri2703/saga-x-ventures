@@ -15,21 +15,14 @@ const step = (over: Partial<GuideStep>): GuideStep => ({
 
 test("a step with no destination yet renders no link", () => {
   // A link to "" is a link to the current page: it looks like it worked and
-  // did not. Every key has a destination now — copytrade-join was the last
-  // one and was filled on 25 November 2026 — so the empty case is staged
-  // here rather than named, and the guard still has to hold for the next key
-  // that is declared before its URL exists.
-  const key: OutboundKey = "copytrade-join";
-  const real = outbound[key];
-  try {
-    outbound[key] = "";
-    expect(stepIsReady(step({ outbound: key, cta: "Join" }))).toBe(false);
-  } finally {
-    outbound[key] = real;
-  }
-  // Anti-vacuity: the same step with the real destination back IS a link, so
-  // the assertion above is about the empty string and not about the key.
-  expect(stepIsReady(step({ outbound: key, cta: "Join" }))).toBe(true);
+  // did not. `pamm-join` is empty for real until the master account is
+  // opened, so this is not a staged case any more — it is the live one, and
+  // the step for it must render as text rather than as a dead link.
+  const key: OutboundKey = "pamm-join";
+  expect(outbound[key]).toBe("");
+  expect(stepIsReady(step({ outbound: key, cta: "Join" }))).toBe(false);
+  // Anti-vacuity: a key that does have a destination IS a link, so the
+  // assertion above is about the empty string and not about every step.
   expect(stepIsReady(step({ outbound: "broker-cent", cta: "Open" }))).toBe(
     true,
   );

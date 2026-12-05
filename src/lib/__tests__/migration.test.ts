@@ -128,7 +128,7 @@ test("every page declares a canonical URL", async () => {
   };
 
   const pages: [string, Promise<unknown>][] = [
-    ["/copytrade", import("@/app/(site)/copytrade/page")],
+    ["/pamm", import("@/app/(site)/pamm/page")],
     ["/fukyaa", import("@/app/(site)/fukyaa/page")],
     ["/coaching", import("@/app/(site)/coaching/page")],
     ["/contact", import("@/app/(site)/contact/page")],

@@ -47,8 +47,9 @@ export type PaymentRoute = {
 /**
  * A step links out only when it has somewhere to go.
  *
- * A key is declared before its URL exists — `copytrade-join` was, until 25
- * November 2026 — and an empty destination still has to be caught here.
+ * A key is declared before its URL exists — `pamm-join` is, until the
+ * master account is opened — and an empty destination still has to be
+ * caught here.
  * Rendering a link to "" produces a link to the current page: it looks like
  * it worked and did not, which is worse than showing nothing.
  */

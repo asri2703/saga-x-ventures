@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, test } from "vitest";
 import {
-  copytrade,
+  pamm,
   fukyaa,
   masteryTiers,
   masteryPlans,
@@ -43,8 +43,8 @@ test("the profit share is gone, not merely unused", () => {
 
 test("the minimum survived the removal", () => {
   // Anti-vacuity. The test above would also pass on an empty file, and the
-  // deposit minimum is the one copytrade figure three pages still read.
-  expect(copytrade.minimumUsd).toBe(500);
+  // deposit minimum is the one PAMM figure three pages still read.
+  expect(pamm.minimumUsd).toBe(100);
 });
 
 test("the dated deposit model is gone, not merely unused", () => {
