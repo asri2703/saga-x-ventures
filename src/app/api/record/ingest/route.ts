@@ -12,6 +12,9 @@ import { authorised, feedConfig, parseReport, storeReport } from "@/lib/record-f
  * when the chart stops moving: 401 is the secret, 403 is the wrong account
  * attached, 400 names the field, 500 is ours and the next hour retries it.
  */
+/** Every page that renders the record section. */
+const RECORD_PAGES = ["/pamm", "/fukyaa"];
+
 export async function POST(request: Request): Promise<Response> {
   const config = feedConfig();
   if (!config) {
@@ -48,9 +51,12 @@ export async function POST(request: Request): Promise<Response> {
     return Response.json({ error: "Could not store" }, { status: 500 });
   }
 
-  // The page is cached for an hour; this makes the next visit draw the
-  // reading that just arrived instead of the one before it.
-  revalidatePath("/copytrade");
+  // The pages are cached for an hour; this makes the next visit draw the
+  // reading that just arrived instead of the one before it. Both pages
+  // render the record, and a page left out of this list keeps serving the
+  // old figures until its own hour is up — which looks exactly like a feed
+  // that has stopped, so it is worth naming them rather than guessing.
+  for (const path of RECORD_PAGES) revalidatePath(path);
 
   return Response.json({ ok: true, deals: parsed.report.deals.length });
 }
