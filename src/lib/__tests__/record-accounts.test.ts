@@ -21,7 +21,7 @@ test("Jade alone, as cent by default", () => {
   });
 });
 
-test("three accounts, Jade first, each with its own unit", () => {
+test("three accounts, Topaz first, each with its own unit", () => {
   const accounts = recordAccounts({
     RECORD_ACCOUNT_LOGIN: "11111111",
     RECORD_ACCOUNT_LOGIN_2: "222",
@@ -34,6 +34,8 @@ test("three accounts, Jade first, each with its own unit", () => {
     [222, "cent"],
     [333, "usd"],
   ]);
+  // Topaz is not configured here, so Jade leads by being the first slot
+  // that has a login. The order is the slot order, not a rank.
 });
 
 test("an extra account without a valid unit is left out, not guessed", () => {
@@ -42,7 +44,47 @@ test("an extra account without a valid unit is left out, not guessed", () => {
   expect(recordAccounts({ ...base, RECORD_ACCOUNT_UNIT_2: "cents" })).toHaveLength(1);
 });
 
-test("a fourth account, so the page can hold the whole fleet", () => {
+test("Topaz leads the list, and so opens first on the page", () => {
+  // The picker opens accounts[0], so this order is also which account a
+  // reader sees without touching the control. Asri moved Topaz to the
+  // front while the other three work back from a drawdown. Nothing is
+  // hidden by it: all four are in the list, each with its own sign.
+  const accounts = recordAccounts({
+    RECORD_ACCOUNT_LOGIN: "1",
+    RECORD_ACCOUNT_LOGIN_2: "2",
+    RECORD_ACCOUNT_UNIT_2: "cent",
+    RECORD_ACCOUNT_LOGIN_3: "3",
+    RECORD_ACCOUNT_UNIT_3: "cent",
+    RECORD_ACCOUNT_LOGIN_4: "4",
+    RECORD_ACCOUNT_UNIT_4: "cent",
+  });
+  expect(accounts.map((a) => a.label)).toEqual(["Topaz", "Jade", "Onyx", "Amber"]);
+});
+
+test("each label keeps its own login and unit when the order changes", () => {
+  // The slots were reordered, not rewired. A label that drifted onto
+  // another slot's login would publish one account's figures under
+  // another's name, which is the worst thing this file could do.
+  const accounts = recordAccounts({
+    RECORD_ACCOUNT_LOGIN: "1",
+    RECORD_ACCOUNT_LOGIN_2: "2",
+    RECORD_ACCOUNT_UNIT_2: "cent",
+    RECORD_ACCOUNT_LOGIN_3: "3",
+    RECORD_ACCOUNT_UNIT_3: "usd",
+    RECORD_ACCOUNT_LOGIN_4: "4",
+    RECORD_ACCOUNT_UNIT_4: "usd",
+  });
+  expect(
+    Object.fromEntries(accounts.map((a) => [a.label, [a.login, a.unit]])),
+  ).toEqual({
+    Topaz: [4, "usd"],
+    Jade: [1, "cent"],
+    Onyx: [2, "cent"],
+    Amber: [3, "usd"],
+  });
+});
+
+test("the whole fleet fits, whatever the order", () => {
   // The VPS runs four terminals. Three slots meant one account that is
   // trading could not be published, and an account left out of the record
   // is the one thing this page may not do.
@@ -56,10 +98,10 @@ test("a fourth account, so the page can hold the whole fleet", () => {
     RECORD_ACCOUNT_UNIT_4: "cent",
   });
   expect(accounts.map((a) => [a.key, a.login, a.label])).toEqual([
+    ["fourth", 4, "Topaz"],
     ["master", 1, "Jade"],
     ["second", 2, "Onyx"],
     ["third", 3, "Amber"],
-    ["fourth", 4, "Topaz"],
   ]);
 });
 
@@ -78,6 +120,7 @@ test("the accounts are named, not described in MT5 terms", () => {
     RECORD_ACCOUNT_UNIT_3: "usd",
   });
   expect(accounts.map((a) => a.label)).toEqual(["Jade", "Onyx", "Amber"]);
+  // Topaz is unset here, so it contributes no entry at all.
   // "master" is terminology for somebody who already runs copytrade, which
   // the reader most likely to be here does not.
   for (const a of accounts) {

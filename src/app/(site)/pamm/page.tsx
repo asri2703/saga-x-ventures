@@ -199,7 +199,8 @@ const FAQ: { q: string; a: ReactNode }[] = [
 ];
 
 export default async function PammPage() {
-  // Every configured account, master first, read in parallel.
+  // Every configured account, in the order record-accounts.ts lists
+  // them, read in parallel.
   const records = await Promise.all(
     recordAccounts().map(async (account) => {
       const [days, funding, lastAt, lots] = await Promise.all([
@@ -428,8 +429,9 @@ export default async function PammPage() {
                 and this copy needs no change. */}
           </div>
 
-          {/* One account: its panel. Several: the picker, master first.
-              None configured: the empty chart, which says why. */}
+          {/* One account: its panel. Several: the picker, which opens the
+              first account record-accounts.ts lists. None configured: the
+              empty chart, which says why. */}
           <div className="mt-10" data-reveal>
             {records.length > 1 ? (
               <RecordPicker

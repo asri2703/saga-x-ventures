@@ -4,8 +4,9 @@ import { CENTS_PER_USD } from "@/lib/commercial";
  * The accounts whose record /copytrade publishes.
  *
  * All of them run the same EA, Fuky AA, on the same settings, and each has
- * been the master at some point. Jade is the master now; the rest follow in
- * the order their slots are configured.
+ * been the master at some point. Jade is the master now. Which account the
+ * page lists first is a separate decision, kept in SLOTS below — it is not
+ * a ranking, and the reader is told nothing about it either way.
  *
  * They are named rather than described. "Master account", "Earlier master"
  * and "Previous master" were accurate and were MT5 terminology, which the
@@ -20,7 +21,8 @@ import { CENTS_PER_USD } from "@/lib/commercial";
  * context a tab gives, and it is enough to order them.
  *
  * The logins live in the environment, the labels here. A slot without a
- * login is simply not shown, so the page works with one account or four.
+ * login is simply not shown, so the page works with one account or four,
+ * and in any combination: the first slot that has a login is what opens.
  *
  * There are four slots because the VPS runs four terminals. The count is
  * not a design limit anybody chose — it is how many accounts there are to
@@ -47,6 +49,23 @@ export type RecordAccount = {
   unit: RecordUnit;
 };
 
+/**
+ * The slots, in the order the page lists them.
+ *
+ * This array's order is the list's order and therefore the default: the
+ * picker opens whichever account comes out first. Topaz leads on the
+ * owner's call, taken while the other three work back from a drawdown.
+ *
+ * Reordering is the only thing it does. Each label stays bolted to its own
+ * `loginEnv` and `unitEnv`, because a label that drifted onto another
+ * slot's login would publish one account's figures under another account's
+ * name. The `key` values read `master`/`second`/`third`/`fourth` after the
+ * environment variables they belong to, not after their place in this list;
+ * renaming them would break the ids already in the page's markup.
+ *
+ * Every configured account is still listed, each with its own sign. Which
+ * one opens first is presentation; leaving one out would not be.
+ */
 const SLOTS: {
   key: string;
   loginEnv: string;
@@ -55,6 +74,12 @@ const SLOTS: {
   defaultUnit?: RecordUnit;
   label: string;
 }[] = [
+  {
+    key: "fourth",
+    loginEnv: "RECORD_ACCOUNT_LOGIN_4",
+    unitEnv: "RECORD_ACCOUNT_UNIT_4",
+    label: "Topaz",
+  },
   {
     key: "master",
     loginEnv: "RECORD_ACCOUNT_LOGIN",
@@ -74,12 +99,6 @@ const SLOTS: {
     unitEnv: "RECORD_ACCOUNT_UNIT_3",
     label: "Amber",
   },
-  {
-    key: "fourth",
-    loginEnv: "RECORD_ACCOUNT_LOGIN_4",
-    unitEnv: "RECORD_ACCOUNT_UNIT_4",
-    label: "Topaz",
-  },
 ];
 
 type Env = Record<string, string | undefined>;
@@ -89,7 +108,7 @@ function parseUnit(value: string | undefined): RecordUnit | null {
   return v === "cent" || v === "usd" ? v : null;
 }
 
-/** The configured accounts, Jade first. A login is listed once at most. */
+/** The configured accounts, in SLOTS order. A login is listed once at most. */
 export function recordAccounts(env: Env = process.env): RecordAccount[] {
   const seen = new Set<number>();
   const out: RecordAccount[] = [];
