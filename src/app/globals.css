@@ -1341,9 +1341,12 @@ html.lenis {
   stroke-width: 0.9;
   stroke-linecap: round;
   stroke-dasharray: 1.8 1.8;
-  /* Dark until its turn. Motion is decoration, so the state everyone gets
-     when the query below is forgotten is the still one. */
-  opacity: 0;
+  /* All three routes carry at once: the pool fills from everybody at the
+     same time, and lighting them in turn said the opposite. Visible with
+     no motion at all, too — motion is decoration, and the still state
+     everyone gets when the query below is forgotten should still be three
+     live routes rather than three blank ones. */
+  opacity: 1;
 }
 
 /* The follower tiles. Centred on their coordinate rather than placed by
@@ -1385,10 +1388,13 @@ html.lenis {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* The march only. `flow-wake` faded one route up and down in turn, which
+     is what made them take turns; with every route lit there is nothing
+     left for it to do. */
   .flow-live {
-    animation-name: flow-march, flow-wake;
-    animation-timing-function: linear, ease-in-out;
-    animation-iteration-count: infinite, infinite;
+    animation-name: flow-march;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
   }
 
   .flow-node {
