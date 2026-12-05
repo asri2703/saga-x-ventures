@@ -76,7 +76,9 @@ export default async function CheckoutDonePage({
     );
 
   const order = signed && billId ? await findOrderByBillId(billId) : null;
-  const plan = masteryPlans.find((candidate) => candidate.key === order?.planKey);
+  const plan = masteryPlans.find(
+    (candidate) => candidate.key === order?.planKey,
+  );
 
   /* Which product was paid for, read from the order rather than from the
      URL. Both products end here, and what happens next is not the same:
@@ -94,13 +96,11 @@ export default async function CheckoutDonePage({
         <Panel className="mx-auto max-w-xl" reveal={false}>
           {registered ? (
             <>
-              <h1 className="display text-3xl text-pine">
-                That is recorded
-              </h1>
+              <h1 className="display text-3xl text-pine">That is recorded</h1>
               <p className="mt-4 leading-relaxed text-pine-soft">
-                Nothing to pay on this package &mdash; the server comes with
-                the deposit. I connect your account to it by hand, and you
-                get an email the moment it is running.
+                Nothing to pay on this package &mdash; the server comes with the
+                deposit. I connect your account to it by hand, and you get an
+                email the moment it is running.
               </p>
               <p className="mt-4 leading-relaxed text-pine-soft">
                 If your deposit has not landed at the broker yet, finish that
@@ -115,15 +115,18 @@ export default async function CheckoutDonePage({
                 <span className="tnum font-semibold text-pine">
                   {formatMyr((order.paidAmountSen ?? order.amountSen) / 100)}
                 </span>{" "}
-                for {sold?.label ?? `Mastery Signal — ${plan?.name ?? order.planKey}`}.
+                for{" "}
+                {sold?.label ??
+                  `Mastery Signal — ${plan?.name ?? order.planKey}`}
+                .
               </p>
 
               {isFukyaa ? (
                 <>
                   <p className="mt-4 leading-relaxed text-pine-soft">
-                    Your account is connected to the server by hand, and you
-                    get an email the moment it is running. Nothing else is
-                    needed from you.
+                    Your account is connected to the server by hand, and you get
+                    an email the moment it is running. Nothing else is needed
+                    from you.
                   </p>
                   <p className="mt-6 rounded-[var(--radius-float)] bg-sage px-4 py-3 text-sm leading-relaxed text-pine">
                     This pays for one month. A reminder reaches{" "}
@@ -135,8 +138,8 @@ export default async function CheckoutDonePage({
               ) : (
                 <>
                   <p className="mt-4 leading-relaxed text-pine-soft">
-                    The registration link is in your email. It is also here,
-                    in case that takes its time.
+                    The registration link is in your email. It is also here, in
+                    case that takes its time.
                   </p>
 
                   <div className="mt-7">
@@ -164,8 +167,7 @@ export default async function CheckoutDonePage({
                   wording, on a page a rental buyer reaches just as often.
                   Found by paying a sandbox bill rather than by reading. */}
               <p className="mt-4 leading-relaxed text-pine-soft">
-                No confirmation from Billplz yet. That usually takes a
-                moment.{" "}
+                No confirmation from Billplz yet. That usually takes a moment.{" "}
                 {isFukyaa
                   ? "Your confirmation is emailed the instant it arrives, and I set the server up from there."
                   : "Your registration link is emailed the instant it arrives."}{" "}
@@ -182,8 +184,9 @@ export default async function CheckoutDonePage({
                 That payment did not go through
               </h1>
               <p className="mt-4 leading-relaxed text-pine-soft">
-                Either it was not completed, or this page was opened
-                without a payment to look up. Nothing has been charged &mdash; you are welcome to try again.
+                Either it was not completed, or this page was opened without a
+                payment to look up. Nothing has been charged &mdash; you are
+                welcome to try again.
               </p>
               <div className="mt-7">
                 <Link

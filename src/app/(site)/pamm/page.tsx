@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import type { ReactNode } from "react";
 import {
   formatMyr,
@@ -42,10 +43,12 @@ import { ActionSweep, ActionOut, Eyebrow, Scallop } from "@/components/shell";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/pamm" },
-  title: "PAMM",
-  description:
-    "Your capital joins one account that trades gold. It trades once for everybody and each person's share of the result is their own. No monthly fee, no server — a share of the month's profit, or nothing at all.",
+  ...pageMetadata({
+    title: "PAMM",
+    description:
+      "Your capital joins one account that trades gold. It trades once for everybody and each person's share of the result is their own. No monthly fee, no server — a share of the month's profit, or nothing at all.",
+    path: "/pamm",
+  }),
 };
 
 /**

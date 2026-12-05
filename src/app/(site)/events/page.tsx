@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import { Container, Section } from "@/components/ui";
 import { site } from "@/lib/site";
 import { ActionOut, Panel, TextLink } from "@/components/shell";
@@ -13,10 +14,12 @@ import { ActionOut, Panel, TextLink } from "@/components/shell";
  */
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/events" },
-  title: "Events",
-  description:
-    "Webinars and in-person sessions with Asri Zulzali. Registration opens here.",
+  ...pageMetadata({
+    title: "Events",
+    description:
+      "Webinars and in-person sessions with Asri Zulzali. Registration opens here.",
+    path: "/events",
+  }),
 };
 
 export default function EventsPage() {
@@ -33,8 +36,8 @@ export default function EventsPage() {
           </p>
           <Panel className="mt-10">
             <p className="leading-relaxed text-pine-soft">
-              Registration is not open here yet. Message us and we will
-              tell you when the next session is set.
+              Registration is not open here yet. Message us and we will tell you
+              when the next session is set.
             </p>
 
             <div className="mt-8">

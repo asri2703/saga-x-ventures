@@ -22,9 +22,15 @@ export const dynamic = "force-dynamic";
 // Drawing a picture can take a while.
 export const maxDuration = 180;
 
-const CALL = { up: "Gold up", down: "Gold down", flat: "Gold sideways" } as const;
+const CALL = {
+  up: "Gold up",
+  down: "Gold down",
+  flat: "Gold sideways",
+} as const;
 
-export async function generateMetadata(props: PageProps<"/apps/admin/insights/[id]">): Promise<Metadata> {
+export async function generateMetadata(
+  props: PageProps<"/apps/admin/insights/[id]">,
+): Promise<Metadata> {
   const { id } = await props.params;
   if (!(await isAdmin())) return { title: "Insight" };
   const item = await readInsight(id).catch(() => null);
@@ -42,7 +48,9 @@ function stamp(iso: string): string {
   });
 }
 
-export default async function InsightPage(props: PageProps<"/apps/admin/insights/[id]">) {
+export default async function InsightPage(
+  props: PageProps<"/apps/admin/insights/[id]">,
+) {
   const { id } = await props.params;
   const [base, admin] = await Promise.all([hqBase(), isAdmin()]);
   if (!admin) redirect(`${base}/admin/login`);
@@ -50,7 +58,9 @@ export default async function InsightPage(props: PageProps<"/apps/admin/insights
   if (!item) notFound();
   const published = item.status === "published";
   const topicName = topicBySlug(item.topic)?.name ?? item.topic;
-  const prediction = item.body.sections.find((s) => isPredictionHeading(s.heading));
+  const prediction = item.body.sections.find((s) =>
+    isPredictionHeading(s.heading),
+  );
   const rest = item.body.sections.filter((s) => s !== prediction);
   // Null means HQ prepared this when the release landed and stopped before
   // the prediction. There is no box to show yet, only the form that makes
@@ -74,7 +84,11 @@ export default async function InsightPage(props: PageProps<"/apps/admin/insights
           published={published}
           action={publishAction}
           base={base}
-          blocked={canPublish(item) ? undefined : "Give the call below to publish this."}
+          blocked={
+            canPublish(item)
+              ? undefined
+              : "Give the call below to publish this."
+          }
         />
       ) : null}
 
@@ -98,10 +112,15 @@ export default async function InsightPage(props: PageProps<"/apps/admin/insights
                 Waiting for your call
               </span>
             )}
-            {topicName} · {stamp(item.created_at)} MYT · {LANGUAGES[item.language]}
+            {topicName} · {stamp(item.created_at)} MYT ·{" "}
+            {LANGUAGES[item.language]}
           </p>
-          <h1 className="font-news text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">{item.title}</h1>
-          <p className="text-lg leading-relaxed text-muted-foreground">{item.body.summary}</p>
+          <h1 className="font-news text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">
+            {item.title}
+          </h1>
+          <p className="text-lg leading-relaxed text-muted-foreground">
+            {item.body.summary}
+          </p>
         </header>
         {rest.map((s, i) => (
           <section key={i} className="flex flex-col gap-1.5">
@@ -120,7 +139,10 @@ export default async function InsightPage(props: PageProps<"/apps/admin/insights
                   : "flex flex-col gap-3 rounded-2xl border border-border bg-muted p-5"
             }
           >
-            <h2 id="market-prediction" className="font-news text-xl font-semibold">
+            <h2
+              id="market-prediction"
+              className="font-news text-xl font-semibold"
+            >
               Market prediction
             </h2>
             <p
@@ -135,12 +157,19 @@ export default async function InsightPage(props: PageProps<"/apps/admin/insights
               <TrendIcon trend={call} className="size-7" label={CALL[call]} />
               {CALL[call]}
             </p>
-            {prediction ? <p className="leading-relaxed whitespace-pre-line">{prediction.text}</p> : null}
+            {prediction ? (
+              <p className="leading-relaxed whitespace-pre-line">
+                {prediction.text}
+              </p>
+            ) : null}
           </aside>
         ) : (
           <CallForm id={item.id} />
         )}
-        <RiskNote lang="en" extra="Saga estimates are our own, not market consensus." />
+        <RiskNote
+          lang="en"
+          extra="Saga estimates are our own, not market consensus."
+        />
       </article>
 
       {admin ? (
@@ -149,7 +178,10 @@ export default async function InsightPage(props: PageProps<"/apps/admin/insights
           <PicturePanel
             kind="insight"
             id={item.id}
-            prompt={item.image_prompt ?? insightPicturePrompt(topicName, call ?? "flat")}
+            prompt={
+              item.image_prompt ??
+              insightPicturePrompt(topicName, call ?? "flat")
+            }
             query={photoQuery(`gold ${topicName}`)}
             hasPicture={Boolean(item.image_url)}
           />
@@ -177,16 +209,27 @@ export default async function InsightPage(props: PageProps<"/apps/admin/insights
           <h2 className="font-news text-xl font-semibold">Edit the English</h2>
           {item.notes ? (
             <p className="text-sm text-muted-foreground">
-              Your notes when it was written: <span className="text-foreground">{item.notes}</span>
+              Your notes when it was written:{" "}
+              <span className="text-foreground">{item.notes}</span>
             </p>
           ) : null}
           <EditForm id={item.id} title={item.title} body={item.body} />
           <details className="rounded-xl border border-border bg-card px-4 py-3 text-sm">
-            <summary className="cursor-pointer font-medium text-down">Delete this insight</summary>
-            <form action={deleteAction} className="mt-3 flex flex-wrap items-center gap-3">
+            <summary className="cursor-pointer font-medium text-down">
+              Delete this insight
+            </summary>
+            <form
+              action={deleteAction}
+              className="mt-3 flex flex-wrap items-center gap-3"
+            >
               <input type="hidden" name="id" value={item.id} />
-              <span className="text-muted-foreground">This removes it for good.</span>
-              <button type="submit" className="rounded-lg bg-down px-3 py-1.5 font-semibold text-white">
+              <span className="text-muted-foreground">
+                This removes it for good.
+              </span>
+              <button
+                type="submit"
+                className="rounded-lg bg-down px-3 py-1.5 font-semibold text-white"
+              >
                 Yes, delete it
               </button>
             </form>

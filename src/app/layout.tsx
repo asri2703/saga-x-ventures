@@ -52,6 +52,12 @@ export const metadata: Metadata = {
     "learn forex trading Malaysia",
     "news trading course",
     "automated forex trading Malaysia",
+    // Added with PAMM in December 2026: the pooled account is the cheapest
+    // door on the site and the only product here somebody searches for by
+    // its own name rather than by what it does.
+    "PAMM account Malaysia",
+    "managed forex account Malaysia",
+    "gold trading Malaysia",
     "forex mentor Indonesia",
   ],
   openGraph: {

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import { checkoutConfig } from "@/lib/checkout/config";
 import { fukyaa, fukyaaPlans, formatMyr, formatUsd } from "@/lib/commercial";
 import {
@@ -27,21 +28,18 @@ import { SectionHeading } from "@/components/section-heading";
 import { AiMesh } from "@/components/ai-mesh";
 import { WhyAi } from "@/components/why-ai";
 import { Container, Section } from "@/components/ui";
-import {
-  ActionSweep,
-  ActionOut,
-  Eyebrow,
-  Scallop,
-} from "@/components/shell";
+import { ActionSweep, ActionOut, Eyebrow, Scallop } from "@/components/shell";
 
 /* The record is read from the feed at render, as /pamm reads it. */
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/fukyaa" },
-  title: "AI Auto Trade",
-  description:
-    "Rent the server a trading robot runs on. It trades your own account while your laptop is off. Deposit less and rent monthly, or deposit more and the server is included.",
+  ...pageMetadata({
+    title: "AI Auto Trade",
+    description:
+      "Rent the server a trading robot runs on. It trades your own account while your laptop is off. Deposit less and rent monthly, or deposit more and the server is included.",
+    path: "/fukyaa",
+  }),
 };
 
 /**
@@ -250,30 +248,30 @@ export default async function FukyaaPage() {
               headline, not under it. Below that it stacks, and the headline
               keeps its measure either way. */}
           <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
-          <div className="max-w-3xl" data-reveal>
-            {/* The owner's headline. "AI Handle" is his; "handles" is the
+            <div className="max-w-3xl" data-reveal>
+              {/* The owner's headline. "AI Handle" is his; "handles" is the
                 only change, because a display line is the one place on a
                 page where a slip is read as carelessness about everything
                 under it. */}
-            <h1 className="display text-6xl leading-[1.05] text-pine">
-              Your Account, AI Handles Everything
-            </h1>
-            {/* His sentence, with one repetition taken out: the draft said
+              <h1 className="display text-6xl leading-[1.05] text-pine">
+                Your Account, AI Handles Everything
+              </h1>
+              {/* His sentence, with one repetition taken out: the draft said
                 the trades go "through the system while the AI handles the
                 trading activity", which is the same half twice. What stays
                 is the part a reader needs — whose account it is, and who
                 places the trades in it. */}
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-pine-soft">
-              AI Auto Trade is an AI auto-trading system. It connects to your own
-              account and places the trades there, while the AI handles the
-              trading.
-            </p>
-            <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
-              {/* One action. The record is a section away, and a hero that
+              <p className="mt-6 max-w-xl text-lg leading-relaxed text-pine-soft">
+                AI Auto Trade is an AI auto-trading system. It connects to your
+                own account and places the trades there, while the AI handles
+                the trading.
+              </p>
+              <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
+                {/* One action. The record is a section away, and a hero that
                   offers two doors points at neither. */}
-              <ActionSweep href="#start">Subscribe AI Now</ActionSweep>
+                <ActionSweep href="#start">Subscribe AI Now</ActionSweep>
+              </div>
             </div>
-          </div>
 
             <div data-reveal>
               <AiMesh />
@@ -314,8 +312,8 @@ export default async function FukyaaPage() {
                 It follows the system.
               </h2>
               <p className="mt-5 leading-relaxed text-paper/80">
-                AI Auto Trade checks the market, looks for the right conditions and
-                manages the trade in your account.
+                AI Auto Trade checks the market, looks for the right conditions
+                and manages the trade in your account.
               </p>
             </div>
           </div>
@@ -357,8 +355,8 @@ export default async function FukyaaPage() {
                 does not mention are still all there, in the calendar and in
                 the line: nothing below this sentence is filtered. */}
             <p className="mt-5 leading-relaxed text-paper/80">
-              See our AI manage the account, with new performance updates
-              every day.
+              See our AI manage the account, with new performance updates every
+              day.
             </p>
           </div>
 
@@ -483,8 +481,8 @@ export default async function FukyaaPage() {
                   What it would have done.
                 </h2>
                 <p className="mt-5 leading-relaxed text-paper/80">
-                  Pick what you would have put in. The line is the record
-                  above, in your money, from the day it started.
+                  Pick what you would have put in. The line is the record above,
+                  in your money, from the day it started.
                 </p>
               </div>
 
@@ -520,8 +518,8 @@ export default async function FukyaaPage() {
               Choose your setup.
             </h2>
             <p className="mt-4 leading-relaxed text-pine-soft">
-              AI Auto Trade trades on your own account. Choose whether you rent the
-              server monthly or have it included.
+              AI Auto Trade trades on your own account. Choose whether you rent
+              the server monthly or have it included.
             </p>
           </div>
         }
@@ -532,7 +530,10 @@ export default async function FukyaaPage() {
       --------------------------------------------------------------- */}
       <Section id="questions" tone="raised">
         <Container>
-          <SectionHeading eyebrow="Questions" title="Asked before, answered here." />
+          <SectionHeading
+            eyebrow="Questions"
+            title="Asked before, answered here."
+          />
 
           <div className="mt-10 max-w-3xl divide-y divide-rule border-y border-rule">
             {FAQ.map((item) => (
@@ -564,8 +565,8 @@ export default async function FukyaaPage() {
           <p className="max-w-2xl text-sm leading-relaxed text-pine-faint">
             An expert advisor places trades automatically and can lose money
             doing it. The server rent is payable whether the month gained or
-            lost. Nothing here is financial advice or a recommendation to buy
-            or sell anything, and no result is promised or implied.
+            lost. Nothing here is financial advice or a recommendation to buy or
+            sell anything, and no result is promised or implied.
           </p>
         </Container>
       </Section>

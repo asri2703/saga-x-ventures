@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import { fullAddress, site } from "@/lib/site";
 import { Container, Section } from "@/components/ui";
 import { ActionOut, Panel } from "@/components/shell";
@@ -8,9 +9,11 @@ const contactLink =
   "text-lg font-medium text-pine underline decoration-ruby decoration-2 underline-offset-4";
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/contact" },
-  title: "Contact",
-  description: `Message ${site.name} on WhatsApp, by phone or by email.`,
+  ...pageMetadata({
+    title: "Contact",
+    description: `Message ${site.name} on WhatsApp, by phone or by email.`,
+    path: "/contact",
+  }),
 };
 
 /**
@@ -26,12 +29,10 @@ export default function ContactPage() {
     <Section>
       <Container>
         <div className="max-w-2xl">
-          <h1 className="display text-5xl text-pine">
-            Message me directly
-          </h1>
+          <h1 className="display text-5xl text-pine">Message me directly</h1>
           <p className="mt-7 text-lg leading-relaxed text-pine-soft">
-            WhatsApp is fastest, and it reaches me rather than an inbox.
-            Tell me what you have traded and what you are trying to fix.
+            WhatsApp is fastest, and it reaches me rather than an inbox. Tell me
+            what you have traded and what you are trying to fix.
           </p>
 
           {/* The only ruby on this page. Enquiries are what it exists for. */}

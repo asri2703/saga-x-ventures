@@ -20,7 +20,9 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 180;
 export const metadata: Metadata = { title: "Insights" };
 
-async function load(): Promise<{ ok: true; items: Insight[]; now: number } | { ok: false; now: number }> {
+async function load(): Promise<
+  { ok: true; items: Insight[]; now: number } | { ok: false; now: number }
+> {
   const now = Date.now();
   try {
     return { ok: true, items: await listInsights({ limit: 60 }), now };
@@ -43,14 +45,17 @@ export default async function InsightsPage() {
 
       <section className="flex flex-col gap-3">
         <SectionHead title="Write an insight" />
-        <Composer topics={TOPICS.map((t) => ({ slug: t.slug, name: t.name }))} />
+        <Composer
+          topics={TOPICS.map((t) => ({ slug: t.slug, name: t.name }))}
+        />
       </section>
 
       <section className="flex flex-col gap-3">
         <SectionHead title="All insights" note="Newest first" />
         {!data.ok ? (
           <p className="rounded-xl border border-border bg-card px-4 py-3 text-sm text-muted-foreground">
-            Could not read insights. If this is new, the insights table may not exist yet.
+            Could not read insights. If this is new, the insights table may not
+            exist yet.
           </p>
         ) : data.items.length === 0 ? (
           <p className="rounded-xl border border-border bg-card px-4 py-3 text-sm text-muted-foreground">
@@ -60,11 +65,21 @@ export default async function InsightsPage() {
           <ol className="divide-y divide-border border-y border-border">
             {data.items.map((item) => (
               <li key={item.id}>
-                <Link href={`${base}/admin/insights/${item.id}`} className="group flex items-start gap-3 py-3.5">
+                <Link
+                  href={`${base}/admin/insights/${item.id}`}
+                  className="group flex items-start gap-3 py-3.5"
+                >
                   {item.direction ? (
-                    <TrendIcon trend={item.direction} className="mt-0.5 size-5" label={`gold ${item.direction}`} />
+                    <TrendIcon
+                      trend={item.direction}
+                      className="mt-0.5 size-5"
+                      label={`gold ${item.direction}`}
+                    />
                   ) : (
-                    <CircleDashed className="mt-0.5 size-5 text-highlight-foreground" aria-label="waiting for your call" />
+                    <CircleDashed
+                      className="mt-0.5 size-5 text-highlight-foreground"
+                      aria-label="waiting for your call"
+                    />
                   )}
                   <span className="flex min-w-0 flex-1 flex-col gap-1">
                     <span className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
@@ -82,10 +97,15 @@ export default async function InsightsPage() {
                           Waiting for your call
                         </span>
                       )}
-                      {topicBySlug(item.topic)?.name ?? item.topic} · {ago(item.created_at, now)}
-                      {item.language === "en" ? ` · ${malayLabel(item.ms_status)}` : " · Malay only"}
+                      {topicBySlug(item.topic)?.name ?? item.topic} ·{" "}
+                      {ago(item.created_at, now)}
+                      {item.language === "en"
+                        ? ` · ${malayLabel(item.ms_status)}`
+                        : " · Malay only"}
                     </span>
-                    <span className="line-clamp-2 text-[15px] leading-snug font-medium group-hover:underline">{item.title}</span>
+                    <span className="line-clamp-2 text-[15px] leading-snug font-medium group-hover:underline">
+                      {item.title}
+                    </span>
                   </span>
                 </Link>
               </li>

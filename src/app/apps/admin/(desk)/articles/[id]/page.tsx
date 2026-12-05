@@ -19,7 +19,9 @@ import { deleteArticleAction, publishArticleAction } from "../actions";
 export const dynamic = "force-dynamic";
 export const maxDuration = 180;
 
-export async function generateMetadata(props: PageProps<"/apps/admin/articles/[id]">): Promise<Metadata> {
+export async function generateMetadata(
+  props: PageProps<"/apps/admin/articles/[id]">,
+): Promise<Metadata> {
   if (!(await isAdmin())) return { title: "Article" };
   const { id } = await props.params;
   const item = await readArticle(id).catch(() => null);
@@ -36,7 +38,9 @@ const stamp = (iso: string) =>
     minute: "2-digit",
   });
 
-export default async function ArticlePage(props: PageProps<"/apps/admin/articles/[id]">) {
+export default async function ArticlePage(
+  props: PageProps<"/apps/admin/articles/[id]">,
+) {
   const { id } = await props.params;
   const [base, admin] = await Promise.all([hqBase(), isAdmin()]);
   if (!admin) redirect(`${base}/admin/login`);
@@ -46,7 +50,10 @@ export default async function ArticlePage(props: PageProps<"/apps/admin/articles
 
   return (
     <div className="mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-6">
-      <Link href={`${base}/admin/articles`} className="inline-flex w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+      <Link
+        href={`${base}/admin/articles`}
+        className="inline-flex w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+      >
         <ArrowLeft className="size-4" aria-hidden /> Articles
       </Link>
 
@@ -70,10 +77,17 @@ export default async function ArticlePage(props: PageProps<"/apps/admin/articles
         <header className="flex flex-col gap-3 border-b border-border pb-5">
           <p className="text-xs font-semibold text-link">
             {ARTICLE_CATEGORIES[item.category] ?? item.category}
-            <span className="font-normal text-muted-foreground"> · {stamp(item.created_at)} MYT</span>
+            <span className="font-normal text-muted-foreground">
+              {" "}
+              · {stamp(item.created_at)} MYT
+            </span>
           </p>
-          <h1 className="font-news text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">{item.title}</h1>
-          <p className="text-lg leading-relaxed text-muted-foreground">{item.body.dek}</p>
+          <h1 className="font-news text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">
+            {item.title}
+          </h1>
+          <p className="text-lg leading-relaxed text-muted-foreground">
+            {item.body.dek}
+          </p>
         </header>
         {item.body.sections.map((s, i) => (
           <section key={i} className="flex flex-col gap-1.5">
@@ -111,13 +125,29 @@ export default async function ArticlePage(props: PageProps<"/apps/admin/articles
 
       <section className="flex flex-col gap-3">
         <h2 className="font-news text-xl font-semibold">Edit the English</h2>
-        <ArticleEditForm id={item.id} title={item.title} category={item.category} body={item.body} imageAlt={item.image_alt ?? ""} />
+        <ArticleEditForm
+          id={item.id}
+          title={item.title}
+          category={item.category}
+          body={item.body}
+          imageAlt={item.image_alt ?? ""}
+        />
         <details className="rounded-xl border border-border bg-card px-4 py-3 text-sm">
-          <summary className="cursor-pointer font-medium text-down">Delete this article</summary>
-          <form action={deleteArticleAction} className="mt-3 flex flex-wrap items-center gap-3">
+          <summary className="cursor-pointer font-medium text-down">
+            Delete this article
+          </summary>
+          <form
+            action={deleteArticleAction}
+            className="mt-3 flex flex-wrap items-center gap-3"
+          >
             <input type="hidden" name="id" value={item.id} />
-            <span className="text-muted-foreground">This removes it for good, from every brand too.</span>
-            <button type="submit" className="rounded-lg bg-down px-3 py-1.5 font-semibold text-white">
+            <span className="text-muted-foreground">
+              This removes it for good, from every brand too.
+            </span>
+            <button
+              type="submit"
+              className="rounded-lg bg-down px-3 py-1.5 font-semibold text-white"
+            >
               Yes, delete it
             </button>
           </form>
