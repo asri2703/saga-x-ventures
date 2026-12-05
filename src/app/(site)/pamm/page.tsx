@@ -28,7 +28,7 @@ import {
 import { ProfitCalculator } from "@/components/profit-calculator";
 import { FollowReplay } from "@/components/follow-replay";
 import { RecordPanel } from "@/components/record-panel";
-import { RecordTabs } from "@/components/record-tabs";
+import { RecordPicker } from "@/components/record-picker";
 import { Container, Section } from "@/components/ui";
 import { PammFlow } from "@/components/pamm-flow";
 import { ReasonShowcase } from "@/components/reason-showcase";
@@ -427,12 +427,12 @@ export default async function PammPage() {
                 and this copy needs no change. */}
           </div>
 
-          {/* One account: its panel. Several: a tab each, master first.
+          {/* One account: its panel. Several: the picker, master first.
               None configured: the empty chart, which says why. */}
           <div className="mt-10" data-reveal>
             {records.length > 1 ? (
-              <RecordTabs
-                tabs={records.map(({ account, days, funding, lastAt }) => {
+              <RecordPicker
+                accounts={records.map(({ account, days, funding, lastAt }) => {
                   const summary = summarise(days);
                   const trading = summary?.trading ?? 0;
                   const perf = performance(days);

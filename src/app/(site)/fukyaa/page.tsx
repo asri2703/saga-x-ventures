@@ -23,7 +23,7 @@ import { FollowReplay } from "@/components/follow-replay";
 import { ProfitCalculator } from "@/components/profit-calculator";
 import { RecordChart } from "@/components/record-chart";
 import { RecordPanel } from "@/components/record-panel";
-import { RecordTabs } from "@/components/record-tabs";
+import { RecordPicker } from "@/components/record-picker";
 import { SectionHeading } from "@/components/section-heading";
 import { AiMesh } from "@/components/ai-mesh";
 import { WhyAi } from "@/components/why-ai";
@@ -346,7 +346,7 @@ export default async function FukyaaPage() {
           <div className="mx-auto max-w-xl text-center" data-reveal>
             <Eyebrow tone="onDark">Trading performance</Eyebrow>
             <h2 className="display mt-3 text-4xl text-paper">
-              AI Auto Trade AI trading results.
+              What the robot has done.
             </h2>
             {/* The owner's sentence, his wording, kept after he was told
                 the feed is read hourly rather than daily. A new day on the
@@ -362,8 +362,8 @@ export default async function FukyaaPage() {
 
           <div className="mt-10" data-reveal>
             {records.length > 1 ? (
-              <RecordTabs
-                tabs={records.map(({ account, days, funding, lastAt }) => {
+              <RecordPicker
+                accounts={records.map(({ account, days, funding, lastAt }) => {
                   const summary = summarise(days);
                   const trading = summary?.trading ?? 0;
                   const perf = performance(days);
