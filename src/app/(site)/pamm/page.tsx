@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import {
-  copytrade,
-  copytradeMinimumCents,
-  formatCents,
   formatMyr,
   formatPct,
   formatUsd,
   fukyaa,
+  pamm,
+  pammInvestorSharePct,
 } from "@/lib/commercial";
 import {
   lastReportAt,
@@ -29,12 +28,11 @@ import { FollowReplay } from "@/components/follow-replay";
 import { RecordPanel } from "@/components/record-panel";
 import { RecordTabs } from "@/components/record-tabs";
 import { Container, Section } from "@/components/ui";
-import { CopyFlow } from "@/components/copy-flow";
+import { PammFlow } from "@/components/pamm-flow";
 import { ReasonShowcase } from "@/components/reason-showcase";
 import { SectionHeading } from "@/components/section-heading";
 import { RecordChart } from "@/components/record-chart";
 import { StepTrack } from "@/components/step-track";
-import { VideoEmbed } from "@/components/video-embed";
 import {
   ActionSweep,
   ActionOut,
@@ -48,28 +46,35 @@ import {
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/copytrade" },
-  title: "Copytrade",
+  alternates: { canonical: "/pamm" },
+  title: "PAMM",
   description:
-    "My account trades gold. Yours copies it, from your own broker account in your own name. No monthly fee, no server — you pay a share of the month's profit or nothing at all.",
+    "Your capital joins one account that trades gold. It trades once for everybody and each person's share of the result is their own. No monthly fee, no server — a share of the month's profit, or nothing at all.",
 };
 
 /**
- * Copytrade.
+ * PAMM.
  *
- * Two things shape this page more than anything else.
+ * It replaces copytrade, which this page was until December 2026. Copying
+ * never suited the strategy on the Fuky AA account: it trades too fast for
+ * fifty accounts to mirror the same order cleanly, and what each follower
+ * got depended on their own broker's fill. One account that trades once,
+ * with everybody's capital inside it, gives every investor the same fill by
+ * construction.
  *
- * The first is that there is nothing to show. There is no track record on
- * this site because there is no verified one yet — it will be fed from the
- * account rather than typed in — and the page says so rather than filling
- * the space with the sort of copy that is written when a writer has nothing.
+ * Two things shape the page.
  *
- * The second is the broker's own join screen, which a visitor reaches one
- * click after this page. It says the provider is "Fuky AA", labels the offer
- * "High Risk", and states the minimum as a cent figure a hundred times the
- * dollars deposited. A page that leaves all three as a surprise is a page
- * that loses the reader at the moment they are about to act, so each of them
- * is written down here first, in the section that exists for exactly that.
+ * The first is that the money moves. In copytrade it never left the
+ * client's own account, and the page could say so in one line. Here the
+ * deposit is transferred into the master, and a page that is shy about that
+ * is a page that misleads: the transfer is stated in the hero, in the steps
+ * and in the questions, each time in the same words.
+ *
+ * The second is that the master account does not exist yet — it is opened
+ * on 7 December 2026 at Harmovest. Until it trades, the figures on this
+ * page come from the Fuky AA accounts, which the record panels name
+ * themselves, and the join step has no link because there is no pool to
+ * join. Both are marked in the code where they will be changed.
  */
 
 /* --------------------------------------------------------------- *
@@ -95,13 +100,13 @@ function steps(): Step[] {
     {
       n: 1,
       title: "Open a trading account",
-      body: "Make sure it is a cent account.",
+      body: "A standard account, in your own name.",
       points: [
         "Keep your MT5 ID and password",
         "They are what logs you into MetaTrader 5",
         "This is the account you deposit into",
       ],
-      action: { label: "Open the account", href: "/go/broker-cent", tone: "ink" },
+      action: { label: "Open the account", href: "/go/broker-standard", tone: "ink" },
     },
     {
       n: 2,
@@ -116,27 +121,29 @@ function steps(): Step[] {
     {
       n: 3,
       title: "Fund your account",
-      body: `At least ${formatUsd(copytrade.minimumUsd)}, which shows as ${formatCents(copytradeMinimumCents())}.`,
+      body: `At least ${formatUsd(pamm.minimumUsd)}. A standard account counts in dollars, so what you deposit is the number you see.`,
       points: [
-        "Into the cent account, not another one",
+        "Into the account you just opened, not another one",
         "Help2Pay or any of the broker's payment channels",
         "Keep the slip as proof of payment",
       ],
     },
     {
       n: 4,
-      title: "Subscribe to the copy",
-      body: "Connect your trading account to mine.",
+      title: "Join the PAMM",
+      body: "Your balance transfers into the master account, where it trades with everyone else's.",
       points: [
-        "Register as a follower first",
-        /* His line reads "use MT5 ID and password as credentials". Written
-           plainly it could be read as sending them to me, which is not what
-           happens and not something anybody should do: they are the login
-           for the broker's own copy page. */
+        /* The MT5 login is for the broker's own portal, never for me. Said
+           plainly, because "use your MT5 credentials" can be read as
+           sending them to a person, which is not what happens and not
+           something anybody should do. */
         "Sign in to the broker with your MT5 ID and password",
-        "The video below walks through it",
+        "The money moves inside the broker: it never passes through me",
+        `You keep ${formatPct(pammInvestorSharePct())} of your share of the month's profit`,
       ],
-      action: { label: "Join the copy", href: "/go/copytrade-join", tone: "accent" },
+      /* No link until the master account exists — see `pamm-join` in
+         products.ts. A button that sends money to the wrong pool is worse
+         than a step that admits it is not ready. */
     },
   ];
 }
@@ -147,40 +154,40 @@ function steps(): Step[] {
 
 const FAQ: { q: string; a: ReactNode }[] = [
   {
-    q: "Do I have to do anything once it is running?",
-    a: "No. Trades open and close on their own.",
+    q: "Where does my money actually sit?",
+    a: "In the master account at the broker, together with everyone else's. You move it there yourself from your own account, inside the broker's own system, and it never passes through me or through this site.",
   },
   {
     q: "Can you take my money?",
-    a: "No. The account is in your name at the broker. I have no access to it.",
+    a: "No. What I have on the master account is permission to trade it. Taking money out of it is not something that permission allows, and a withdrawal returns to the account you joined from — your own, in your own name.",
   },
   {
-    q: "Who is “Fuky AA” on the broker's screen?",
-    a: "My master account, named after the expert advisor on it. That is what yours follows.",
+    q: "Why PAMM instead of copying your trades?",
+    a: "Because copying was giving everyone a different result. The strategy trades fast, and each follower's account filled at its own price a moment later. One account that trades once gives every investor the same fill, in proportion to what they put in.",
   },
   {
-    q: "The broker labels this “High Risk”. Why?",
-    a: "Because it is. Gold is leveraged and it moves, and the label is the broker's own.",
-  },
-  {
-    q: "Why does my balance look so much bigger than my deposit?",
-    a: "It is a cent account. The broker counts in cents — a hundred times the number, for the same money.",
+    q: "How is my share worked out?",
+    a: "By proportion. Your share of the pool is your deposit against everyone's, and your share of the month's result is the same fraction — gains and losses alike.",
   },
   {
     q: "What does it cost?",
-    a: `${formatPct(copytrade.masterSharePct)} of the month's profit, settled monthly. Nothing else: no monthly fee and no server to rent. A month with no profit costs nothing.`,
+    a: `${formatPct(pamm.masterSharePct)} of the month's profit, settled monthly. Nothing else: no monthly fee and no server to rent. A month with no profit costs nothing.`,
+  },
+  {
+    q: "Is it risky?",
+    a: "Yes. Gold is leveraged and it moves, and a pooled account is leveraged in exactly the same way as a single one. Money in it can be lost.",
+  },
+  {
+    q: "What happens in a losing month?",
+    a: "Your share of the pool falls with everyone else's, and you pay nothing, because there is no profit to take a share of.",
   },
   {
     q: "Can I stop?",
-    a: "Yes, any time. Unsubscribe at the broker and the copying stops.",
-  },
-  {
-    q: "What happens in a losing week?",
-    a: "You lose money, the same as placing the trade yourself. How the broker carries it into the next week is their rule — ask me and I will show you it.",
+    a: "Yes. You leave the PAMM at the broker and your share returns to your own account. When it lands is the broker's rule, not mine — ask me and I will show you theirs.",
   },
 ];
 
-export default async function CopytradePage() {
+export default async function PammPage() {
   // Every configured account, master first, read in parallel.
   const records = await Promise.all(
     recordAccounts().map(async (account) => {
@@ -236,20 +243,22 @@ export default async function CopytradePage() {
         <Container className="relative">
           <div className="grid gap-12 lg:grid-cols-[1fr_minmax(0,32rem)] lg:items-center lg:gap-16">
             <div data-reveal>
-              <Eyebrow tone="quiet">Copytrade</Eyebrow>
+              <Eyebrow tone="quiet">PAMM</Eyebrow>
               <h1 className="display mt-3 text-5xl leading-[1.1] text-pine">
-                My trades. Your account. Your call.
+                One account. Everyone&rsquo;s capital. One result.
               </h1>
 
               <div className="mt-7 space-y-5 text-lg leading-relaxed text-pine-soft">
                 <p>
-                  Fukyaa copies the trades from my account to yours. Your
-                  account stays under your own name, and your funds remain
-                  with your broker.
+                  You open an account in your own name at the broker and move
+                  your deposit into the master account, where it trades gold
+                  alongside everybody else&rsquo;s.
                 </p>
                 <p>
-                  You stay in control &mdash; including when to pause, close
-                  or withdraw, subject to your broker&rsquo;s terms.
+                  Your share of the pool is what you put in, and your share of
+                  the month &mdash; up or down &mdash; is the same fraction.
+                  Leaving returns it to your own account, on the
+                  broker&rsquo;s terms.
                 </p>
               </div>
 
@@ -262,7 +271,7 @@ export default async function CopytradePage() {
               </div>
             </div>
 
-            <CopyFlow />
+            <PammFlow />
           </div>
         </Container>
       </Section>
@@ -295,13 +304,14 @@ export default async function CopytradePage() {
         <Container>
           <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
             <div data-reveal>
-              <Eyebrow tone="onDark">What is copytrade</Eyebrow>
+              <Eyebrow tone="onDark">What is PAMM</Eyebrow>
               <h2 className="display mt-3 text-4xl text-paper">
-                Same trades, your size.
+                One trade, shared out.
               </h2>
               <p className="mt-5 leading-relaxed text-paper/80">
-                Every trade my account opens, yours opens too, sized to your
-                own balance.
+                The master account places one trade for the whole pool. Nobody
+                gets a worse price than anybody else, because there is only
+                one price to get.
               </p>
             </div>
 
@@ -312,9 +322,9 @@ export default async function CopytradePage() {
               </h2>
               <p className="mt-5 leading-relaxed text-paper/80">
                 Fukyaa rents a server at {formatMyr(fukyaa.vpsMonthlyMyr)} a
-                month. Copytrade rents nothing. You pay{" "}
-                {formatPct(copytrade.masterSharePct)} of the month&rsquo;s
-                profit, settled monthly, and nothing in a month without one.
+                month. PAMM rents nothing. You pay{" "}
+                {formatPct(pamm.masterSharePct)} of the month&rsquo;s profit,
+                settled monthly, and nothing in a month without one.
               </p>
             </div>
           </div>
@@ -343,9 +353,9 @@ export default async function CopytradePage() {
             title="Why trade alone? Just follow my step."
           >
             <p>
-              Copytrade is not a shortcut, and it is not for everyone. It is
-              for people who want their own trading account to follow a
-              strategy without having to place every trade themselves.
+              PAMM is not a shortcut, and it is not for everyone. It is for
+              people who would rather their capital traded alongside mine, in
+              one account, than try to mirror it in their own.
             </p>
           </SectionHeading>
 
@@ -358,17 +368,17 @@ export default async function CopytradePage() {
               },
               {
                 title: "Worried about your money?",
-                body: "I never ask for your money. You open a trading account in your own name and deposit into that account. Withdraw any time, straight from it, with nobody in the middle.",
+                body: "You open the account yourself, in your own name, and you move the money into the pool yourself, inside the broker. I can trade it. I cannot withdraw it, and nothing passes through me or through this site.",
                 image: "account.webp",
               },
               {
                 title: "Want to start now?",
-                body: `The minimum is ${formatUsd(copytrade.minimumUsd)}. More capital means bigger positions, up and down alike. It sits in a cent account, so the copying can size your trades in small units.`,
+                body: `The minimum is ${formatUsd(pamm.minimumUsd)}, a fifth of what copying used to ask for. More capital means a bigger share of the pool, up and down alike.`,
                 image: "deposit.webp",
               },
               {
-                title: "Take control of your account",
-                body: "Watch it yourself in MT5. Log in to your trading account and every trade and position is there. Need a hand? Ask me.",
+                title: "Want to see what it is doing?",
+                body: "The broker's own portal shows your share of the pool and what it has done, day by day. Need a hand reading it? Ask me.",
                 image: "monitor.webp",
               },
             ]}
@@ -406,6 +416,11 @@ export default async function CopytradePage() {
               Still hesitating? Watch our trading performance &mdash; it is
               already helping others grow.
             </p>
+            {/* Until the Harmovest master trades, these panels show the Fuky
+                AA accounts; each one names its own login and its own
+                figures, which is what keeps the band honest while the new
+                account is opened. Swap `record-accounts.ts` to the master
+                and this copy needs no change. */}
           </div>
 
           {/* One account: its panel. Several: a tab each, master first.
@@ -508,7 +523,7 @@ export default async function CopytradePage() {
             <div className="mt-10" data-reveal>
               <ProfitCalculator
                 outcomes={spread}
-                sharePct={copytrade.masterSharePct}
+                sharePct={pamm.masterSharePct}
                 lots={longestLots}
               />
             </div>
@@ -545,7 +560,7 @@ export default async function CopytradePage() {
             <div className="mt-10">
               <FollowReplay
                 days={longest.days}
-                deposits={[500, 1000, 2000, 5000]}
+                deposits={[100, 250, 500, 1000]}
               />
             </div>
           </Container>
@@ -574,18 +589,11 @@ export default async function CopytradePage() {
 
           <StepTrack steps={steps()} />
 
-          {/* Centred, which it can be because it is the one thing in this
-              section that is not read left to right. */}
-          <div className="mx-auto mt-16 max-w-3xl" data-reveal>
-            <p className="mb-5 text-center text-sm text-pine-faint">
-              Or watch me do all four, once.
-            </p>
-            <VideoEmbed
-              id="q4ARWVtJMdo"
-              title="Copytrade Follower Tutorial"
-              still="copytrade-walkthrough.webp"
-            />
-          </div>
+          {/* The walkthrough that stood here filmed the copytrade join,
+              which is not this journey: the last step is a different screen
+              at a different broker. It comes back when the PAMM one is
+              filmed, rather than showing a reader four steps they will not
+              meet. */}
         </Container>
       </Section>
 
@@ -626,9 +634,10 @@ export default async function CopytradePage() {
       <Section pad="py-14">
         <Container>
           <p className="max-w-2xl rounded-[var(--radius-panel)] bg-paper-sunk px-7 py-6 text-sm leading-relaxed text-pine-soft">
-            Copying a trader carries the same risk as placing the trade
-            yourself, including losing money. Leveraged trading can lose more
-            than it makes. Nothing here is financial advice or a
+            Putting capital into a managed account carries the same risk as
+            trading it yourself, including losing money. Leveraged trading can
+            lose more than it makes, and a pooled account is leveraged in the
+            same way as a single one. Nothing here is financial advice or a
             recommendation to buy or sell anything.
           </p>
         </Container>

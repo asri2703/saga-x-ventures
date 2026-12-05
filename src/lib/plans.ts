@@ -1,6 +1,6 @@
 import type { Plan } from "@/components/plan-cards";
 import {
-  copytrade,
+  pamm,
   formatMyr,
   formatUsd,
   fukyaaPlans,
@@ -97,10 +97,10 @@ export function fukyaaPlanCards(): Plan[] {
       "Server included with this option",
       "No monthly server rental",
     ],
-    copytrade: [
-      "Follow the master account through copytrade",
-      `Minimum deposit starts from ${formatUsd(copytrade.minimumUsd)}`,
-      "Results are settled weekly according to the copytrade arrangement",
+    pamm: [
+      "Your capital joins the master account through PAMM",
+      `Minimum deposit starts from ${formatUsd(pamm.minimumUsd)}`,
+      `Settled monthly: ${pamm.masterSharePct}% of the month's profit, nothing in a month without one`,
     ],
   };
 
@@ -116,12 +116,12 @@ export function fukyaaPlanCards(): Plan[] {
           : undefined,
       includes: bullets[plan.key],
       action: {
-        label: plan.automated ? "See how to start" : "See how copytrade works",
+        label: plan.automated ? "See how to start" : "See how PAMM works",
         // Both pages explain the order — account, then funding, then
         // registration — before handing over the same links. Sending someone
         // straight to a broker signup they cannot finish produced dead
         // registrations once already.
-        href: plan.automated ? "/fukyaa" : "/copytrade",
+        href: plan.automated ? "/fukyaa" : "/pamm",
         external: false,
       },
       recommended: plan.recommended,

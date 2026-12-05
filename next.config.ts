@@ -108,6 +108,17 @@ const nextConfig: NextConfig = {
         destination: "/",
         permanent: true,
       },
+      /* Copytrade became PAMM in December 2026. The offering did not go
+         away — the same trading, the same manager, the same share of the
+         month's profit — so the old URL points at the new page rather than
+         at the homepage: somebody who saved /copytrade was looking for
+         exactly what /pamm now is. Permanent, so the page's standing moves
+         with it. */
+      {
+        source: "/copytrade",
+        destination: "/pamm",
+        permanent: true,
+      },
     ];
   },
 };

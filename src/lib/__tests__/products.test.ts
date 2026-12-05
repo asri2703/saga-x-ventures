@@ -9,7 +9,7 @@ import {
   getProduct,
   outbound,
 } from "@/lib/products";
-import { copytrade, fukyaaPlans } from "@/lib/commercial";
+import { fukyaaPlans, pamm } from "@/lib/commercial";
 
 test("the invite codes are per account type, not per product", () => {
   // The cent code changed on 25 November 2026: OQVHB73609 opens the account
@@ -27,14 +27,12 @@ test("each existing product names its account type", () => {
   expect(getProduct("mastery-signal")!.account).toBe("standard");
 });
 
-test("the copy link goes to the master account's own subscription page", () => {
-  // Set up on 25 November 2026; it was empty before that, and the step
-  // rendered a placeholder instead of a link. The subscription id at the end
-  // IS the master account being followed: a different number copies someone
-  // else, so it is written down once and never retyped into a page.
-  expect(outbound["copytrade-join"]).toBe(
-    "https://copytrading.hmvest.com/portal/registration/subscription/83454/fukyaa",
-  );
+test("the PAMM join link stays empty until the master account exists", () => {
+  // The address carries the master's own id, and a wrong one would put
+  // somebody's money in another manager's pool. Empty is the honest state
+  // while the account is being opened: the step renders as text, and the
+  // /go route answers 404 rather than redirecting anywhere.
+  expect(outbound["pamm-join"]).toBe("");
 });
 
 test("the two Mastery routes are counted apart", () => {
@@ -105,14 +103,14 @@ test("every product in navigation goes somewhere real", () => {
       // Through /go, so the click is counted — the test below checks the key.
       expect(p.href, p.key).toMatch(/^\/go\//);
     } else {
-      expect(p.href, p.key).toMatch(/^\/(copytrade|fukyaa|coaching)$/);
+      expect(p.href, p.key).toMatch(/^\/(pamm|fukyaa|coaching)$/);
     }
   }
 });
 
 test("no product states a deposit figure that is not in commercial.ts", () => {
   const allowed = [
-    copytrade.minimumUsd,
+    pamm.minimumUsd,
     ...fukyaaPlans.map((p) => p.depositUsd),
   ].map(String);
   for (const p of products) {
@@ -131,15 +129,16 @@ test("every product declares its lane, cta and account", () => {
   }
 });
 
-test("copytrade and fukyaa share the cent account", () => {
-  expect(getProduct("copytrade")!.account).toBe("cent");
+test("PAMM takes a standard account and Fukyaa a cent one", () => {
+  // Not a detail: the deposit a reader sees in MT5 is the same number on a
+  // standard account and a hundred times larger on a cent one, and the two
+  // products say so in different words because of this line.
+  expect(getProduct("pamm")!.account).toBe("standard");
   expect(getProduct("fukyaa")!.account).toBe("cent");
 });
 
-test("copytrade's minimum comes from the terms, not from prose", () => {
-  expect(getProduct("copytrade")!.requirement()).toContain(
-    String(copytrade.minimumUsd),
-  );
+test("PAMM's minimum comes from the terms, not from prose", () => {
+  expect(getProduct("pamm")!.requirement()).toContain(String(pamm.minimumUsd));
 });
 
 test("coaching is still the internal one", () => {

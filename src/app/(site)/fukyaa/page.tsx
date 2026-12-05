@@ -34,7 +34,7 @@ import {
   Scallop,
 } from "@/components/shell";
 
-/* The record is read from the feed at render, as /copytrade reads it. */
+/* The record is read from the feed at render, as /pamm reads it. */
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
  * what it would have done with the reader's money, how to start, and the
  * questions people ask first.
  *
- * It is the same robot as /copytrade, so most of this page is that page's
+ * It is the same robot as /pamm, so most of this page is that page's
  * machinery pointed at a different commercial arrangement — the record, the
  * calculator and the replay are the same components reading the same
  * accounts. What differs is the fee, and the fee is what every honest
@@ -199,7 +199,7 @@ export default async function FukyaaPage() {
     },
   ];
 
-  /* The same accounts /copytrade publishes, because they run this robot. */
+  /* The same accounts /pamm publishes, because they run this robot. */
   const records = await Promise.all(
     recordAccounts().map(async (account) => {
       const [days, funding, lastAt, lots] = await Promise.all([
@@ -339,7 +339,7 @@ export default async function FukyaaPage() {
       {/* ---------------------------------------------------------------
           4. The record.
 
-          The same accounts /copytrade publishes, because they run this
+          The same accounts /pamm publishes, because they run this
           robot. Losing days included: a record that drops them is not one.
       --------------------------------------------------------------- */}
       <Scallop />

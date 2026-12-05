@@ -1,34 +1,30 @@
 import Image from "next/image";
 
 /**
- * The order leaving the master account and arriving in three followers.
+ * Three people's capital arriving in one managed account.
  *
- * Shape asked for by the owner, after the MCP animation on swishy.ai and
- * deliberately the other way round: there, three clients converge on one
- * server. Here one account emits and three receive, because that is the
- * direction copytrading runs and the direction is the whole claim.
+ * It replaces the copytrade drawing, which ran the other way: one account
+ * emitted an order and three accounts received it. PAMM is the opposite
+ * claim — the money converges, trades once, and the result is split — so
+ * the drawing converges, and it is mirrored as well as reversed. A page is
+ * read left to right: with the pool on the left the eye still travels out
+ * of it, whatever the dashes do.
  *
- * One route lights at a time, in turn. Three at once would say the orders
- * are three different things; one at a time says it is the same order
- * reaching each follower.
+ * One route lights at a time. Three at once would read as three separate
+ * deposits racing; one at a time reads as the same pool filling.
  *
  * The geometry is in the SVG's own units against a square panel with a
  * 0-100 viewBox, so one unit is one per cent of the panel and the HTML
  * tiles are placed from the same numbers the paths are drawn between.
- *
- * It carries no caption and needs none. The panels this replaced listed
- * instruments and lot sizes, which had to be marked as a drawing rather
- * than a record; a hub, three circles and a line state nothing that could
- * be mistaken for an account's history. The account is live, and a note
- * saying "no trades" under a diagram of a running business reads as though
- * there were nothing to show.
  */
 
-type Follower = {
+type Investor = {
   /** Centre, in viewBox units, which are per cent of the panel. */
   x: number;
   y: number;
-  /** The route out of the master, from its edge to this follower's. */
+  /** The route into the master, drawn from the master's edge outward; the
+      march runs in reverse along it, so the motion travels inward. The
+      x values are the copytrade geometry mirrored: 100 minus each. */
   path: string;
   /** Which turn this one takes. */
   delay: string;
@@ -38,31 +34,31 @@ type Follower = {
 /* One cycle covers all three, so a route is lit for a third of it. */
 const CYCLE = 9;
 
-const FOLLOWERS: Follower[] = [
+const INVESTORS: Investor[] = [
   {
-    x: 78,
+    x: 22,
     y: 20,
-    path: "M 39 46 C 54 43 58 22 70 21",
+    path: "M 61 46 C 46 43 42 22 30 21",
     delay: "0s",
-    label: "Follower",
+    label: "An investor's account",
   },
   {
-    x: 82,
+    x: 18,
     y: 50,
-    path: "M 39 50 C 54 50 60 50 74 50",
+    path: "M 61 50 C 46 50 40 50 26 50",
     delay: `${CYCLE / 3}s`,
     label: "Your account",
   },
   {
-    x: 78,
+    x: 22,
     y: 80,
-    path: "M 39 54 C 54 57 58 78 70 79",
+    path: "M 61 54 C 46 57 42 78 30 79",
     delay: `${(CYCLE / 3) * 2}s`,
-    label: "Follower",
+    label: "An investor's account",
   },
 ];
 
-export function CopyFlow() {
+export function PammFlow() {
   return (
     <div data-reveal>
       <div className="relative mx-auto aspect-square w-full max-w-[26rem]">
@@ -72,13 +68,17 @@ export function CopyFlow() {
           aria-hidden
           focusable="false"
         >
-          {FOLLOWERS.map((f) => (
+          {INVESTORS.map((f) => (
             <path key={`base-${f.y}`} d={f.path} className="flow-line" fill="none" />
           ))}
           {/* A second pass rather than a second class on the same path: one
               element carries one stroke, and the lit route is a different
-              stroke, not a brighter version of this one. */}
-          {FOLLOWERS.map((f) => (
+              stroke, not a brighter version of this one.
+
+              `reverse` on the march alone — the wake keeps its own
+              direction — is what turns the outbound drawing into an
+              inbound one without a second set of paths. */}
+          {INVESTORS.map((f) => (
             <path
               key={`live-${f.y}`}
               d={f.path}
@@ -86,23 +86,29 @@ export function CopyFlow() {
               style={{
                 animationDuration: `1.1s, ${CYCLE}s`,
                 animationDelay: `0s, ${f.delay}`,
+                animationDirection: "reverse, normal",
               }}
               fill="none"
             />
           ))}
         </svg>
 
-        <div className="flow-hub">
+        {/* `.flow-hub` is pinned at 26% for the drawing this replaced, which
+            put the single account on the left. Here the single account is
+            the destination, so it sits on the right and the three senders
+            take the left — mirrored in one declaration rather than a second
+            class in globals.css. */}
+        <div className="flow-hub" style={{ left: "74%" }}>
           <Image
-            src="/fukyaa-mark.png"
-            alt="The master account, Fuky AA"
+            src="/logo-mark.svg"
+            alt="The PAMM master account"
             width={256}
             height={256}
             className="h-[52%] w-[52%] object-contain"
           />
         </div>
 
-        {FOLLOWERS.map((f) => (
+        {INVESTORS.map((f) => (
           <div
             key={`${f.x}-${f.y}`}
             className="flow-node"
