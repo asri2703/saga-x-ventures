@@ -28,6 +28,7 @@ export function RecordPanel({
   funding,
   lastAt,
   today,
+  showLastUpdate = true,
 }: {
   account: RecordAccount;
   days: RecordDay[];
@@ -35,6 +36,12 @@ export function RecordPanel({
   lastAt: string | null;
   /** Malaysian date; the calendar's record runs to here. */
   today: string;
+  /**
+   * False when the picker above is already showing it. With several
+   * accounts the mark belongs on the same line as the control that chose
+   * one, not repeated at the top of each panel.
+   */
+  showLastUpdate?: boolean;
 }) {
   const divisor = divisorFor(account.unit);
   const summary = summarise(days);
@@ -50,7 +57,7 @@ export function RecordPanel({
           `record-accounts.ts`. What it said that still matters ("updated
           every hour") is in the chart's own note, which a screenshot of the
           card carries and a caption above it would not. */}
-      {lastAt ? (
+      {lastAt && showLastUpdate ? (
         <div className="text-center">
           <RecordLive at={lastAt} />
         </div>

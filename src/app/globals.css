@@ -2069,81 +2069,38 @@ html.lenis {
    there half-width beside empty space, which read as a mistake rather than
    a layout. `auto-fit` is right when the number of items is unknown; here it
    is at most three, so the count is stated instead of discovered. */
-.record-tabs {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 0.5rem;
-  max-width: 44rem;
-  margin-inline: auto;
+/* The account picker's own trigger.
+
+   The shared dropdown rests borderless, which is right inside the
+   calendar's header where the words around it say what it is. Standing
+   alone under a centred heading it has to look pressable before it is
+   touched, so this instance carries its resting edge. */
+.record-picker .dropdown-trigger {
+  border-color: rgba(242, 233, 216, 0.22);
+  background: rgba(242, 233, 216, 0.06);
+  padding: 0.4rem 0.75rem;
+  margin-inline-start: 0;
 }
 
-@media (min-width: 40rem) {
-  .record-tabs {
-    grid-template-columns: repeat(var(--record-tab-count, 3), minmax(0, 1fr));
-  }
-}
-
-.record-tab {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.125rem;
-  border-radius: var(--radius-float);
-  border: 1px solid rgba(242, 233, 216, 0.14);
-  background: #0b1f19;
-  padding: 0.75rem 1rem;
-  text-align: start;
-  cursor: pointer;
-  transition:
-    border-color 150ms ease,
-    box-shadow 150ms ease;
-}
-
-.record-tab:hover {
-  border-color: rgba(78, 242, 163, 0.35);
-}
-
-.record-tab[aria-selected="true"] {
-  border-color: rgba(78, 242, 163, 0.6);
-  box-shadow: 0 0 24px -10px rgba(78, 242, 163, 0.5);
-}
-
-.record-tab:focus-visible {
-  outline: 2px solid var(--color-neon);
-  outline-offset: 2px;
-}
-
-.record-tab-label {
-  font-size: 0.8125rem;
-  color: rgba(242, 233, 216, 0.74);
-}
-
-.record-tab-result {
+/* The account's figure beside the picker. Up and down carry the colour;
+   a flat result keeps the paper tone, because nothing happened and a
+   colour would say it did. These were the tab classes until December
+   2026, when the tabs became a dropdown — the colours outlived the
+   control they were written for. */
+.record-figure {
   font-size: 1rem;
   font-weight: 600;
   color: rgba(242, 233, 216, 0.9);
 }
 
-.record-tab-result--up {
+.record-figure--up {
   color: var(--color-neon);
 }
 
-.record-tab-result--down {
+.record-figure--down {
   color: var(--color-ruby);
 }
 
-/* The return, under the dollar figure and smaller than it: it is the line
-   that can be compared across accounts, but the dollars are what the
-   account actually did. */
-.record-tab-return {
-  font-size: 0.8125rem;
-  font-weight: 700;
-}
-
-.record-tab-since {
-  font-size: 0.75rem;
-  color: rgba(242, 233, 216, 0.55);
-}
 .record-stats {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

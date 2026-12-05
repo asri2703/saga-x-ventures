@@ -27,6 +27,11 @@ export const orgSchema = {
   legalName: site.legalName,
   description: site.description,
   url: site.url,
+  /* The square mark, which is what a knowledge panel and a search result
+     draw. Built from the same artwork as the favicon, so the logo Google
+     caches and the logo on the page cannot drift apart. */
+  logo: `${site.url}/icon.png`,
+  image: `${site.url}/opengraph-image.png`,
   email: site.email,
   telephone: `+${site.phoneRaw}`,
   areaServed: [

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import type { ReactNode } from "react";
 import {
   formatMyr,
@@ -26,8 +27,9 @@ import {
 } from "@/lib/record-outcomes";
 import { ProfitCalculator } from "@/components/profit-calculator";
 import { FollowReplay } from "@/components/follow-replay";
+import { RecordLive } from "@/components/record-live";
 import { RecordPanel } from "@/components/record-panel";
-import { RecordTabs } from "@/components/record-tabs";
+import { RecordPicker } from "@/components/record-picker";
 import { Container, Section } from "@/components/ui";
 import { PammFlow } from "@/components/pamm-flow";
 import { ReasonShowcase } from "@/components/reason-showcase";
@@ -42,10 +44,12 @@ import { ActionSweep, ActionOut, Eyebrow, Scallop } from "@/components/shell";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/pamm" },
-  title: "PAMM",
-  description:
-    "Your capital joins one account that trades gold. It trades once for everybody and each person's share of the result is their own. No monthly fee, no server — a share of the month's profit, or nothing at all.",
+  ...pageMetadata({
+    title: "PAMM",
+    description:
+      "Your capital joins one account that trades gold. It trades once for everybody and each person's share of the result is their own. No monthly fee, no server — a share of the month's profit, or nothing at all.",
+    path: "/pamm",
+  }),
 };
 
 /**
@@ -424,12 +428,12 @@ export default async function PammPage() {
                 and this copy needs no change. */}
           </div>
 
-          {/* One account: its panel. Several: a tab each, master first.
+          {/* One account: its panel. Several: the picker, master first.
               None configured: the empty chart, which says why. */}
           <div className="mt-10" data-reveal>
             {records.length > 1 ? (
-              <RecordTabs
-                tabs={records.map(({ account, days, funding, lastAt }) => {
+              <RecordPicker
+                accounts={records.map(({ account, days, funding, lastAt }) => {
                   const summary = summarise(days);
                   const trading = summary?.trading ?? 0;
                   const perf = performance(days);
@@ -456,6 +460,9 @@ export default async function PammPage() {
                     since: summary
                       ? `Since ${new Date(`${summary.since}T00:00:00Z`).toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" })}`
                       : undefined,
+                    /* The freshness mark rides on the picker's line; the
+                       panel below stops drawing its own. */
+                    live: lastAt ? <RecordLive at={lastAt} /> : null,
                     panel: (
                       <RecordPanel
                         account={account}
@@ -463,6 +470,7 @@ export default async function PammPage() {
                         funding={funding}
                         lastAt={lastAt}
                         today={today}
+                        showLastUpdate={false}
                       />
                     ),
                   };

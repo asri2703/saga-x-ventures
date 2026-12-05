@@ -10,7 +10,12 @@ import {
 } from "@/components/hq/admin-overview";
 import { PageHead } from "@/components/hq/page-head";
 import { hqBase } from "@/lib/hq";
-import { readHealth, readTrade, readWaiting, releases } from "@/lib/admin/overview";
+import {
+  readHealth,
+  readTrade,
+  readWaiting,
+  releases,
+} from "@/lib/admin/overview";
 import { storiesWithArticles } from "@/lib/articles/store";
 import { readFeed, type FeedItem } from "@/lib/terminal/store";
 
@@ -25,7 +30,10 @@ import { readFeed, type FeedItem } from "@/lib/terminal/store";
  */
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Admin", robots: { index: false, follow: false } };
+export const metadata: Metadata = {
+  title: "Admin",
+  robots: { index: false, follow: false },
+};
 
 const IMPACT = { high: 3, medium: 2, low: 1 } as const;
 
@@ -42,9 +50,14 @@ async function writeToday(now: Date): Promise<FeedItem[]> {
     return stories
       .filter((s) => !written.has(s.id))
       .sort((a, b) => {
-        const byImpact = (IMPACT[b.impact as keyof typeof IMPACT] ?? 0) - (IMPACT[a.impact as keyof typeof IMPACT] ?? 0);
+        const byImpact =
+          (IMPACT[b.impact as keyof typeof IMPACT] ?? 0) -
+          (IMPACT[a.impact as keyof typeof IMPACT] ?? 0);
         if (byImpact !== 0) return byImpact;
-        return new Date(b.last_update_at).getTime() - new Date(a.last_update_at).getTime();
+        return (
+          new Date(b.last_update_at).getTime() -
+          new Date(a.last_update_at).getTime()
+        );
       })
       .slice(0, 3);
   } catch (error) {
@@ -66,7 +79,10 @@ export default async function AdminPage() {
 
   return (
     <div className="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-6">
-      <PageHead title="Admin" dek="Write, check the Malay, publish to every brand, and see who is reading." />
+      <PageHead
+        title="Admin"
+        dek="Write, check the Malay, publish to every brand, and see who is reading."
+      />
 
       <div className="flex flex-wrap gap-2">
         <Link

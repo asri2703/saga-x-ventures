@@ -15,7 +15,10 @@ import { adminConfigured, isAdmin } from "@/lib/hq-admin";
  */
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Admin sign in", robots: { index: false, follow: false } };
+export const metadata: Metadata = {
+  title: "Admin sign in",
+  robots: { index: false, follow: false },
+};
 
 export default async function AdminLoginPage() {
   const [base, admin] = await Promise.all([hqBase(), isAdmin()]);
@@ -26,7 +29,8 @@ export default async function AdminLoginPage() {
         <AdminLoginForm />
       ) : (
         <p className="w-full max-w-md rounded-xl border border-border bg-card px-4 py-3 text-sm text-muted-foreground">
-          The admin desk is off until HQ_ADMIN_KEY (at least 16 characters) and HQ_ADMIN_EMAIL are set on the server.
+          The admin desk is off until HQ_ADMIN_KEY (at least 16 characters) and
+          HQ_ADMIN_EMAIL are set on the server.
         </p>
       )}
     </div>

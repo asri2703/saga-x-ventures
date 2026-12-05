@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import {
   coachingClasses,
@@ -12,10 +13,12 @@ import { Container, Section } from "@/components/ui";
 import { ActionOut, Panel, Scallop } from "@/components/shell";
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/coaching" },
-  title: "Coaching",
-  description:
-    "One-to-one trading coaching with Asri Zulzali. Three classes — basic, advanced and news trading — online or in person.",
+  ...pageMetadata({
+    title: "Coaching",
+    description:
+      "One-to-one trading coaching with Asri Zulzali. Three classes — basic, advanced and news trading — online or in person.",
+    path: "/coaching",
+  }),
 };
 
 const modes: { key: CoachingMode; label: string; note: string }[] = [

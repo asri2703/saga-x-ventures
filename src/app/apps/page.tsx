@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { ago } from "@/components/hq/story-badges";
 import { BreakingBanner } from "@/components/hq/story-card";
 import { HeadlineGrid, KeepReading } from "@/components/hq/headline-grid";
@@ -54,7 +60,10 @@ async function load() {
     };
   } catch (error) {
     console.error("hq overview: could not read", error);
-    return { ok: false as const, reason: error instanceof Error ? error.message : String(error) };
+    return {
+      ok: false as const,
+      reason: error instanceof Error ? error.message : String(error),
+    };
   }
 }
 
@@ -74,21 +83,31 @@ export default async function Overview() {
 
   const { stats, breakdown, top, now, cot, next, recent } = data;
   // The lead is the first high-impact story with a picture, else the top one.
-  const lead = top.slice(0, 6).find((s) => s.impact === "high" && s.image_url) ?? top[0];
+  const lead =
+    top.slice(0, 6).find((s) => s.impact === "high" && s.image_url) ?? top[0];
   const others = top.filter((s) => s.id !== lead?.id);
   const more = others.slice(0, 3);
   const rest = others.slice(3);
-  const latest = [...recent].sort((a, b) => Date.parse(b.published_at) - Date.parse(a.published_at)).slice(0, 9);
+  const latest = [...recent]
+    .sort((a, b) => Date.parse(b.published_at) - Date.parse(a.published_at))
+    .slice(0, 9);
   const today = new Date(now)
-    .toLocaleDateString("en-GB", { timeZone: "Asia/Kuala_Lumpur", day: "numeric", month: "short" })
+    .toLocaleDateString("en-GB", {
+      timeZone: "Asia/Kuala_Lumpur",
+      day: "numeric",
+      month: "short",
+    })
     .toUpperCase();
 
   return (
     <div className="mx-auto flex w-full min-w-0 max-w-7xl flex-col gap-10">
       <header className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-3">
-        <h1 className="font-news text-2xl font-semibold tracking-tight">Overview</h1>
+        <h1 className="font-news text-2xl font-semibold tracking-tight">
+          Overview
+        </h1>
         <p className="text-xs text-muted-foreground">
-          {today} · {stats.seen} headlines read, {stats.relevant} kept, {breakdown.impact.high} high impact · last run{" "}
+          {today} · {stats.seen} headlines read, {stats.relevant} kept,{" "}
+          {breakdown.impact.high} high impact · last run{" "}
           {stats.lastFetched ? ago(stats.lastFetched, now) : "never"}
         </p>
       </header>
@@ -96,10 +115,18 @@ export default async function Overview() {
       <BreakingBanner items={top} base={base} now={now} />
 
       {lead ? (
-        <FrontPage lead={lead} more={more} latest={latest} base={base} now={now} />
+        <FrontPage
+          lead={lead}
+          more={more}
+          latest={latest}
+          base={base}
+          now={now}
+        />
       ) : (
         <Card>
-          <CardContent className="text-sm text-muted-foreground">Nothing above low impact in the last 24 hours.</CardContent>
+          <CardContent className="text-sm text-muted-foreground">
+            Nothing above low impact in the last 24 hours.
+          </CardContent>
         </Card>
       )}
 
@@ -110,11 +137,18 @@ export default async function Overview() {
           <>
             <div className="flex items-baseline justify-between gap-2">
               <h3 className="font-news text-lg font-semibold">Coming up</h3>
-              <Link href={`${base}/macro`} className="inline-flex items-center text-sm font-semibold text-link hover:underline">
+              <Link
+                href={`${base}/macro`}
+                className="inline-flex items-center text-sm font-semibold text-link hover:underline"
+              >
                 Economy <ChevronRight className="size-4" aria-hidden />
               </Link>
             </div>
-            <ComingUp events={upcoming(new Date(now), 21).slice(0, 4)} base={base} stacked />
+            <ComingUp
+              events={upcoming(new Date(now), 21).slice(0, 4)}
+              base={base}
+              stacked
+            />
           </>
         }
       />
@@ -123,7 +157,11 @@ export default async function Overview() {
 
       {rest.length ? (
         <section className="flex flex-col gap-3">
-          <SectionHead title="More top stories" href={`${base}/terminal`} linkLabel="Open Feeds" />
+          <SectionHead
+            title="More top stories"
+            href={`${base}/terminal`}
+            linkLabel="Open Feeds"
+          />
           <HeadlineGrid items={rest} base={base} now={now} />
           <KeepReading href={`${base}/terminal`} />
         </section>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import { fullAddress, site } from "@/lib/site";
 import { Container, Section } from "@/components/ui";
 
@@ -17,9 +18,11 @@ import { Container, Section } from "@/components/ui";
  */
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/privacy" },
-  title: "Privacy",
-  description: `How ${site.name} collects, uses and stores personal information, under Malaysia's Personal Data Protection Act.`,
+  ...pageMetadata({
+    title: "Privacy",
+    description: `How ${site.name} collects, uses and stores personal information, under Malaysia's Personal Data Protection Act.`,
+    path: "/privacy",
+  }),
   robots: { index: true, follow: false },
 };
 
@@ -30,16 +33,14 @@ export default function PrivacyPage() {
     <Section>
       <Container>
         <div className="max-w-2xl">
-          <h1 className="display text-5xl text-pine">
-            Privacy notice
-          </h1>
+          <h1 className="display text-5xl text-pine">Privacy notice</h1>
           <p className="mt-4 text-sm text-pine-faint">Last updated {updated}</p>
 
           <div className="prose mt-10">
             <h2>Who holds your information</h2>
             <p>
-              {site.legalName}, {fullAddress}. For anything in this notice, contact{" "}
-              <a href={`mailto:${site.email}`}>{site.email}</a> or{" "}
+              {site.legalName}, {fullAddress}. For anything in this notice,
+              contact <a href={`mailto:${site.email}`}>{site.email}</a> or{" "}
               {site.phoneDisplay}.
             </p>
 
@@ -48,10 +49,12 @@ export default function PrivacyPage() {
               Reading this site collects nothing that identifies you. When you
               follow a link out to one of our products, the site counts that a
               link was used — a tally only, with no cookie and nothing tied to
-              you. Our hosting provider keeps standard server logs, as every
-              web host does.
+              you. Our hosting provider keeps standard server logs, as every web
+              host does.
             </p>
-            <p>Beyond that, information is collected only when you hand it over:</p>
+            <p>
+              Beyond that, information is collected only when you hand it over:
+            </p>
             <ul>
               <li>
                 <strong>When you message or email us</strong> — your name, your

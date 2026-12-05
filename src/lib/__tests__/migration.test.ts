@@ -26,7 +26,8 @@ function sourceFiles(): { file: string; text: string }[] {
         if (e.name !== "__tests__") walk(full);
         continue;
       }
-      if (/\.tsx?$/.test(e.name)) out.push({ file: full, text: fs.readFileSync(full, "utf8") });
+      if (/\.tsx?$/.test(e.name))
+        out.push({ file: full, text: fs.readFileSync(full, "utf8") });
     }
   };
   walk(SRC);
@@ -141,6 +142,43 @@ test("every page declares a canonical URL", async () => {
     const { metadata } = (await mod) as WithMetadata;
     expect(metadata?.alternates?.canonical, `${route} has no canonical`).toBe(
       route,
+    );
+  }
+});
+
+test("every page carries its own share card", async () => {
+  // Next inherits `openGraph` whole: a page that sets only title and
+  // description keeps the layout's, and every link shared from this site
+  // read as the homepage until December 2026. `pageMetadata()` sets the
+  // three together; this is what notices a page that stopped using it.
+  type WithOg = {
+    metadata?: {
+      openGraph?: { title?: unknown; description?: unknown };
+      alternates?: { canonical?: string | URL | null };
+    };
+  };
+
+  const pages: [string, Promise<unknown>][] = [
+    ["/pamm", import("@/app/(site)/pamm/page")],
+    ["/fukyaa", import("@/app/(site)/fukyaa/page")],
+    ["/coaching", import("@/app/(site)/coaching/page")],
+    ["/contact", import("@/app/(site)/contact/page")],
+    ["/events", import("@/app/(site)/events/page")],
+    ["/blog", import("@/app/(site)/blog/page")],
+    ["/privacy", import("@/app/(site)/privacy/page")],
+  ];
+
+  for (const [route, mod] of pages) {
+    const { metadata } = (await mod) as WithOg;
+    const og = metadata?.openGraph;
+    expect(og?.title, `${route} shares the homepage's title`).toBeTruthy();
+    expect(
+      og?.description,
+      `${route} shares the homepage's description`,
+    ).toBeTruthy();
+    // And the share title is the page's, not the brand's alone.
+    expect(String(og?.title), route).not.toBe(
+      String(metadata?.openGraph?.description),
     );
   }
 });

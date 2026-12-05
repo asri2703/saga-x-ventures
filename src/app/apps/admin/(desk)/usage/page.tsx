@@ -29,9 +29,14 @@ export default async function UsagePage() {
 
   return (
     <div className="mx-auto flex w-full min-w-0 max-w-5xl flex-col gap-10">
-      <PageHead title="Usage" dek={`API calls in the last 30 days: ${s.total.toLocaleString("en-GB")} in total.`} />
+      <PageHead
+        title="Usage"
+        dek={`API calls in the last 30 days: ${s.total.toLocaleString("en-GB")} in total.`}
+      />
       {failed ? (
-        <p className="rounded-xl border border-border bg-card px-4 py-3 text-sm text-muted-foreground">Could not read usage just now.</p>
+        <p className="rounded-xl border border-border bg-card px-4 py-3 text-sm text-muted-foreground">
+          Could not read usage just now.
+        </p>
       ) : null}
 
       <section className="flex flex-col gap-3">
@@ -39,11 +44,19 @@ export default async function UsagePage() {
         {s.byBrand.length ? (
           <ul className="divide-y divide-border rounded-xl border border-border bg-card text-sm">
             {s.byBrand.map((b) => (
-              <li key={b.brandId} className="flex items-center justify-between px-4 py-2.5">
-                <Link href={`${base}/admin/brands/${b.brandId}`} className="font-medium hover:underline">
+              <li
+                key={b.brandId}
+                className="flex items-center justify-between px-4 py-2.5"
+              >
+                <Link
+                  href={`${base}/admin/brands/${b.brandId}`}
+                  className="font-medium hover:underline"
+                >
                   {names.get(b.brandId) ?? "Deleted brand"}
                 </Link>
-                <span className="tabular-nums">{b.calls.toLocaleString("en-GB")}</span>
+                <span className="tabular-nums">
+                  {b.calls.toLocaleString("en-GB")}
+                </span>
               </li>
             ))}
           </ul>
@@ -57,12 +70,22 @@ export default async function UsagePage() {
         {s.byDay.length ? (
           <ul className="flex flex-col gap-1.5 text-sm">
             {s.byDay.map((d) => (
-              <li key={d.day} className="grid grid-cols-[6.5rem_1fr_4rem] items-center gap-3">
-                <span className="text-muted-foreground tabular-nums">{d.day}</span>
-                <span className="h-2.5 rounded-full bg-muted">
-                  <span className="block h-full rounded-full bg-primary" style={{ width: `${(d.calls / max) * 100}%` }} />
+              <li
+                key={d.day}
+                className="grid grid-cols-[6.5rem_1fr_4rem] items-center gap-3"
+              >
+                <span className="text-muted-foreground tabular-nums">
+                  {d.day}
                 </span>
-                <span className="text-right tabular-nums">{d.calls.toLocaleString("en-GB")}</span>
+                <span className="h-2.5 rounded-full bg-muted">
+                  <span
+                    className="block h-full rounded-full bg-primary"
+                    style={{ width: `${(d.calls / max) * 100}%` }}
+                  />
+                </span>
+                <span className="text-right tabular-nums">
+                  {d.calls.toLocaleString("en-GB")}
+                </span>
               </li>
             ))}
           </ul>
@@ -74,9 +97,14 @@ export default async function UsagePage() {
         {s.byEndpoint.length ? (
           <ul className="divide-y divide-border rounded-xl border border-border bg-card text-sm">
             {s.byEndpoint.map((e) => (
-              <li key={e.endpoint} className="flex items-center justify-between px-4 py-2">
+              <li
+                key={e.endpoint}
+                className="flex items-center justify-between px-4 py-2"
+              >
                 <code className="font-mono text-xs">{e.endpoint}</code>
-                <span className="tabular-nums">{e.calls.toLocaleString("en-GB")}</span>
+                <span className="tabular-nums">
+                  {e.calls.toLocaleString("en-GB")}
+                </span>
               </li>
             ))}
           </ul>

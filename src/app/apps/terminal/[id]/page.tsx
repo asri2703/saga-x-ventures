@@ -2,8 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ExternalLink } from "lucide-react";
-import { CategoryBadge, ImpactBadge, myt, PhotoCredit } from "@/components/hq/story-badges";
-import { Moves, StandingBadge, StoryCover, storyTitle } from "@/components/hq/story-card";
+import {
+  CategoryBadge,
+  ImpactBadge,
+  myt,
+  PhotoCredit,
+} from "@/components/hq/story-badges";
+import {
+  Moves,
+  StandingBadge,
+  StoryCover,
+  storyTitle,
+} from "@/components/hq/story-card";
 import { wasUpdated } from "@/lib/terminal/breaking";
 import { hqBase } from "@/lib/hq";
 import { readStory } from "@/lib/terminal/store";
@@ -17,7 +27,9 @@ import { readStory } from "@/lib/terminal/store";
 
 export const dynamic = "force-dynamic";
 
-export async function generateMetadata(props: PageProps<"/apps/terminal/[id]">): Promise<Metadata> {
+export async function generateMetadata(
+  props: PageProps<"/apps/terminal/[id]">,
+): Promise<Metadata> {
   const { id } = await props.params;
   const story = await readStory(id).catch(() => null);
   return { title: story ? storyTitle(story) : "Story" };
@@ -30,7 +42,9 @@ const SECTIONS = [
   ["what_to_watch", "What to watch"],
 ] as const;
 
-export default async function StoryPage(props: PageProps<"/apps/terminal/[id]">) {
+export default async function StoryPage(
+  props: PageProps<"/apps/terminal/[id]">,
+) {
   const { id } = await props.params;
   const [story, base] = await Promise.all([readStory(id), hqBase()]);
   if (!story) notFound();
@@ -51,11 +65,15 @@ export default async function StoryPage(props: PageProps<"/apps/terminal/[id]">)
           <StandingBadge item={story} />
           <Moves item={story} />
         </div>
-        <h1 className="font-news text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{storyTitle(story)}</h1>
+        <h1 className="font-news text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
+          {storyTitle(story)}
+        </h1>
         <p className="text-sm text-muted-foreground">
           {myt(story.published_at)} MYT · {story.sources.length}{" "}
           {story.sources.length === 1 ? "source" : "sources"}
-          {wasUpdated(story) ? ` · updated ${myt(story.last_update_at)} MYT` : ""}
+          {wasUpdated(story)
+            ? ` · updated ${myt(story.last_update_at)} MYT`
+            : ""}
         </p>
       </header>
 
@@ -63,7 +81,9 @@ export default async function StoryPage(props: PageProps<"/apps/terminal/[id]">)
         <StoryCover item={story} priority />
         <PhotoCredit item={story} className="text-xs" />
         {story.image_url ? (
-          <p className="text-xs text-muted-foreground">Illustrative, not from the event.</p>
+          <p className="text-xs text-muted-foreground">
+            Illustrative, not from the event.
+          </p>
         ) : null}
       </figure>
 
@@ -72,15 +92,20 @@ export default async function StoryPage(props: PageProps<"/apps/terminal/[id]">)
           {SECTIONS.map(([key, label]) => (
             <section key={key} className="flex flex-col gap-1.5">
               <h2 className="text-sm font-semibold">{label}</h2>
-              <p className="leading-relaxed text-foreground/90">{story.brief?.[key]}</p>
+              <p className="leading-relaxed text-foreground/90">
+                {story.brief?.[key]}
+              </p>
             </section>
           ))}
         </div>
       ) : (
         <div className="flex flex-col gap-2 rounded-lg bg-muted p-4">
-          {story.summary ? <p className="leading-relaxed">{story.summary}</p> : null}
+          {story.summary ? (
+            <p className="leading-relaxed">{story.summary}</p>
+          ) : null}
           <p className="text-sm text-muted-foreground">
-            The full brief for this story is still being written. It appears here within a few minutes.
+            The full brief for this story is still being written. It appears
+            here within a few minutes.
           </p>
         </div>
       )}
@@ -97,10 +122,17 @@ export default async function StoryPage(props: PageProps<"/apps/terminal/[id]">)
                 className="flex items-start justify-between gap-3 p-3 hover:bg-muted"
               >
                 <span className="flex flex-col gap-0.5">
-                  <span className="text-xs font-medium text-muted-foreground">{source.outlet || "Source"}</span>
-                  <span className="text-sm leading-snug">{source.headline}</span>
+                  <span className="text-xs font-medium text-muted-foreground">
+                    {source.outlet || "Source"}
+                  </span>
+                  <span className="text-sm leading-snug">
+                    {source.headline}
+                  </span>
                 </span>
-                <ExternalLink className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+                <ExternalLink
+                  className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+                  aria-hidden
+                />
               </a>
             </li>
           ))}
@@ -108,8 +140,8 @@ export default async function StoryPage(props: PageProps<"/apps/terminal/[id]">)
       </section>
 
       <p className="text-xs text-muted-foreground">
-        Written by AI from the headlines above. It explains, it does not advise: nothing here is a
-        signal to buy or sell.
+        Written by AI from the headlines above. It explains, it does not advise:
+        nothing here is a signal to buy or sell.
       </p>
     </article>
   );
