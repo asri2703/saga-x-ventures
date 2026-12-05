@@ -34,6 +34,7 @@ const {
   notifyRegistration,
   notifyInvoice,
   notifyExpiring,
+  notifyFeedStale,
 } = await import("@/lib/notify");
 
 const ORDER: Order = {
@@ -352,4 +353,57 @@ test("the reminder never says anything will be taken automatically", async () =>
   await notifyExpiring(EXPIRING);
   const [message] = sendEmail.mock.calls[0] as [Record<string, string>];
   expect(message.html).not.toMatch(/auto-?renew|will be charged|we will debit/i);
+});
+
+/**
+ * The feed alert.
+ *
+ * This is the one message nobody is waiting for, which is why it has to be
+ * readable at a glance on a phone: which account, how long, and where to
+ * look. It goes to Telegram as well as email because the outage it reports
+ * lasted nine days the first time, and an unread inbox is how.
+ */
+
+test("a stopped feed names the account, the login and how long", async () => {
+  await notifyFeedStale({
+    stale: [{ label: "Jade", login: 11111111, quietFor: 26 * 60 * 60 * 1000 }],
+    recovered: [],
+  });
+
+  const [message] = sendEmail.mock.calls[0] as [Record<string, string>];
+  expect(message.to).toBe("owner@example.com");
+  expect(message.subject).toMatch(/stopped/i);
+  expect(message.subject).toContain("Jade");
+  // The login is what finds the terminal on the VPS; the label alone means
+  // opening all four to work out which one is quiet.
+  expect(message.text).toContain("11111111");
+  expect(message.text).toMatch(/1 day|26 hours/);
+  expect(fetchCalls[0]?.url).toContain("api.telegram.org");
+});
+
+test("an account that never reported says so rather than guessing a duration", async () => {
+  await notifyFeedStale({
+    stale: [{ label: "Topaz", login: 22222222, quietFor: null }],
+    recovered: [],
+  });
+  const [message] = sendEmail.mock.calls[0] as [Record<string, string>];
+  expect(message.text).toMatch(/never/i);
+  expect(message.text).not.toMatch(/NaN|Invalid/);
+});
+
+test("a recovery is its own message, and does not read as a failure", async () => {
+  await notifyFeedStale({
+    stale: [],
+    recovered: [{ label: "Amber", login: 33333333 }],
+  });
+  const [message] = sendEmail.mock.calls[0] as [Record<string, string>];
+  expect(message.subject).toMatch(/back/i);
+  expect(message.subject).not.toMatch(/stopped/i);
+  expect(message.text).toContain("Amber");
+});
+
+test("nothing to report sends nothing at all", async () => {
+  await notifyFeedStale({ stale: [], recovered: [] });
+  expect(sendEmail).not.toHaveBeenCalled();
+  expect(fetchCalls).toHaveLength(0);
 });

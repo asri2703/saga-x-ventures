@@ -431,3 +431,97 @@ export async function notifyExpiring(order: Order): Promise<void> {
     }),
   });
 }
+
+/**
+ * How long the feed has been quiet, in words the owner can act on.
+ *
+ * Minutes are no use here — the threshold is three hours — and a decimal
+ * is worse than useless at 3am. Hours up to a day, then days.
+ */
+function quietSpan(ms: number): string {
+  const hours = Math.round(ms / (60 * 60 * 1000));
+  if (hours < 48) return hours === 1 ? "1 hour" : `${hours} hours`;
+  return `${Math.round(hours / 24)} days`;
+}
+
+export type StaleAccount = {
+  label: string;
+  login: number;
+  /** How long it has been quiet, or null if it has never reported. */
+  quietFor: number | null;
+};
+
+/**
+ * The record feed has stopped, or started again.
+ *
+ * The outage this exists for ran nine days unnoticed, so the message is
+ * built to survive being read on a phone in a car park: the account's name
+ * and its login in the subject, how long in the first line, and where to
+ * look in the last. No HTML — this is not a message anybody should have to
+ * admire, and plain text is what Telegram can carry unchanged.
+ *
+ * Telegram goes first and swallows its own failure, exactly as the payment
+ * notice does: two channels exist so that one being down is not silence,
+ * and an email outage is the likeliest reason nobody hears about this.
+ *
+ * A call with nothing in it sends nothing. The caller runs hourly, and the
+ * normal case is that there is nothing to say.
+ */
+export async function notifyFeedStale(input: {
+  stale: StaleAccount[];
+  recovered: { label: string; login: number }[];
+}): Promise<void> {
+  if (input.stale.length === 0 && input.recovered.length === 0) return;
+
+  const names = [...input.stale, ...input.recovered]
+    .map((a) => a.label)
+    .join(", ");
+  const subject =
+    input.stale.length > 0
+      ? `Record feed stopped — ${names}`
+      : `Record feed back — ${names}`;
+
+  const lines: string[] = [];
+
+  if (input.stale.length > 0) {
+    lines.push("These accounts have stopped reporting:");
+    for (const a of input.stale) {
+      const how = a.quietFor === null ? "never reported" : `quiet ${quietSpan(a.quietFor)}`;
+      lines.push(`  ${a.label} (${a.login}) — ${how}`);
+    }
+    lines.push("");
+    // The cause, every time it has happened so far, has been one of these
+    // two. Writing them here saves rediscovering it under pressure.
+    lines.push(
+      "On the VPS, open that account's terminal and check the Experts tab.",
+    );
+    lines.push(
+      "Usual causes: the reporter EA is not attached to a chart, or Tools",
+    );
+    lines.push(
+      "→ Options → Experts has lost 'Allow WebRequest for listed URL'.",
+    );
+  }
+
+  if (input.recovered.length > 0) {
+    if (lines.length > 0) lines.push("");
+    lines.push("Reporting again:");
+    for (const a of input.recovered) lines.push(`  ${a.label} (${a.login})`);
+  }
+
+  const text = lines.join("\n");
+
+  const admin = process.env.ADMIN_EMAIL;
+  if (!admin) throw new Error("notify: ADMIN_EMAIL is not set");
+
+  await sendTelegram(`${subject}
+
+${text}`);
+
+  await send({
+    from: process.env.RESEND_FROM ?? "",
+    to: admin,
+    subject,
+    text,
+  });
+}
