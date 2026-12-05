@@ -42,7 +42,7 @@ const REASONS = [
   {
     key: "time",
     title: "Less time on the chart",
-    body: "Fukyaa handles the trading through the system, so you are not sitting in front of the screen all day.",
+    body: "AI Auto Trade handles the trading through the system, so you are not sitting in front of the screen all day.",
     src: "/why/time.webp",
   },
   {
@@ -54,7 +54,7 @@ const REASONS = [
   {
     key: "orders",
     title: "No orders to place yourself",
-    body: "Once it is connected to your broker account, Fukyaa places and closes the trades. There is nothing for you to click.",
+    body: "Once it is connected to your broker account, AI Auto Trade places and closes the trades. There is nothing for you to click.",
     src: "/why/orders.webp",
   },
   {
@@ -95,8 +95,8 @@ export function WhyAi() {
           Four reasons I would not go back to trading by hand.
         </h2>
         <p className="mt-5 max-w-lg leading-relaxed text-pine-soft">
-          The world has changed. AI helps with almost everything we do now,
-          and trading is one more of them.
+          The world has changed. AI helps with almost everything we do now, and
+          trading is one more of them.
         </p>
 
         <div className="whyai-list">

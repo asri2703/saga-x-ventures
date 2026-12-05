@@ -89,7 +89,7 @@ const cards: BuildCard[] = [
   {
     key: "fukyaa",
     n: "03",
-    label: "Fukyaa",
+    label: "AI Auto Trade",
     /* The owner wrote "We've got you". The page speaks as one person
        everywhere else, and he moved the hero off "we" himself two commits
        ago, so the pronoun follows that decision rather than reintroducing
@@ -100,7 +100,7 @@ const cards: BuildCard[] = [
       {
         src: "/shots/fukyaa-dashboard.png",
         box: "-left-[4%] w-[108%]",
-        alt: "The Fukyaa dashboard showing thirty days of profit and loss, drawdown, lots traded and the accounts under licence.",
+        alt: "The AI Auto Trade dashboard showing thirty days of profit and loss, drawdown, lots traded and the accounts under licence.",
         width: 982,
         height: 714,
       },

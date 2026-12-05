@@ -23,7 +23,9 @@ import { button, escape as esc, facts, layout } from "@/lib/email";
 const REGISTER_URL = outbound["mastery-membership"];
 
 function planName(order: Order): string {
-  return masteryPlans.find((p) => p.key === order.planKey)?.name ?? order.planKey;
+  return (
+    masteryPlans.find((p) => p.key === order.planKey)?.name ?? order.planKey
+  );
 }
 
 /**
@@ -100,9 +102,9 @@ export async function notifyBuyer(order: Order): Promise<void> {
             { label: "Reference", value: order.id },
             { label: "Paid", value: paid, strong: true },
           ])}
-          <p>I&rsquo;ll set up Fukyaa on that account. If the number is wrong,
+          <p>I&rsquo;ll set up AI Auto Trade on that account. If the number is wrong,
              reply to this email so I can correct it. I&rsquo;ll email you
-             again once Fukyaa is running.</p>
+             again once AI Auto Trade is running.</p>
           <p>Nothing renews by itself. I&rsquo;ll remind you before the month
              is out.</p>
           <p>${esc(site.founder.name)}</p>
@@ -179,7 +181,10 @@ export async function notifyOwner(
       "sent to the buyer — check this before granting anything.",
     );
   } else if (rental) {
-    lines.push("", "Connect the account to the server and tell them when it is running.");
+    lines.push(
+      "",
+      "Connect the account to the server and tell them when it is running.",
+    );
   } else {
     lines.push("", "They have been sent the registration link.");
   }
@@ -304,9 +309,9 @@ ${text}`);
           { label: "Reference", value: order.id },
           { label: "Monthly server fee", value: "None" },
         ])}
-        <p>I&rsquo;ll set up Fukyaa on that account. If the number is wrong,
+        <p>I&rsquo;ll set up AI Auto Trade on that account. If the number is wrong,
            reply to this email so I can correct it. I&rsquo;ll email you again
-           once Fukyaa is running.</p>
+           once AI Auto Trade is running.</p>
         <p>${esc(site.founder.name)}</p>
       `,
     }),
@@ -408,7 +413,7 @@ export async function notifyExpiring(order: Order): Promise<void> {
       body: `
         <p>Hi ${esc(order.buyerName)},</p>
         <p>The month you paid for ends on <strong>${esc(ends)}</strong>. After
-           that the server stops and Fukyaa stops trading with it.</p>
+           that the server stops and AI Auto Trade stops trading with it.</p>
         ${facts([
           { label: "Package", value: label(order) },
           { label: "MT5 account", value: order.mt5Login ?? "not given" },

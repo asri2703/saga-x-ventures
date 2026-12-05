@@ -24,6 +24,7 @@ export const orgSchema = {
   "@type": "Organization",
   "@id": ORG_ID,
   name: site.name,
+  legalName: site.legalName,
   description: site.description,
   url: site.url,
   email: site.email,

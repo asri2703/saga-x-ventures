@@ -62,8 +62,18 @@ export function formatCents(cents: number): string {
  * ------------------------------------------------------------------ */
 
 export const fukyaa = {
-  /** Monthly VPS rental on the package that does not include the server. */
-  vpsMonthlyMyr: 100,
+  /**
+   * Monthly server fee on the package that does not include the server.
+   *
+   * RM150 from 5 December 2026, up from RM100: the fee covers the rental
+   * and the VPS together, and the old figure only covered the machine.
+   *
+   * One constant, four readers — /fukyaa, /pamm, the plan cards and the
+   * checkout, which charges `vpsMonthlyMyr * 100` sen. A price typed into
+   * any of those is how a buyer comes to be charged a figure other than
+   * the one they read.
+   */
+  vpsMonthlyMyr: 150,
 
   /**
    * How long one payment buys.
@@ -368,11 +378,12 @@ export const heroCards = {
     mark: "/mastery-mark.png",
   },
   fukyaa: {
-    label: "Fukyaa",
+    label: "AI Auto Trade",
     /* A statement about what the client does not hand over, not about what
-       the business takes. Copytrade splits the gain; this does not. */
+       the business takes. PAMM takes a share of the month; this does not —
+       it rents a server instead, and the gain stays whole. */
     value: "No profit sharing",
-    note: "AI Auto Trade",
+    note: "Your own account",
     mark: "/fukyaa-mark.png",
   },
 } as const;

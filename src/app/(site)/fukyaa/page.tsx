@@ -92,7 +92,7 @@ const STEPS: CheckoutStep[] = [
 const FAQ = [
   {
     q: "What is an EA?",
-    a: "A program that places trades by its own rules. This one is Fukyaa. It watches the market and opens and closes positions without being told.",
+    a: "A program that places trades by its own rules. This one is AI Auto Trade. It watches the market and opens and closes positions without being told.",
   },
   {
     q: "Do I need to know how to trade?",
@@ -157,7 +157,7 @@ export default async function FukyaaPage() {
       deposit: `${formatUsd(included.depositUsd)} deposit`,
       blurb: "Your deposit stays in your trading account.",
       features: [
-        "Fukyaa trades on your account",
+        "AI Auto Trade trades on your account",
         "Server included",
         "No monthly server rental",
       ],
@@ -180,7 +180,7 @@ export default async function FukyaaPage() {
       deposit: `${formatUsd(rented.depositUsd)} deposit`,
       blurb: "Your deposit stays in your trading account.",
       features: [
-        "Fukyaa trades on your account",
+        "AI Auto Trade trades on your account",
         `${rent} monthly server rental`,
         "Check your trades through your broker",
       ],
@@ -264,7 +264,7 @@ export default async function FukyaaPage() {
                 is the part a reader needs — whose account it is, and who
                 places the trades in it. */}
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-pine-soft">
-              Fukyaa is an AI auto-trading system. It connects to your own
+              AI Auto Trade is an AI auto-trading system. It connects to your own
               account and places the trades there, while the AI handles the
               trading.
             </p>
@@ -303,7 +303,7 @@ export default async function FukyaaPage() {
                 Your account, automated.
               </h2>
               <p className="mt-5 leading-relaxed text-paper/80">
-                Fukyaa connects to your broker account and handles the
+                AI Auto Trade connects to your broker account and handles the
                 trading steps for you.
               </p>
             </div>
@@ -314,7 +314,7 @@ export default async function FukyaaPage() {
                 It follows the system.
               </h2>
               <p className="mt-5 leading-relaxed text-paper/80">
-                Fukyaa checks the market, looks for the right conditions and
+                AI Auto Trade checks the market, looks for the right conditions and
                 manages the trade in your account.
               </p>
             </div>
@@ -348,7 +348,7 @@ export default async function FukyaaPage() {
           <div className="mx-auto max-w-xl text-center" data-reveal>
             <Eyebrow tone="onDark">Trading performance</Eyebrow>
             <h2 className="display mt-3 text-4xl text-paper">
-              Fukyaa AI trading results.
+              AI Auto Trade AI trading results.
             </h2>
             {/* The owner's sentence, his wording, kept after he was told
                 the feed is read hourly rather than daily. A new day on the
@@ -515,12 +515,12 @@ export default async function FukyaaPage() {
         plans={plans}
         heading={
           <div className="max-w-xl" data-reveal>
-            <Eyebrow tone="quiet">Fukyaa plans</Eyebrow>
+            <Eyebrow tone="quiet">AI Auto Trade plans</Eyebrow>
             <h2 className="display mt-3 text-4xl text-pine">
               Choose your setup.
             </h2>
             <p className="mt-4 leading-relaxed text-pine-soft">
-              Fukyaa trades on your own account. Choose whether you rent the
+              AI Auto Trade trades on your own account. Choose whether you rent the
               server monthly or have it included.
             </p>
           </div>

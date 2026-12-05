@@ -38,7 +38,7 @@ export default function PrivacyPage() {
           <div className="prose mt-10">
             <h2>Who holds your information</h2>
             <p>
-              {site.name}, {fullAddress}. For anything in this notice, contact{" "}
+              {site.legalName}, {fullAddress}. For anything in this notice, contact{" "}
               <a href={`mailto:${site.email}`}>{site.email}</a> or{" "}
               {site.phoneDisplay}.
             </p>

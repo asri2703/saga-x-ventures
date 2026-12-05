@@ -364,7 +364,7 @@ export function FukyaaCheckout({ pack, onClose }: Props) {
           ) : null}
 
           <p className="text-xs leading-relaxed text-pine-faint">
-            We&rsquo;ll use your contact details to help set up Fukyaa and
+            We&rsquo;ll use your contact details to help set up AI Auto Trade and
             send you updates.{" "}
             <a href="/privacy" className="underline">
               Privacy notice

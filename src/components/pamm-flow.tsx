@@ -10,8 +10,9 @@ import Image from "next/image";
  * read left to right: with the pool on the left the eye still travels out
  * of it, whatever the dashes do.
  *
- * One route lights at a time. Three at once would read as three separate
- * deposits racing; one at a time reads as the same pool filling.
+ * All three routes carry at once. Lighting them in turn read as one
+ * deposit being passed along, which is the copying it replaced; a pool
+ * fills from everybody at the same time.
  *
  * The geometry is in the SVG's own units against a square panel with a
  * 0-100 viewBox, so one unit is one per cent of the panel and the HTML
@@ -26,13 +27,14 @@ type Investor = {
       march runs in reverse along it, so the motion travels inward. The
       x values are the copytrade geometry mirrored: 100 minus each. */
   path: string;
-  /** Which turn this one takes. */
+  /** Kept for the node pulse; every route now marches from the same moment. */
   delay: string;
   label: string;
 };
 
-/* One cycle covers all three, so a route is lit for a third of it. */
-const CYCLE = 9;
+/* The pulse at each tile. All three share it: the routes carry together,
+   so three tiles lighting in turn would contradict the lines above them. */
+const CYCLE = 3;
 
 const INVESTORS: Investor[] = [
   {
@@ -46,14 +48,14 @@ const INVESTORS: Investor[] = [
     x: 18,
     y: 50,
     path: "M 61 50 C 46 50 40 50 26 50",
-    delay: `${CYCLE / 3}s`,
+    delay: "0s",
     label: "Your account",
   },
   {
     x: 22,
     y: 80,
     path: "M 61 54 C 46 57 42 78 30 79",
-    delay: `${(CYCLE / 3) * 2}s`,
+    delay: "0s",
     label: "An investor's account",
   },
 ];
@@ -84,9 +86,9 @@ export function PammFlow() {
               d={f.path}
               className="flow-live"
               style={{
-                animationDuration: `1.1s, ${CYCLE}s`,
-                animationDelay: `0s, ${f.delay}`,
-                animationDirection: "reverse, normal",
+                animationDuration: "1.1s",
+                animationDelay: "0s",
+                animationDirection: "reverse",
               }}
               fill="none"
             />
@@ -99,12 +101,22 @@ export function PammFlow() {
             take the left — mirrored in one declaration rather than a second
             class in globals.css. */}
         <div className="flow-hub" style={{ left: "74%" }}>
+          {/* Fuky Vex, the face of the robot this pool trades. He fills the
+              tile rather than sitting inside it at 52% like the mark did: a
+              portrait reduced to half a small circle reads as a smudge, and
+              the tile's own radius is what crops him. */}
           <Image
-            src="/logo-mark.svg"
-            alt="The PAMM master account"
-            width={256}
-            height={256}
-            className="h-[52%] w-[52%] object-contain"
+            src="/fuky-vex.png"
+            alt="Fuky Vex, the face of the robot the master account trades"
+            width={213}
+            height={338}
+            /* Absolutely filled, not laid out: the portrait is taller than
+               the square tile, and as a grid child its own ratio stretched
+               the tile into a rectangle and took the ring with it. Pinned
+               to the tile's edges it cannot change their shape. Cropped
+               slightly above centre, which is where the face is. */
+            className="absolute inset-0 h-full w-full rounded-[inherit] object-cover object-[50%_32%]"
+            priority
           />
         </div>
 

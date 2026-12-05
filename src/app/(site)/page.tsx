@@ -52,9 +52,9 @@ export default function HomePage() {
               </h1>
 
               <p className="mt-8 max-w-xl text-lg leading-relaxed text-pine-soft">
-                Twelve years in the market went into the tools I build.
-                Simpler to set up, smarter about risk, built to fit how
-                you already trade.
+                Twelve years in the market went into the tools I build. Simpler
+                to set up, smarter about risk, built to fit how you already
+                trade.
               </p>
 
               {/* One call, not two: a second link here is a route out of the
@@ -162,10 +162,10 @@ export default function HomePage() {
                 onDark
               >
                 <p>
-                  I&rsquo;m {site.founder.name}. With 12 years in the market,
-                  my work goes beyond taking trades. I study the economics
-                  behind price movements, teach traders to think beyond
-                  entries, and manage trading accounts for clients.
+                  I&rsquo;m {site.founder.name}. With 12 years in the market, my
+                  work goes beyond taking trades. I study the economics behind
+                  price movements, teach traders to think beyond entries, and
+                  manage trading accounts for clients.
                 </p>
               </SectionHeading>
             </div>
@@ -249,8 +249,7 @@ export default function HomePage() {
             </div>
             <div className="max-w-sm lg:pt-2" data-reveal>
               <p className="leading-relaxed text-pine-soft">
-                Years of trading, turned into products people actually
-                use.
+                Years of trading, turned into products people actually use.
               </p>
               <div className="mt-6">
                 <ActionLink href="#fork">See which one fits</ActionLink>
@@ -277,9 +276,7 @@ export default function HomePage() {
                 eyebrow="Get started"
                 title="Find what works for you."
               >
-                <p>
-                  Trade it yourself, or let the automation do it.
-                </p>
+                <p>Trade it yourself, or let the automation do it.</p>
               </SectionHeading>
 
               {/* Before the packages, not after. It decides whether to open
@@ -289,7 +286,7 @@ export default function HomePage() {
                 className="mt-8 max-w-2xl border-l-2 border-pine pl-4 leading-relaxed text-pine"
                 data-reveal
               >
-                Mastery Signal needs a standard account, Fukyaa a cent
+                Mastery Signal needs a standard account, AI Auto Trade a cent
                 account. Using both means opening separate accounts.
               </p>
             </div>
@@ -299,16 +296,14 @@ export default function HomePage() {
 
           <PlanSwitch
             firstLabel="Mastery Signal"
-            secondLabel="Fukyaa"
+            secondLabel="AI Auto Trade"
             first={
               <PlanGroup
                 eyebrow="Mastery Signal"
                 title="Choose your access."
                 intro={
                   <>
-                    <p>
-                      Already trading, but want a second read on it.
-                    </p>
+                    <p>Already trading, but want a second read on it.</p>
                     <p>
                       Pay for a subscription or get access through our broker
                       partner.
@@ -329,7 +324,7 @@ export default function HomePage() {
             }
             second={
               <PlanGroup
-                eyebrow="Fukyaa"
+                eyebrow="AI Auto Trade"
                 title="Choose how it runs."
                 /* Written to match the Mastery block beside it: a question a
                    visitor would recognise themselves in, then what they get,
@@ -338,12 +333,12 @@ export default function HomePage() {
                   <>
                     <p>
                       No time to watch the market, or no wish to place the
-                      trades. The automation does it; the account stays in
-                      your name.
+                      trades. The automation does it; the account stays in your
+                      name.
                     </p>
                     <p>
-                      Fund a cent account and pick how it runs &mdash; a
-                      robot on your own server, or the copy.
+                      Fund a cent account and pick how it runs &mdash; a robot
+                      on your own server, or the copy.
                     </p>
                   </>
                 }
@@ -423,9 +418,8 @@ export default function HomePage() {
                   <span className="tnum">{site.founder.award.year}</span>.
                 </p>
                 <p>
-                  From an earlier chapter, before any of the products
-                  existed. I was studying the market and taking the trades
-                  myself.
+                  From an earlier chapter, before any of the products existed. I
+                  was studying the market and taking the trades myself.
                 </p>
                 <p>
                   It is a recognition I still value because it came from the
@@ -454,8 +448,8 @@ export default function HomePage() {
               I teach three things: {classList()}.
             </p>
             <p className="mx-auto mt-5 max-w-2xl leading-relaxed text-paper/70">
-              Tell me what you already know and what you are struggling with.
-              We will decide which class makes sense before setting a date.
+              Tell me what you already know and what you are struggling with. We
+              will decide which class makes sense before setting a date.
             </p>
 
             <div className="mt-10 flex flex-wrap items-center justify-center gap-4">

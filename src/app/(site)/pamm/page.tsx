@@ -5,6 +5,7 @@ import {
   formatPct,
   formatUsd,
   fukyaa,
+  fukyaaPlans,
   pamm,
   pammInvestorSharePct,
 } from "@/lib/commercial";
@@ -33,12 +34,7 @@ import { ReasonShowcase } from "@/components/reason-showcase";
 import { SectionHeading } from "@/components/section-heading";
 import { RecordChart } from "@/components/record-chart";
 import { StepTrack } from "@/components/step-track";
-import {
-  ActionSweep,
-  ActionOut,
-  Eyebrow,
-  Scallop,
-} from "@/components/shell";
+import { ActionSweep, ActionOut, Eyebrow, Scallop } from "@/components/shell";
 
 /* The record is read from the feed at render. An hour is the EA's own
    interval, and the ingest route revalidates this page on every post, so
@@ -77,6 +73,13 @@ export const metadata: Metadata = {
  * join. Both are marked in the code where they will be changed.
  */
 
+/* The Fukyaa package a reader is comparing against: the one where they run
+   the robot on their own account and rent the server for it. Read from the
+   plans rather than typed, because the deposit and the rent are the two
+   figures the checkout charges on, and a second copy of either is how a
+   page comes to quote a price nobody is charging. */
+const RENTED = fukyaaPlans.find((plan) => plan.key === "rented-vps")!;
+
 /* --------------------------------------------------------------- *
  * The four steps, in the order the broker requires them.
  * --------------------------------------------------------------- */
@@ -106,7 +109,11 @@ function steps(): Step[] {
         "They are what logs you into MetaTrader 5",
         "This is the account you deposit into",
       ],
-      action: { label: "Open the account", href: "/go/broker-standard", tone: "ink" },
+      action: {
+        label: "Open the account",
+        href: "/go/broker-standard",
+        tone: "ink",
+      },
     },
     {
       n: 2,
@@ -245,20 +252,13 @@ export default async function PammPage() {
             <div data-reveal>
               <Eyebrow tone="quiet">PAMM</Eyebrow>
               <h1 className="display mt-3 text-5xl leading-[1.1] text-pine">
-                One account. Everyone&rsquo;s capital. One result.
+                Want to test AI Auto Trade first?
               </h1>
 
               <div className="mt-7 space-y-5 text-lg leading-relaxed text-pine-soft">
                 <p>
-                  You open an account in your own name at the broker and move
-                  your deposit into the master account, where it trades gold
-                  alongside everybody else&rsquo;s.
-                </p>
-                <p>
-                  Your share of the pool is what you put in, and your share of
-                  the month &mdash; up or down &mdash; is the same fraction.
-                  Leaving returns it to your own account, on the
-                  broker&rsquo;s terms.
+                  Start with {formatUsd(pamm.minimumUsd)} through the PAMM
+                  before deciding whether to run it on your own account.
                 </p>
               </div>
 
@@ -267,7 +267,7 @@ export default async function PammPage() {
                     questions before they had one, and a hero that offers two
                     doors points at neither. The questions are still a section
                     away, down the page, where a reader arrives with one. */}
-                <ActionSweep href="#steps">Join us now</ActionSweep>
+                <ActionSweep href="#steps">Try the PAMM</ActionSweep>
               </div>
             </div>
 
@@ -306,25 +306,26 @@ export default async function PammPage() {
             <div data-reveal>
               <Eyebrow tone="onDark">What is PAMM</Eyebrow>
               <h2 className="display mt-3 text-4xl text-paper">
-                One trade, shared out.
+                One account, shared results
               </h2>
               <p className="mt-5 leading-relaxed text-paper/80">
-                The master account places one trade for the whole pool. Nobody
-                gets a worse price than anybody else, because there is only
-                one price to get.
+                With PAMM, you allocate funds to an account I trade. Your result
+                is calculated according to your share of that account. Copytrade
+                works differently: trades are copied into your own trading
+                account.
               </p>
             </div>
 
             <div data-reveal>
-              <Eyebrow tone="onDark">Why choose it</Eyebrow>
+              <Eyebrow tone="onDark">Why people join</Eyebrow>
               <h2 className="display mt-3 text-4xl text-paper">
-                Pay from the profit.
+                Try AI Auto Trade from {formatUsd(pamm.minimumUsd)}
               </h2>
               <p className="mt-5 leading-relaxed text-paper/80">
-                Fukyaa rents a server at {formatMyr(fukyaa.vpsMonthlyMyr)} a
-                month. PAMM rents nothing. You pay{" "}
-                {formatPct(pamm.masterSharePct)} of the month&rsquo;s profit,
-                settled monthly, and nothing in a month without one.
+                PAMM lets you test AI Auto Trade with a smaller amount. To run
+                AI Auto Trade Auto Trade on your own account, the minimum
+                deposit is {formatUsd(RENTED.depositUsd)}, plus{" "}
+                {formatMyr(fukyaa.vpsMonthlyMyr)} a month for the VPS.
               </p>
             </div>
           </div>
@@ -515,8 +516,8 @@ export default async function PammPage() {
                 Plan with what you want.
               </h2>
               <p className="mt-5 leading-relaxed text-pine-soft">
-                Set a monthly target and see the deposit behind it, worked
-                from our own record.
+                Set a monthly target and see the deposit behind it, worked from
+                our own record.
               </p>
             </div>
 
@@ -552,8 +553,8 @@ export default async function PammPage() {
                 What it would have done.
               </h2>
               <p className="mt-5 leading-relaxed text-paper/80">
-                Pick what you would have put in. The line is the record
-                above, in your money, from the day it started.
+                Pick what you would have put in. The line is the record above,
+                in your money, from the day it started.
               </p>
             </div>
 
@@ -582,8 +583,8 @@ export default async function PammPage() {
             title="Four steps, in order."
           >
             <p>
-              About twenty minutes, most of it waiting on the broker. Do them
-              in this order: the last one cannot be done first.
+              About twenty minutes, most of it waiting on the broker. Do them in
+              this order: the last one cannot be done first.
             </p>
           </SectionHeading>
 
@@ -602,7 +603,10 @@ export default async function PammPage() {
       --------------------------------------------------------------- */}
       <Section id="questions">
         <Container>
-          <SectionHeading eyebrow="Questions" title="Asked before, answered here." />
+          <SectionHeading
+            eyebrow="Questions"
+            title="Asked before, answered here."
+          />
 
           <div className="mt-10 max-w-3xl divide-y divide-rule border-y border-rule">
             {FAQ.map((item) => (

@@ -1341,9 +1341,12 @@ html.lenis {
   stroke-width: 0.9;
   stroke-linecap: round;
   stroke-dasharray: 1.8 1.8;
-  /* Dark until its turn. Motion is decoration, so the state everyone gets
-     when the query below is forgotten is the still one. */
-  opacity: 0;
+  /* All three routes carry at once: the pool fills from everybody at the
+     same time, and lighting them in turn said the opposite. Visible with
+     no motion at all, too — motion is decoration, and the still state
+     everyone gets when the query below is forgotten should still be three
+     live routes rather than three blank ones. */
+  opacity: 1;
 }
 
 /* The follower tiles. Centred on their coordinate rather than placed by
@@ -1384,11 +1387,42 @@ html.lenis {
     0 16px 36px rgba(22, 58, 48, 0.16);
 }
 
+/* The mobile menu's entrance. The card grows out of the header it hangs
+   under, which is where the tap that opened it was; a card that fades in
+   from nowhere leaves the reader hunting for what changed. Motion is
+   decoration, so without it both simply appear. */
 @media (prefers-reduced-motion: no-preference) {
+  .menu-card {
+    animation: menu-drop 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .menu-veil {
+    animation: menu-veil 180ms ease-out both;
+  }
+}
+
+@keyframes menu-drop {
+  from {
+    opacity: 0;
+    scale: 0.97;
+    translate: 0 -0.5rem;
+  }
+}
+
+@keyframes menu-veil {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The march only. `flow-wake` faded one route up and down in turn, which
+     is what made them take turns; with every route lit there is nothing
+     left for it to do. */
   .flow-live {
-    animation-name: flow-march, flow-wake;
-    animation-timing-function: linear, ease-in-out;
-    animation-iteration-count: infinite, infinite;
+    animation-name: flow-march;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
   }
 
   .flow-node {
