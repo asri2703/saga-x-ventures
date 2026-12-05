@@ -53,12 +53,12 @@ history, in chunks of 500.
 
 ## More than one account
 
-`/copytrade` shows up to three accounts as tabs, master first. For each extra
-account:
+The record section shows up to four accounts, chosen from a list, Jade
+first. For each extra account:
 
 1. Vercel: set `RECORD_ACCOUNT_LOGIN_2` and `RECORD_ACCOUNT_UNIT_2` (`cent` or
    `usd` — required; without it the account is not shown), and the same for
-   `_3`. Redeploy.
+   `_3` and `_4`. Redeploy.
 2. VPS: in **that account's** MT5 terminal repeat steps 3.1–3.5. Every
    terminal has its own data folder and its own WebRequest list, so the EA
    has to be copied in, compiled and allowed in each one. Use the same
