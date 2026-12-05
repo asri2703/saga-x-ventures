@@ -1,5 +1,6 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import type { Order } from "@/lib/checkout/orders";
+import { site } from "@/lib/site";
 
 /**
  * What the buyer and the owner are told.
@@ -317,7 +318,9 @@ test("every client email carries the header", async () => {
       .find((message) => message.to === "aminah@example.com");
 
     expect(client!.html).toContain("/email/mark.png");
-    expect(client!.html).toContain("Saga X Ventures");
+    // The brand as configured, not the words: the header carries whatever
+    // the business calls itself, and that changed once already.
+    expect(client!.html).toContain(site.name);
   }
 });
 

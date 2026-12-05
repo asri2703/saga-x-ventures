@@ -378,11 +378,12 @@ export const heroCards = {
     mark: "/mastery-mark.png",
   },
   fukyaa: {
-    label: "Fukyaa",
+    label: "AI Auto Trade",
     /* A statement about what the client does not hand over, not about what
-       the business takes. Copytrade splits the gain; this does not. */
+       the business takes. PAMM takes a share of the month; this does not —
+       it rents a server instead, and the gain stays whole. */
     value: "No profit sharing",
-    note: "AI Auto Trade",
+    note: "Your own account",
     mark: "/fukyaa-mark.png",
   },
 } as const;

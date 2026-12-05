@@ -6,7 +6,17 @@
  */
 
 export const site = {
-  name: "Saga X Ventures",
+  /** What the business calls itself: the header, the footer, every title. */
+  name: "Saga X",
+  /**
+   * The registered name, for the two places that are not branding.
+   *
+   * The privacy notice names the party holding the data and the footer line
+   * names the party the risk warning comes from; both are statements about
+   * a company rather than a brand, and shortening a company's name in them
+   * is the kind of tidy-up that makes a legal notice point at nobody.
+   */
+  legalName: "Saga X Ventures",
   tagline: "Signals, automation and one-to-one coaching for traders",
   description:
     "Asri Zulzali's trading practice. Signals for traders who can already read a chart, automated trading for those who cannot, and one-to-one coaching for anyone who wants to learn. Serving Malaysia and Indonesia.",

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { retailProducts } from "@/lib/products";
 import { site } from "@/lib/site";
 import { Logo } from "@/components/logo";
+import { StartQuiz } from "@/components/start-quiz";
 
 const navLinks = [
   { href: "/events", label: "Events" },
@@ -15,6 +16,7 @@ const navLinks = [
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [productsOpen, setProductsOpen] = useState(false);
+  const [quizOpen, setQuizOpen] = useState(false);
 
   // Closing on link click (rather than watching the pathname in an effect)
   // avoids a cascading re-render on every navigation.
@@ -161,12 +163,13 @@ export function SiteHeader() {
                 per screen — and on every page except the homepage that one
                 thing is in the page, not in the chrome. A ruby button here
                 would compete with it on every single view. */}
-            <Link
-              href="/coaching"
+            <button
+              type="button"
+              onClick={() => setQuizOpen(true)}
               className="btn btn--ink ml-3 rounded-full px-5 py-2.5 text-sm font-semibold"
             >
               Start here
-            </Link>
+            </button>
           </nav>
 
           <button
@@ -253,16 +256,24 @@ export function SiteHeader() {
               ))}
             </ul>
 
-            <Link
-              href="/coaching"
-              onClick={close}
-              className="btn btn--ink mt-6 block rounded-full px-5 py-3.5 text-center text-base font-semibold"
+            <button
+              type="button"
+              onClick={() => {
+                close();
+                setQuizOpen(true);
+              }}
+              className="btn btn--ink mt-6 block w-full rounded-full px-5 py-3.5 text-center text-base font-semibold"
             >
               Start here
-            </Link>
+            </button>
           </div>
         </>
       ) : null}
+
+      {/* "Start here" asks three questions and then opens the door it fits.
+          It used to be a link to the coaching page, which answered the
+          question for everybody who had not asked it. */}
+      {quizOpen ? <StartQuiz onClose={() => setQuizOpen(false)} /> : null}
     </>
   );
 }

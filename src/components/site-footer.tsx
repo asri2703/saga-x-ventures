@@ -109,7 +109,7 @@ export function SiteFooter() {
 
           <div className="mt-14 border-t border-paper/15 pt-6">
             <p className="text-xs leading-relaxed text-paper/50">
-              © {year} {site.name}. Trading carries risk, and nothing on this
+              © {year} {site.legalName}. Trading carries risk, and nothing on this
               site is financial advice or a promise of any result.
             </p>
           </div>
