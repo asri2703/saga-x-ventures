@@ -27,6 +27,7 @@ import {
 } from "@/lib/record-outcomes";
 import { ProfitCalculator } from "@/components/profit-calculator";
 import { FollowReplay } from "@/components/follow-replay";
+import { RecordLive } from "@/components/record-live";
 import { RecordPanel } from "@/components/record-panel";
 import { RecordPicker } from "@/components/record-picker";
 import { Container, Section } from "@/components/ui";
@@ -459,6 +460,9 @@ export default async function PammPage() {
                     since: summary
                       ? `Since ${new Date(`${summary.since}T00:00:00Z`).toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" })}`
                       : undefined,
+                    /* The freshness mark rides on the picker's line; the
+                       panel below stops drawing its own. */
+                    live: lastAt ? <RecordLive at={lastAt} /> : null,
                     panel: (
                       <RecordPanel
                         account={account}
@@ -466,6 +470,7 @@ export default async function PammPage() {
                         funding={funding}
                         lastAt={lastAt}
                         today={today}
+                        showLastUpdate={false}
                       />
                     ),
                   };

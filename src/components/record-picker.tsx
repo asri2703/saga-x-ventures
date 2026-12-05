@@ -40,6 +40,8 @@ export type RecordAccount = {
   returnTone?: "up" | "down" | "flat";
   /** "Since Jul 2026" — when the account's record starts. */
   since?: string;
+  /** This account's "last update" mark, which rides on the picker's line. */
+  live?: ReactNode;
   panel: ReactNode;
 };
 
@@ -56,10 +58,16 @@ export function RecordPicker({
 
   return (
     <div>
-      {/* Centred under a centred heading: the control is the only thing
-          on this line, and left-aligning it under centred copy reads as a
-          mistake rather than a choice. */}
-      <div className="record-picker flex justify-center">
+      {/* The control and the freshness mark share the top line of the card:
+          which account, and how current it is, are the two things a reader
+          checks before looking at a single figure. The mark used to sit
+          centred inside each panel, which said it belonged to the chart
+          rather than to the account that was chosen. */}
+      {/* 44rem, which is `.record`'s own cap in globals.css: the row has to
+          start where the card starts or the control hangs off its corner.
+          Stated rather than inherited, because the card centres itself and
+          there is no wrapper to inherit from. */}
+      <div className="record-picker mx-auto flex max-w-[44rem] flex-wrap items-center justify-between gap-3">
         <SmoothDropdown
           label="Account"
           tone={tone}
@@ -72,6 +80,7 @@ export function RecordPicker({
               : account.label,
           }))}
         />
+        {current.live}
       </div>
 
       {/* Keyed on the account so the panel is replaced, not reconciled: the
