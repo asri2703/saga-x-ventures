@@ -37,8 +37,15 @@ export function SiteFooter() {
 
       <div className="bg-pine-deep text-paper">
         <Container className="py-16">
-          <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="lg:col-span-2">
+          {/* Four columns that actually fill the row.
+
+              The lists used to be two: Products with Site hanging under it,
+              and Contact beside them, which left the brand half of the
+              footer empty down to the rule and the right half ending two
+              items early. Three equal lists beside a wider brand block is
+              the same content with nothing stacked under anything. */}
+          <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.3fr]">
+            <div className="sm:col-span-2 lg:col-span-1">
               <Link href="/" className="flex items-center gap-2.5">
                 <Logo className="h-8 w-8 text-paper" />
                 <span className="display text-[15px] text-paper">
@@ -65,8 +72,10 @@ export function SiteFooter() {
                   </li>
                 ))}
               </ul>
+            </div>
 
-              <h2 className="mt-8 text-sm font-semibold text-sand">Site</h2>
+            <div>
+              <h2 className="text-sm font-semibold text-sand">Site</h2>
               <ul className="mt-4 space-y-3">
                 {siteLinks.map((link) => (
                   <li key={link.href}>
@@ -109,8 +118,8 @@ export function SiteFooter() {
 
           <div className="mt-14 border-t border-paper/15 pt-6">
             <p className="text-xs leading-relaxed text-paper/50">
-              © {year} {site.legalName}. Trading carries risk, and nothing on this
-              site is financial advice or a promise of any result.
+              © {year} {site.legalName}. Trading carries risk, and nothing on
+              this site is financial advice or a promise of any result.
             </p>
           </div>
         </Container>
