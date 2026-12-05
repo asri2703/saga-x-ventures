@@ -78,8 +78,8 @@ export function StartQuiz({ onClose }: { onClose: () => void }) {
           <div>
             <p className="text-xs tracking-[0.12em] text-pine-faint uppercase">
               {done
-                ? "Where to start"
-                : `Question ${step + 1} of ${QUESTIONS.length}`}
+                ? "Here is what I would do"
+                : `${step + 1} of ${QUESTIONS.length}`}
             </p>
             <h2
               id="start-quiz-title"
@@ -167,7 +167,7 @@ export function StartQuiz({ onClose }: { onClose: () => void }) {
             onClick={onClose}
             className="text-link hover:underline"
           >
-            See all four instead
+            Just show me everything
           </Link>
         </div>
       </div>

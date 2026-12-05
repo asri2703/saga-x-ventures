@@ -56,43 +56,43 @@ const reaches = (capital: Capital, minimum: number) =>
 export const QUESTIONS = [
   {
     id: "interest" as const,
-    title: "What are you after?",
+    title: "So, what brings you here?",
     options: [
       {
         value: "signals" as const,
-        label: "Calls I place myself",
-        note: "You can read a chart and want the setups.",
+        label: "I can trade. I just need the setups",
+        note: null,
       },
       {
         value: "robot" as const,
-        label: "A robot on my own account",
-        note: "It trades while you are at work.",
+        label: "I want something to trade for me",
+        note: "On your own account, while you are at work.",
       },
       {
         value: "pamm" as const,
-        label: "My money traded with yours",
-        note: "One account, managed together.",
+        label: "I’d rather you trade my money",
+        note: "Your money sits in the account I trade.",
       },
       {
         value: "learn" as const,
-        label: "To learn properly",
-        note: "One to one, from the beginning.",
+        label: "I want to learn this properly",
+        note: "One to one, start from the beginning.",
       },
       {
         value: "unsure" as const,
-        label: "Not sure yet",
-        note: "Answer the next two and I will say.",
+        label: "Honestly, not sure yet",
+        note: "Answer the next two and I will tell you.",
       },
     ],
   },
   {
     id: "capital" as const,
-    title: "What can you start with?",
+    title: "How much are you starting with?",
     options: [
       {
         value: "under100" as const,
-        label: `Under ${formatUsd(pamm.minimumUsd)}`,
-        note: "Or nothing yet.",
+        label: `Less than ${formatUsd(pamm.minimumUsd)}`,
+        note: "Or nothing yet, just looking.",
       },
       {
         value: "100to499" as const,
@@ -113,18 +113,18 @@ export const QUESTIONS = [
   },
   {
     id: "experience" as const,
-    title: "Have you traded before?",
+    title: "Traded before?",
     options: [
-      { value: "none" as const, label: "Never", note: null },
+      { value: "none" as const, label: "Never touched it", note: null },
       {
         value: "some" as const,
-        label: "A little",
-        note: "Enough to have lost some of it.",
+        label: "A bit, and I lost some of it",
+        note: null,
       },
       {
         value: "charts" as const,
-        label: "I can read a chart",
-        note: "You just want the calls.",
+        label: "Yes, I can read a chart",
+        note: null,
       },
     ],
   },
@@ -137,10 +137,10 @@ export const QUESTIONS = [
 /* The sentences the result screen says. Kept here beside the rules that
    choose them, so a rule cannot change without its explanation. */
 const SHORT_OF_ROBOT = () =>
-  `AI Auto Trade asks for ${formatUsd(RENTED.depositUsd)} and ${formatMyr(fukyaa.vpsMonthlyMyr)} a month for the server. PAMM trades the same strategy and starts at ${formatUsd(pamm.minimumUsd)}.`;
+  `To run it on your own account you need ${formatUsd(RENTED.depositUsd)}, plus ${formatMyr(fukyaa.vpsMonthlyMyr)} a month for the server. With what you have, PAMM gets you the same strategy from ${formatUsd(pamm.minimumUsd)}.`;
 
 const BELOW_EVERYTHING = () =>
-  `Every account here starts at ${formatUsd(pamm.minimumUsd)}. Learning costs nothing to begin, and it is the part that keeps its value whatever you fund later.`;
+  `Everything here starts at ${formatUsd(pamm.minimumUsd)}, so let’s start with the part that costs nothing. Learn it first, fund it when you’re ready.`;
 
 /**
  * The product for a set of answers, and why.
@@ -155,7 +155,7 @@ export function recommend(answers: Answers): Pick {
     return {
       key: "coaching",
       reason:
-        "You said you want to learn, and nothing about capital or experience changes that answer.",
+        "You want to learn it properly, so that’s where we start. What you have and what you’ve tried don’t change that.",
     };
   }
 
@@ -165,7 +165,7 @@ export function recommend(answers: Answers): Pick {
     return {
       key: "mastery-signal",
       reason:
-        "You read the chart yourself and want the calls. Mastery Signal is the subscription for that; funding a broker account through it is the other way in.",
+        "You can already read a chart, so you don’t need me trading for you. You need the setups — that’s what Mastery Signal sends.",
     };
   }
 
@@ -177,7 +177,7 @@ export function recommend(answers: Answers): Pick {
     return reaches(capital, RENTED.depositUsd)
       ? {
           key: "fukyaa",
-          reason: `Your own account, the robot on it, and ${formatMyr(fukyaa.vpsMonthlyMyr)} a month for the server it runs on.`,
+          reason: `You have enough to run it yourself: your own account, the robot on it, ${formatMyr(fukyaa.vpsMonthlyMyr)} a month for the server it sits on.`,
         }
       : { key: "pamm", reason: SHORT_OF_ROBOT() };
   }
@@ -185,7 +185,7 @@ export function recommend(answers: Answers): Pick {
   if (interest === "pamm") {
     return {
       key: "pamm",
-      reason: `Your deposit joins the master account from ${formatUsd(pamm.minimumUsd)}, and your share of the month is the share you put in.`,
+      reason: `Your money goes into the account I trade, from ${formatUsd(pamm.minimumUsd)}. Whatever the month does, you take the share you put in.`,
     };
   }
 
@@ -194,12 +194,12 @@ export function recommend(answers: Answers): Pick {
     return {
       key: "mastery-signal",
       reason:
-        "You can read a chart, so the calls are worth more to you than an account somebody else manages.",
+        "You can read a chart, so the setups are worth more to you than handing your account to someone else.",
     };
   }
 
   return {
     key: "pamm",
-    reason: `You have not traded much, so the smallest door is the sensible one: ${formatUsd(pamm.minimumUsd)}, nothing to install, and nothing to place yourself.`,
+    reason: `You haven’t done much of this yet, so start small: ${formatUsd(pamm.minimumUsd)}, nothing to install, and no trade for you to place.`,
   };
 }
