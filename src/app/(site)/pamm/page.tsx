@@ -253,20 +253,13 @@ export default async function PammPage() {
             <div data-reveal>
               <Eyebrow tone="quiet">PAMM</Eyebrow>
               <h1 className="display mt-3 text-5xl leading-[1.1] text-pine">
-                One account. Everyone&rsquo;s capital. One result.
+                Want to test AI Auto Trade first?
               </h1>
 
               <div className="mt-7 space-y-5 text-lg leading-relaxed text-pine-soft">
                 <p>
-                  You open an account in your own name at the broker and move
-                  your deposit into the master account, where it trades gold
-                  alongside everybody else&rsquo;s.
-                </p>
-                <p>
-                  Your share of the pool is what you put in, and your share of
-                  the month &mdash; up or down &mdash; is the same fraction.
-                  Leaving returns it to your own account, on the
-                  broker&rsquo;s terms.
+                  Start with {formatUsd(pamm.minimumUsd)} through the PAMM
+                  before deciding whether to run it on your own account.
                 </p>
               </div>
 
@@ -275,7 +268,7 @@ export default async function PammPage() {
                     questions before they had one, and a hero that offers two
                     doors points at neither. The questions are still a section
                     away, down the page, where a reader arrives with one. */}
-                <ActionSweep href="#steps">Join us now</ActionSweep>
+                <ActionSweep href="#steps">Try the PAMM</ActionSweep>
               </div>
             </div>
 

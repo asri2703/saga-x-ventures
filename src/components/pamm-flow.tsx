@@ -99,12 +99,22 @@ export function PammFlow() {
             take the left — mirrored in one declaration rather than a second
             class in globals.css. */}
         <div className="flow-hub" style={{ left: "74%" }}>
+          {/* Fuky Vex, the face of the robot this pool trades. He fills the
+              tile rather than sitting inside it at 52% like the mark did: a
+              portrait reduced to half a small circle reads as a smudge, and
+              the tile's own radius is what crops him. */}
           <Image
-            src="/logo-mark.svg"
-            alt="The PAMM master account"
-            width={256}
-            height={256}
-            className="h-[52%] w-[52%] object-contain"
+            src="/fuky-vex.png"
+            alt="Fuky Vex, the face of the robot the master account trades"
+            width={213}
+            height={338}
+            /* Absolutely filled, not laid out: the portrait is taller than
+               the square tile, and as a grid child its own ratio stretched
+               the tile into a rectangle and took the ring with it. Pinned
+               to the tile's edges it cannot change their shape. Cropped
+               slightly above centre, which is where the face is. */
+            className="absolute inset-0 h-full w-full rounded-[inherit] object-cover object-[50%_32%]"
+            priority
           />
         </div>
 
