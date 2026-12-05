@@ -92,7 +92,9 @@ export function SiteHeader() {
               onMouseEnter={() => setProductsOpen(true)}
               onMouseLeave={() => setProductsOpen(false)}
               onBlur={(event) => {
-                if (!event.currentTarget.contains(event.relatedTarget as Node)) {
+                if (
+                  !event.currentTarget.contains(event.relatedTarget as Node)
+                ) {
                   setProductsOpen(false);
                 }
               }}
@@ -193,59 +195,73 @@ export function SiteHeader() {
         </div>
       </header>
 
-      {/* Mobile panel. Positioned below the 4rem header and sized with dvh so
-          it fills the screen on phones whose browser chrome changes height —
-          vh alone collapsed this panel on a previous build. */}
+      {/* Mobile menu: a card that floats over the page rather than a sheet
+          that replaces it.
+
+          The sheet filled everything under the header, which told a reader
+          the page had gone. It had not — they are one tap from coming back,
+          and the dimmed paper behind the card is what says so. The card is
+          as tall as its own contents and no taller; the scroll cap is for
+          the short phone in landscape, not for the normal case.
+
+          The backdrop is a button, not a div with a click handler: tapping
+          outside to close is an action, and a keyboard user gets it too. */}
       {open ? (
-        <div
-          id="mobile-menu"
-          className="fixed inset-x-0 bottom-0 top-16 z-40 overflow-y-auto border-t border-rule bg-paper px-5 py-6 md:hidden"
-        >
-          <p className="text-xs text-pine-faint">
-            Products
-          </p>
-          <ul className="mt-3 space-y-1">
-            {retailProducts.map((product) => (
-              <li key={product.key}>
-                <Link
-                  href={product.href}
-                  prefetch={false}
-                  onClick={close}
-                  className="block border-b border-rule py-3"
-                >
-                  <span className="block font-semibold text-pine">
-                    {product.name}
-                  </span>
-                  <span className="mt-0.5 block text-sm text-pine-faint">
-                    {product.forWho}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-
-          <ul className="mt-6 space-y-1">
-            {navLinks.map((link) => (
-              <li key={link.href}>
-                <Link
-                  href={link.href}
-                  onClick={close}
-                  className="block border-b border-rule py-3 text-pine"
-                >
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-
-          <Link
-            href="/coaching"
+        <>
+          <button
+            type="button"
+            aria-label="Close menu"
             onClick={close}
-            className="btn btn--ink mt-8 block rounded-full px-5 py-3.5 text-center text-base font-semibold"
+            className="menu-veil fixed inset-0 top-16 z-30 bg-pine/25 md:hidden"
+          />
+          <div
+            id="mobile-menu"
+            className="menu-card fixed inset-x-3 top-[4.75rem] z-40 max-h-[calc(100dvh-6rem)] origin-top overflow-y-auto rounded-[var(--radius-panel)] border border-rule bg-paper px-5 py-5 shadow-[0_2px_6px_rgba(22,58,48,0.10),0_24px_48px_rgba(22,58,48,0.22)] md:hidden"
           >
-            Start here
-          </Link>
-        </div>
+            <p className="text-xs text-pine-faint">Products</p>
+            <ul className="mt-3 space-y-1">
+              {retailProducts.map((product) => (
+                <li key={product.key}>
+                  <Link
+                    href={product.href}
+                    prefetch={false}
+                    onClick={close}
+                    className="block border-b border-rule py-3"
+                  >
+                    <span className="block font-semibold text-pine">
+                      {product.name}
+                    </span>
+                    <span className="mt-0.5 block text-sm text-pine-faint">
+                      {product.forWho}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+
+            <ul className="mt-6 space-y-1">
+              {navLinks.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    onClick={close}
+                    className="block border-b border-rule py-3 text-pine"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+
+            <Link
+              href="/coaching"
+              onClick={close}
+              className="btn btn--ink mt-6 block rounded-full px-5 py-3.5 text-center text-base font-semibold"
+            >
+              Start here
+            </Link>
+          </div>
+        </>
       ) : null}
     </>
   );
