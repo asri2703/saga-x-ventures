@@ -33,6 +33,10 @@
     {
       "path": "/api/articles/prepare",
       "schedule": "50 22 * * *"
+    },
+    {
+      "path": "/api/record/watch",
+      "schedule": "35 * * * *"
     }
   ]
 }
