@@ -44,11 +44,17 @@ beforeEach(() => {
   config = { secret: SECRET, logins: [12345678] };
 });
 
-test("stores a good report and refreshes the page", async () => {
+test("stores a good report and refreshes every page that shows the record", async () => {
+  // The record used to live on /copytrade alone, and this route still named
+  // that path after the section moved. Nothing failed loudly: the pages fell
+  // back to their hourly revalidate, so a reading that had already arrived
+  // took up to an hour to appear and the site looked dead while it waited.
+  // Every page listed here renders RecordPicker; adding a page without
+  // adding it here brings the silent staleness back.
   const res = await POST(req(BODY));
   expect(res.status).toBe(200);
   expect(storeReport).toHaveBeenCalledOnce();
-  expect(revalidatePath).toHaveBeenCalledWith("/copytrade");
+  expect(revalidatePath.mock.calls.flat().sort()).toEqual(["/fukyaa", "/pamm"]);
 });
 
 test("closed when unconfigured", async () => {
