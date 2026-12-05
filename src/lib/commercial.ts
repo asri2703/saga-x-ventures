@@ -62,8 +62,18 @@ export function formatCents(cents: number): string {
  * ------------------------------------------------------------------ */
 
 export const fukyaa = {
-  /** Monthly VPS rental on the package that does not include the server. */
-  vpsMonthlyMyr: 100,
+  /**
+   * Monthly server fee on the package that does not include the server.
+   *
+   * RM150 from 5 December 2026, up from RM100: the fee covers the rental
+   * and the VPS together, and the old figure only covered the machine.
+   *
+   * One constant, four readers — /fukyaa, /pamm, the plan cards and the
+   * checkout, which charges `vpsMonthlyMyr * 100` sen. A price typed into
+   * any of those is how a buyer comes to be charged a figure other than
+   * the one they read.
+   */
+  vpsMonthlyMyr: 150,
 
   /**
    * How long one payment buys.

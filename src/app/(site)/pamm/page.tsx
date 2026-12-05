@@ -5,6 +5,7 @@ import {
   formatPct,
   formatUsd,
   fukyaa,
+  fukyaaPlans,
   pamm,
   pammInvestorSharePct,
 } from "@/lib/commercial";
@@ -76,6 +77,13 @@ export const metadata: Metadata = {
  * themselves, and the join step has no link because there is no pool to
  * join. Both are marked in the code where they will be changed.
  */
+
+/* The Fukyaa package a reader is comparing against: the one where they run
+   the robot on their own account and rent the server for it. Read from the
+   plans rather than typed, because the deposit and the rent are the two
+   figures the checkout charges on, and a second copy of either is how a
+   page comes to quote a price nobody is charging. */
+const RENTED = fukyaaPlans.find((plan) => plan.key === "rented-vps")!;
 
 /* --------------------------------------------------------------- *
  * The four steps, in the order the broker requires them.
@@ -306,25 +314,26 @@ export default async function PammPage() {
             <div data-reveal>
               <Eyebrow tone="onDark">What is PAMM</Eyebrow>
               <h2 className="display mt-3 text-4xl text-paper">
-                One trade, shared out.
+                One account, shared results
               </h2>
               <p className="mt-5 leading-relaxed text-paper/80">
-                The master account places one trade for the whole pool. Nobody
-                gets a worse price than anybody else, because there is only
-                one price to get.
+                With PAMM, you allocate funds to an account I trade. Your
+                result is calculated according to your share of that account.
+                Copytrade works differently: trades are copied into your own
+                trading account.
               </p>
             </div>
 
             <div data-reveal>
-              <Eyebrow tone="onDark">Why choose it</Eyebrow>
+              <Eyebrow tone="onDark">Why people join</Eyebrow>
               <h2 className="display mt-3 text-4xl text-paper">
-                Pay from the profit.
+                Try Fukyaa from {formatUsd(pamm.minimumUsd)}
               </h2>
               <p className="mt-5 leading-relaxed text-paper/80">
-                Fukyaa rents a server at {formatMyr(fukyaa.vpsMonthlyMyr)} a
-                month. PAMM rents nothing. You pay{" "}
-                {formatPct(pamm.masterSharePct)} of the month&rsquo;s profit,
-                settled monthly, and nothing in a month without one.
+                PAMM lets you test Fukyaa with a smaller amount. To run Fukyaa
+                Auto Trade on your own account, the minimum deposit is{" "}
+                {formatUsd(RENTED.depositUsd)}, plus{" "}
+                {formatMyr(fukyaa.vpsMonthlyMyr)} a month for the VPS.
               </p>
             </div>
           </div>
