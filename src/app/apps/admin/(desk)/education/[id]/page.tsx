@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { GuideEditForm } from "@/components/hq/education-forms";
+import { GuideEditForm, RedraftGuide } from "@/components/hq/education-forms";
 import { MalayPanel } from "@/components/hq/malay-panel";
 import { PictureFigure, PicturePanel } from "@/components/hq/picture-panel";
 import { SendPanel } from "@/components/hq/send-panel";
@@ -125,6 +125,7 @@ export default async function GuidePage(props: PageProps<"/apps/admin/education/
 
       <section className="flex flex-col gap-3">
         <h2 className="font-news text-xl font-semibold">Edit the English</h2>
+        <RedraftGuide id={item.id} hasNotes={Boolean(item.notes?.trim())} />
         <GuideEditForm
           id={item.id}
           title={item.title}
@@ -133,6 +134,7 @@ export default async function GuidePage(props: PageProps<"/apps/admin/education/
           sortOrder={item.sort_order}
           body={item.body}
           imageAlt={item.image_alt ?? ""}
+          notes={item.notes ?? ""}
         />
         <details className="rounded-xl border border-border bg-card px-4 py-3 text-sm">
           <summary className="cursor-pointer font-medium text-down">Delete this guide</summary>

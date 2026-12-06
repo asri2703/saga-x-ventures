@@ -7,14 +7,18 @@ import { requireAdmin } from "@/lib/hq-admin";
 import { markMalayStale } from "@/lib/i18n/content";
 import { forget, setSendings, split, withdrawEverywhere } from "@/lib/brands/publications";
 import { createGuide, deleteGuide, setGuideStatus, slugTaken, updateGuide } from "@/lib/education/store";
+import { draftGuide, redraftGuide } from "@/lib/education/pipeline";
 import { isTopic, slugify } from "@/lib/education/topics";
 
 /**
  * Education actions. Each checks the admin cookie itself: a request can
  * reach a server action without going through the form that shows it.
  *
- * Unlike articles there is no "write it for me": a guide is Asri's own
- * knowledge, and the only thing automated here is the Malay version.
+ * A guide can be started empty or drafted from Asri's own rough points. The
+ * model never supplies the knowledge — it is given his notes and told to use
+ * nothing else — because a guide carries his name and a model filling gaps
+ * about risk or leverage would be inventing advice for people deciding what
+ * to do with their money.
  */
 
 export type GuideState = { error: string | null; note?: string | null };
@@ -61,6 +65,55 @@ export async function newGuideAction(_prev: GuideState, form: FormData): Promise
   redirect(`${await hqBase()}/admin/education/${id}`);
 }
 
+/**
+ * Drafts a guide from Asri's rough points, then opens it.
+ *
+ * Slow on purpose: the model writes, a picture is drawn and the Malay is
+ * made before he sees the page, so what he lands on is a whole draft rather
+ * than a shell that fills in while he reads it.
+ */
+export async function draftGuideAction(_prev: GuideState, form: FormData): Promise<GuideState> {
+  await requireAdmin();
+  const title = text(form, "title").trim().slice(0, 140);
+  const topic = text(form, "topic");
+  const notes = text(form, "notes").trim().slice(0, 8000);
+  if (!title) return { error: "Give the guide a title." };
+  if (!isTopic(topic)) return { error: "Pick a topic." };
+  // The notes are the only source of fact the model gets, so a thin note is
+  // a thin guide. A line or two is not enough to write from.
+  if (notes.length < 40) {
+    return { error: "Write a few points first — the draft is made from your notes and nothing else." };
+  }
+
+  let result;
+  try {
+    result = await draftGuide({ title, topic, notes });
+  } catch (error) {
+    console.error("education: could not draft", error);
+    return { error: "Could not write the guide just now. Try again in a minute." };
+  }
+  if (!result.ok) return { error: result.error };
+
+  revalidatePath("/apps/admin/education");
+  redirect(`${await hqBase()}/admin/education/${result.id}`);
+}
+
+/** Writes the guide again from the notes already on it. */
+export async function redraftGuideAction(_prev: GuideState, form: FormData): Promise<GuideState> {
+  await requireAdmin();
+  const id = text(form, "id");
+  let result;
+  try {
+    result = await redraftGuide(id);
+  } catch (error) {
+    console.error("education: could not redraft", error);
+    return { error: "Could not rewrite the guide just now. Try again in a minute." };
+  }
+  if (!result.ok) return { error: result.error };
+  revalidatePath(`/apps/admin/education/${id}`);
+  return { error: null, note: "Written again from your notes. The English below is new; read it before publishing." };
+}
+
 export async function saveGuideAction(_prev: GuideState, form: FormData): Promise<GuideState> {
   await requireAdmin();
   const id = text(form, "id");
@@ -70,6 +123,7 @@ export async function saveGuideAction(_prev: GuideState, form: FormData): Promis
   const slug = slugify(text(form, "slug"));
   const sortOrder = Number.parseInt(text(form, "sort_order"), 10);
   const imageAlt = text(form, "image_alt").trim().slice(0, 300);
+  const notes = text(form, "notes").trim().slice(0, 8000);
 
   const sections: { heading: string; text: string }[] = [];
   for (let i = 0; i < 12; i += 1) {
@@ -101,6 +155,7 @@ export async function saveGuideAction(_prev: GuideState, form: FormData): Promis
       slug,
       sort_order: sortOrder,
       body: { dek, sections },
+      notes: notes || null,
       ...(imageAlt ? { image_alt: imageAlt } : {}),
     });
     // The English changed, so the Malay that was made from it no longer
