@@ -11,11 +11,12 @@ export function isLang(v: string): v is Lang {
   return (LANGS as readonly string[]).includes(v);
 }
 
-export const FEATURES = ["articles", "insights", "cot", "macro", "feeds"] as const;
+export const FEATURES = ["articles", "insights", "education", "cot", "macro", "feeds"] as const;
 export type Feature = (typeof FEATURES)[number];
 export const FEATURE_NAMES: Record<Feature, string> = {
   articles: "Articles",
   insights: "Insights and market prediction",
+  education: "Education guides",
   cot: "Smart money (COT)",
   macro: "Economic data",
   feeds: "News feed (our briefs)",

@@ -216,22 +216,52 @@ ${text}`);
   });
 }
 
+/**
+ * Three attempts, because the connection drops.
+ *
+ * Measured, not guessed: sending four of these in a row from one machine
+ * produced one `ECONNRESET` and three successes. One lost attempt used to
+ * mean one lost message, and this is the channel the owner actually reads
+ * — the feed alert's caller marks the outage as reported immediately after
+ * and never tries again, so a dropped chat message plus an unread inbox is
+ * the silence the alert exists to break.
+ *
+ * A reset can arrive after Telegram has already accepted the message, so a
+ * retry can duplicate it. A notification seen twice costs a moment; one not
+ * seen at all cost nine days.
+ *
+ * Still swallowed at the end. Email is the record, and no caller should
+ * fail because a chat API did.
+ */
 async function sendTelegram(text: string): Promise<void> {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;
   if (!token || !chatId) return;
 
-  try {
-    await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ chat_id: chatId, text }),
-    });
-  } catch (error) {
-    // The money has already moved. A chat API being unreachable is not a
-    // reason to make any caller think otherwise.
-    console.error("notify: telegram failed", error);
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const response = await fetch(
+        `https://api.telegram.org/bot${token}/sendMessage`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ chat_id: chatId, text }),
+        },
+      );
+      // A 4xx is a bad token or a bad chat id: retrying cannot fix either,
+      // and the log is what says so.
+      if (response.ok || (response.status >= 400 && response.status < 500)) {
+        if (!response.ok) {
+          console.error(`notify: telegram refused it — ${response.status}`);
+        }
+        return;
+      }
+    } catch (error) {
+      console.error(`notify: telegram attempt ${attempt} failed`, error);
+    }
+    if (attempt < 3) await new Promise((r) => setTimeout(r, 400 * attempt));
   }
+  console.error("notify: telegram gave up after 3 attempts");
 }
 
 /* ------------------------------------------------------------------ *
@@ -473,13 +503,14 @@ export async function notifyFeedStale(input: {
 }): Promise<void> {
   if (input.stale.length === 0 && input.recovered.length === 0) return;
 
-  const names = [...input.stale, ...input.recovered]
-    .map((a) => a.label)
-    .join(", ");
+  // The subject names only the accounts the subject is about. Joining both
+  // lists under "stopped" put a recovered account in a failure headline,
+  // and the subject is what gets read on a phone and acted on — it decides
+  // which terminal gets opened on the VPS.
   const subject =
     input.stale.length > 0
-      ? `Record feed stopped — ${names}`
-      : `Record feed back — ${names}`;
+      ? `Record feed stopped — ${input.stale.map((a) => a.label).join(", ")}`
+      : `Record feed back — ${input.recovered.map((a) => a.label).join(", ")}`;
 
   const lines: string[] = [];
 

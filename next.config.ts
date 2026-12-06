@@ -108,6 +108,26 @@ const nextConfig: NextConfig = {
         destination: "/",
         permanent: true,
       },
+      /* /blog was labelled "Writing" and published nothing, because a post
+         meant a markdown file in this repository and so a developer. The
+         section is /learn now: guides written at the HQ desk, grouped by
+         topic. No post was ever published there, so nothing is lost in the
+         move — but the URL sat in the nav and the footer of every page, and
+         links to it exist in messages and in whatever a crawler saw.
+         Permanent, so what standing it had moves across. */
+      {
+        source: "/blog",
+        destination: "/learn",
+        permanent: true,
+      },
+      /* Any post URL a crawler recorded lands on the section rather than on
+         nothing. There are no slugs to map one-to-one: the old section had
+         no posts. */
+      {
+        source: "/blog/:slug",
+        destination: "/learn",
+        permanent: true,
+      },
       /* Copytrade became PAMM in December 2026. The offering did not go
          away — the same trading, the same manager, the same share of the
          month's profit — so the old URL points at the new page rather than

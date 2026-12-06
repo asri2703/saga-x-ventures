@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changedSince, eligible, split } from "@/lib/brands/publications";
+import { changedSince, eligible, isKind, split } from "@/lib/brands/publications";
 import type { Brand } from "@/lib/brands/types";
 
 /**
@@ -96,5 +96,23 @@ describe("changedSince", () => {
 
   it("holds back a piece with no sending at all", () => {
     expect(changedSince([row("a", "2026-10-01T00:00:00Z")], [], since)).toEqual([]);
+  });
+});
+
+describe("the kinds a brand can be sent", () => {
+  it("includes education, which is syndicated like the other two", () => {
+    // Education is free and public, but it is still a paid brand's feed:
+    // a kind missing here could never be sent, withdrawn, or counted.
+    expect(isKind("article")).toBe(true);
+    expect(isKind("insight")).toBe(true);
+    expect(isKind("education")).toBe(true);
+    expect(isKind("post")).toBe(false);
+  });
+
+  it("offers education only to a brand licensed for it", () => {
+    const licensed = brand({ id: "b-edu", features: ["articles", "education"] });
+    const not = brand({ id: "b-news", features: ["articles"] });
+    const now = new Date("2026-12-06T00:00:00Z");
+    expect(eligible([licensed, not], "education", now).map((b) => b.id)).toEqual(["b-edu"]);
   });
 });

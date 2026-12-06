@@ -208,8 +208,17 @@ test("only the record pages reach a clock read among prerendered pages", () => {
   const reading = pageFiles().filter(
     (file) => clockReachableFrom(file) && !isDynamic(read(file)),
   );
+  //
+  // /learn and /learn/[slug] joined on 6 December 2026. Neither page reads
+  // the clock itself: they reach one through education/store.ts, whose write
+  // functions stamp updated_at. The reachability is real all the same — the
+  // guard does not trace which export a page calls — and both declare an
+  // hourly window, which is what a guide needs: published from the HQ desk
+  // and then correct for a year.
   expect(reading.map((f) => path.basename(path.dirname(f))).sort()).toEqual([
+    "[slug]",
     "fukyaa",
+    "learn",
     "pamm",
   ]);
   for (const file of reading) {

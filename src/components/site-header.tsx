@@ -9,7 +9,7 @@ import { StartQuiz } from "@/components/start-quiz";
 
 const navLinks = [
   { href: "/events", label: "Events" },
-  { href: "/blog", label: "Writing" },
+  { href: "/learn", label: "Learn" },
   { href: "/contact", label: "Contact" },
 ];
 

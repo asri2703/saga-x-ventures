@@ -15,7 +15,20 @@ import { brandAccess, type Brand, type Feature, type Lang } from "./types";
  * told; see `changedFor`.
  */
 
-export type Kind = "article" | "insight";
+export type Kind = "article" | "insight" | "education";
+
+const KINDS: Kind[] = ["article", "insight", "education"];
+
+/**
+ * Whether a string names a kind that can be sent to a brand.
+ *
+ * Every kind is a value in the `publications.kind` check constraint too; a
+ * kind accepted here and missing there would be refused by the database at
+ * the moment Asri taps Publish.
+ */
+export function isKind(v: string): v is Kind {
+  return (KINDS as string[]).includes(v);
+}
 
 export type Sending = { brand_id: string; sent_at: string; removed_at: string | null };
 

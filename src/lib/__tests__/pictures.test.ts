@@ -3,6 +3,19 @@ import { insightPicturePrompt, isPictureKind, MAX_UPLOAD_BYTES, photoQuery, pict
 import { isLibraryUrl, parseCommonsList, parsePexelsList, parseUnsplashList } from "../terminal/images";
 import { isPredictionHeading } from "../insights/write";
 
+describe("isPictureKind", () => {
+  it("accepts every kind that has a table behind it, and nothing else", () => {
+    // A kind that passes this guard is used to pick a table in
+    // pictures/store.ts, so a value accepted here without a table there
+    // would reach Supabase as `undefined` and fail at the query.
+    expect(isPictureKind("article")).toBe(true);
+    expect(isPictureKind("insight")).toBe(true);
+    expect(isPictureKind("education")).toBe(true);
+    expect(isPictureKind("guide")).toBe(false);
+    expect(isPictureKind("")).toBe(false);
+  });
+});
+
 describe("sniffImage", () => {
   it("reads JPG, PNG and WebP from their first bytes", () => {
     expect(sniffImage(new Uint8Array([0xff, 0xd8, 0xff, 0xe0]))).toBe("image/jpeg");

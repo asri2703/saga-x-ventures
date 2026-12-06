@@ -4,13 +4,14 @@ import { imageKeys, isLibraryUrl, pingUnsplashDownload, type PhotoOption } from 
 import { EXTENSION, MAX_UPLOAD_BYTES, sniffImage, type PictureKind, type PictureSource } from "./rules";
 
 /**
- * Sets the picture on an article or an insight, from any of its three
+ * Sets the picture on an article, an insight or an education guide, from
+ * any of its three
  * sources: drawn by AI, uploaded, or picked from a photo library. Drawn and
  * uploaded files live in the public article-images bucket; library photos
  * are hotlinked, as Unsplash, Pexels and Wikimedia ask.
  */
 
-const TABLE: Record<PictureKind, string> = { article: "articles", insight: "insights" };
+const TABLE: Record<PictureKind, string> = { article: "articles", insight: "insights", education: "education" };
 const BUCKET = "article-images";
 
 export type PicturePatch = {
@@ -39,7 +40,10 @@ export async function savePicture(kind: PictureKind, id: string, patch: PictureP
 }
 
 async function storeFile(kind: PictureKind, id: string, bytes: Uint8Array, type: keyof typeof EXTENSION): Promise<string> {
-  const folder = kind === "article" ? "" : "insights/";
+  // Articles were here first and own the bucket root; every kind added
+  // since gets its own folder, so one kind's files can never be confused
+  // for another's when reading the bucket by hand.
+  const folder = kind === "article" ? "" : `${kind === "insight" ? "insights" : "education"}/`;
   const path = `${folder}${id}/${Date.now()}.${EXTENSION[type]}`;
   const storage = serviceClient().storage.from(BUCKET);
   const { error } = await storage.upload(path, bytes, { contentType: type, upsert: true, cacheControl: "31536000" });

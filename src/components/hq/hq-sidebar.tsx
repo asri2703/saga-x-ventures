@@ -7,6 +7,7 @@ import {
   ChartLine,
   FileText,
   Gauge,
+  GraduationCap,
   KeyRound,
   LayoutDashboard,
   LogIn,
@@ -71,6 +72,9 @@ export const ADMIN_SECTIONS: NavItem[] = [
   { name: "Overview", href: "/admin", icon: ShieldCheck, exact: true },
   { name: "Insights", href: "/admin/insights", icon: Sparkles },
   { name: "Articles", href: "/admin/articles", icon: FileText },
+  // Education sits after the two daily products because it is written
+  // occasionally, not every morning.
+  { name: "Education", href: "/admin/education", icon: GraduationCap },
   { name: "Brands", href: "/admin/brands", icon: KeyRound },
   { name: "Usage", href: "/admin/usage", icon: Gauge },
   { name: "Sources", href: "/admin/sources", icon: Rss },

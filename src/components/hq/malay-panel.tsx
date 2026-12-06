@@ -61,7 +61,7 @@ export function MalayPanel({
   sections,
   alt,
 }: {
-  kind: "article" | "insight";
+  kind: "article" | "insight" | "education";
   id: string;
   status: string | null;
   title: string | null;
