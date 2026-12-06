@@ -1,4 +1,5 @@
 import { ARTICLE_CATEGORIES, type Article } from "@/lib/articles/types";
+import { topicBySlug as educationTopic, type Guide } from "@/lib/education/topics";
 import { topicBySlug, type Insight } from "@/lib/insights/topics";
 import { isPredictionHeading } from "@/lib/insights/write";
 import { pictureCaption } from "@/lib/pictures/rules";
@@ -114,6 +115,42 @@ export function presentInsight(i: Insight, lang: Lang) {
     image: presentImage(i, lang),
     published_at: i.published_at,
     updated_at: i.updated_at,
+  };
+}
+
+/**
+ * A teaching guide as brands see it.
+ *
+ * Unlike an article there is no category label to translate and no story
+ * behind it; unlike an insight there is no call. What a guide carries that
+ * the others do not is its topic and its position in that topic, because a
+ * brand showing guides in the order they arrived would undo the one thing
+ * that makes them a learning section rather than a blog.
+ *
+ * There is deliberately no "written on" date in the payload. A guide stays
+ * true, and a date beside correct teaching only invites the reader to judge
+ * it as stale. `published_at` and `updated_at` remain, because a brand needs
+ * them to sync and to order — they are plumbing, not something to print.
+ */
+export function presentEducation(g: Guide, lang: Lang) {
+  const ms = lang === "ms" && hasMalay(g);
+  const body = ms && g.body_ms ? g.body_ms : g.body;
+  const topic = educationTopic(g.topic);
+  return {
+    id: g.id,
+    slug: g.slug,
+    language: ms ? "ms" : "en",
+    topic: g.topic,
+    // A guide whose topic has since been removed from TOPICS keeps its slug
+    // as the label rather than showing an empty heading.
+    topic_name: (lang === "ms" ? topic?.name_ms : topic?.name) ?? g.topic,
+    sort_order: g.sort_order,
+    title: ms && g.title_ms ? g.title_ms : g.title,
+    summary: body.dek,
+    sections: body.sections,
+    image: presentImage(g, lang),
+    published_at: g.published_at,
+    updated_at: g.updated_at,
   };
 }
 

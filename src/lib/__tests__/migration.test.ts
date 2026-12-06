@@ -9,8 +9,8 @@ import nextConfig from "../../../next.config";
  * Guards for the services -> products migration and for the attribution the
  * whole site exists to produce.
  *
- * A whole-branch review found the pivot had stopped one layer short: /blog,
- * /blog/[slug] and the 404 page were still selling a marketing agency on a
+ * A whole-branch review found the pivot had stopped one layer short: the
+ * writing section, its posts and the 404 page were still selling a marketing agency on a
  * trading domain, live and indexable. Screenshots of the new pages could not
  * catch it because those pages were never looked at. A scan can.
  */
@@ -135,7 +135,7 @@ test("every page declares a canonical URL", async () => {
     ["/contact", import("@/app/(site)/contact/page")],
     ["/events", import("@/app/(site)/events/page")],
     ["/privacy", import("@/app/(site)/privacy/page")],
-    ["/blog", import("@/app/(site)/blog/page")],
+    ["/learn", import("@/app/(site)/learn/page")],
   ];
 
   for (const [route, mod] of pages) {
@@ -164,7 +164,7 @@ test("every page carries its own share card", async () => {
     ["/coaching", import("@/app/(site)/coaching/page")],
     ["/contact", import("@/app/(site)/contact/page")],
     ["/events", import("@/app/(site)/events/page")],
-    ["/blog", import("@/app/(site)/blog/page")],
+    ["/learn", import("@/app/(site)/learn/page")],
     ["/privacy", import("@/app/(site)/privacy/page")],
   ];
 

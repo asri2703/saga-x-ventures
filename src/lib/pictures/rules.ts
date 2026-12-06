@@ -1,13 +1,15 @@
 /**
- * Pure rules for the pictures on articles and insights: where a picture
- * came from, how it is credited, and which uploads are accepted.
+ * Pure rules for the pictures on articles, insights and education guides:
+ * where a picture came from, how it is credited, and which uploads are
+ * accepted. One set of rules for all three, so a guide gets the upload, AI
+ * and photo-library sources without any picture code of its own.
  */
 
-export type PictureKind = "article" | "insight";
+export type PictureKind = "article" | "insight" | "education";
 export type PictureSource = "ai" | "upload" | "unsplash" | "pexels" | "wikimedia";
 
 export function isPictureKind(v: string): v is PictureKind {
-  return v === "article" || v === "insight";
+  return v === "article" || v === "insight" || v === "education";
 }
 
 /** Vercel functions take at most 4.5 MB per request; leave room for the form. */

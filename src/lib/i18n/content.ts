@@ -3,13 +3,30 @@ import { ARTICLE_HEADINGS_MS, INSIGHT_HEADINGS_MS, headingMap } from "./headings
 import { translateToMalay, type Translatable } from "./translate";
 
 /**
- * Makes and stores the Malay version of an article or an insight. Called
- * right after a draft is written, and again when Asri asks for it. A failure
- * leaves ms_status "failed" with the English untouched, so he can retry.
+ * Makes and stores the Malay version of an article, an insight or an
+ * education guide. Called right after a draft is written, and again when Asri
+ * asks for it. A failure leaves ms_status "failed" with the English
+ * untouched, so he can retry.
  */
 
-type Kind = "article" | "insight";
-const TABLE: Record<Kind, string> = { article: "articles", insight: "insights" };
+export type Kind = "article" | "insight" | "education";
+const TABLE: Record<Kind, string> = { article: "articles", insight: "insights", education: "education" };
+
+/**
+ * Where a kind keeps its lead paragraph.
+ *
+ * Insights call it `summary`; articles and guides call it `dek`. Getting this
+ * wrong is silent: the row saves, nothing throws, and the piece publishes
+ * with an empty summary. Hence one function, tested, rather than a ternary
+ * written out at each of the three places that needs it.
+ */
+export function malayBody(
+  kind: Kind,
+  lead: string,
+  sections: { heading: string; text: string }[],
+): { dek: string; sections: typeof sections } | { summary: string; sections: typeof sections } {
+  return kind === "insight" ? { summary: lead, sections } : { dek: lead, sections };
+}
 
 type Row = {
   title: string;
@@ -20,7 +37,7 @@ type Row = {
 function toTranslatable(kind: Kind, row: Row): Translatable {
   return {
     title: row.title,
-    lead: (kind === "article" ? row.body.dek : row.body.summary) ?? "",
+    lead: (kind === "insight" ? row.body.summary : row.body.dek) ?? "",
     sections: row.body.sections,
     alt: row.image_alt,
   };
@@ -39,7 +56,9 @@ export async function makeMalay(kind: Kind, id: string): Promise<string | null> 
   if (error) throw error;
   if (!data) return "That item no longer exists.";
   const source = toTranslatable(kind, data as Row);
-  const known = kind === "article" ? ARTICLE_HEADINGS_MS : INSIGHT_HEADINGS_MS;
+  // A guide's headings are Asri's own words, so there is no fixed map to
+  // hold them steady — the translator is given a free hand on them.
+  const known = kind === "article" ? ARTICLE_HEADINGS_MS : kind === "insight" ? INSIGHT_HEADINGS_MS : {};
 
   await setStatus(kind, id, "pending");
   try {
@@ -48,7 +67,7 @@ export async function makeMalay(kind: Kind, id: string): Promise<string | null> 
       await setStatus(kind, id, "failed");
       return "The Malay version came back incomplete. Try again.";
     }
-    const body = kind === "article" ? { dek: ms.lead, sections: ms.sections } : { summary: ms.lead, sections: ms.sections };
+    const body = malayBody(kind, ms.lead, ms.sections);
     const { error: saveError } = await db
       .from(TABLE[kind])
       .update({ title_ms: ms.title, body_ms: body, image_alt_ms: ms.alt, ms_status: "ready", ms_updated_at: new Date().toISOString() })

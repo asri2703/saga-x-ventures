@@ -2,9 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/hq-admin";
-import { makeMalay, saveMalay } from "@/lib/i18n/content";
+import { makeMalay, saveMalay, type Kind } from "@/lib/i18n/content";
 
-/** The Malay version of an article or insight: make it again, or save Asri's edit. */
+/** The Malay version of an article, insight or guide: make it again, or save Asri's edit. */
 
 export type MalayState = { error: string | null; note?: string | null };
 
@@ -13,15 +13,20 @@ const text = (form: FormData, name: string) => {
   return typeof v === "string" ? v : "";
 };
 
-function target(form: FormData): { kind: "article" | "insight"; id: string } | null {
+/** The desk section each kind is edited in, which is also its URL. */
+const SECTION: Record<Kind, string> = { article: "articles", insight: "insights", education: "education" };
+
+function target(form: FormData): { kind: Kind; id: string } | null {
   const kind = text(form, "kind");
   const id = text(form, "id");
-  if ((kind !== "article" && kind !== "insight") || !/^[0-9a-f-]{36}$/i.test(id)) return null;
-  return { kind, id };
+  // The form is checked rather than trusted: a server action can be called
+  // without the page that shows it.
+  if (!(kind in SECTION) || !/^[0-9a-f-]{36}$/i.test(id)) return null;
+  return { kind: kind as Kind, id };
 }
 
-function refresh(kind: "article" | "insight", id: string) {
-  const section = kind === "article" ? "articles" : "insights";
+function refresh(kind: Kind, id: string) {
+  const section = SECTION[kind];
   revalidatePath(`/apps/admin/${section}`);
   revalidatePath(`/apps/admin/${section}/${id}`);
 }

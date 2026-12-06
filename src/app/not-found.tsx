@@ -44,9 +44,9 @@ export default function NotFound() {
                 note: "One to one, three classes",
               },
               {
-                href: "/blog",
-                label: "Writing",
-                note: "Notes on reading a market",
+                href: "/learn",
+                label: "Learn",
+                note: "Free guides, from the basics up",
               },
             ].map((item) => (
               <li key={item.href}>
