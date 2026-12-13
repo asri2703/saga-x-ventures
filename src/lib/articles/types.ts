@@ -66,6 +66,8 @@ export type Article = {
   image_alt_ms: string | null;
   ms_status: "pending" | "ready" | "stale" | "failed" | null;
   ms_updated_at: string | null;
+  /** A caption Asri wrote for social, posted verbatim by a brand. Null when he wrote none. */
+  social_caption: string | null;
   status: "draft" | "published";
   created_at: string;
   updated_at: string;

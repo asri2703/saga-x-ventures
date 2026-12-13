@@ -160,6 +160,7 @@ const ARTICLE: Article = {
   status: "published",
   created_at: "2026-11-28T00:00:00Z",
   updated_at: "2026-11-28T00:00:00Z",
+  social_caption: null,
   published_at: "2026-11-28T01:00:00Z",
 };
 
@@ -219,6 +220,7 @@ const INSIGHT: Insight = {
   status: "published",
   created_at: "2026-11-28T00:00:00Z",
   updated_at: "2026-11-28T00:00:00Z",
+  social_caption: null,
   published_at: "2026-11-28T01:00:00Z",
 };
 
@@ -242,7 +244,8 @@ describe("presentStory", () => {
     headline: "Outlet's own headline, theirs to keep",
     url: "https://example.com/a",
     outlet: "Al Jazeera",
-    published_at: "2026-11-28T00:00:00Z",
+    social_caption: null,
+  published_at: "2026-11-28T00:00:00Z",
     impact: "high",
     direction: "bullish",
     summary: "x",

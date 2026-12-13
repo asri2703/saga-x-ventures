@@ -168,7 +168,7 @@ export function CallForm({ id }: { id: string }) {
   );
 }
 
-export function EditForm({ id, title, body }: { id: string; title: string; body: InsightBody }) {
+export function EditForm({ id, title, body, socialCaption }: { id: string; title: string; body: InsightBody; socialCaption: string }) {
   const [state, action] = useActionState(saveAction, START);
   return (
     <form action={action} className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4 sm:p-5">
@@ -180,6 +180,10 @@ export function EditForm({ id, title, body }: { id: string; title: string; body:
       <label className="flex flex-col gap-1.5 text-sm font-medium">
         Summary
         <textarea name="summary" defaultValue={body.summary} rows={3} maxLength={600} className={field} />
+      </label>
+      <label className="flex flex-col gap-1.5 text-sm font-medium">
+        Social caption
+        <textarea name="social_caption" defaultValue={socialCaption} rows={3} maxLength={500} className={field} placeholder="What a brand posts on social, in your words. Leave it blank and the brand builds one from the title and summary. Name nobody: every brand posts this as its own." />
       </label>
       {body.sections.map((s, i) => (
         <div key={i} className="flex flex-col gap-1.5">

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { hqBase } from "@/lib/hq";
 import { requireAdmin } from "@/lib/hq-admin";
+import { namesUs } from "@/lib/white-label";
 import { makeMalay, markMalayStale } from "@/lib/i18n/content";
 import { compileContext } from "@/lib/insights/compile";
 import { createDraft, deleteInsight, readInsight, setCall, setStatus, updateInsight } from "@/lib/insights/store";
@@ -109,6 +110,7 @@ export async function saveAction(_prev: ActionState, form: FormData): Promise<Ac
   const id = text(form, "id");
   const title = text(form, "title").trim().slice(0, 140);
   const summary = text(form, "summary").trim().slice(0, 600);
+  const caption = text(form, "social_caption").trim().slice(0, 500);
   const sections: { heading: string; text: string }[] = [];
   for (let i = 0; i < 12; i += 1) {
     const heading = text(form, `heading_${i}`).trim().slice(0, 80);
@@ -116,8 +118,10 @@ export async function saveAction(_prev: ActionState, form: FormData): Promise<Ac
     if (heading && body) sections.push({ heading, text: body });
   }
   if (!title || !summary || sections.length === 0) return { error: "Title, summary and at least one section are needed." };
+  // Posted verbatim by every brand that was sent this, as its own words.
+  if (caption && namesUs(caption)) return { error: "The caption names us or one of our brands. A brand posts it as its own, so it must name nobody." };
   try {
-    await updateInsight(id, { title, body: { summary, sections } });
+    await updateInsight(id, { title, body: { summary, sections }, social_caption: caption || null });
     await markMalayStale("insight", id);
   } catch (error) {
     console.error("insights: could not save", error);

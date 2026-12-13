@@ -2,7 +2,7 @@ import { serviceClient } from "@/lib/supabase";
 import type { Direction, Insight, InsightBody, Language } from "./topics";
 
 const COLUMNS =
-  "id, topic, direction, prepared_for, language, notes, title, body, model, image_url, image_prompt, image_alt, image_source, image_credit, image_link, title_ms, body_ms, image_alt_ms, ms_status, ms_updated_at, status, created_at, updated_at, published_at";
+  "id, topic, direction, prepared_for, language, notes, title, body, model, image_url, image_prompt, image_alt, image_source, image_credit, image_link, title_ms, body_ms, image_alt_ms, ms_status, ms_updated_at, social_caption, status, created_at, updated_at, published_at";
 
 export async function listInsights(
   opts: {
@@ -71,7 +71,7 @@ export async function setCall(
   return (data ?? []).length > 0;
 }
 
-export async function updateInsight(id: string, patch: { title: string; body: InsightBody }): Promise<void> {
+export async function updateInsight(id: string, patch: { title: string; body: InsightBody; social_caption?: string | null }): Promise<void> {
   const { error } = await serviceClient()
     .from("insights")
     .update({ ...patch, updated_at: new Date().toISOString() })

@@ -2,7 +2,7 @@ import { serviceClient } from "@/lib/supabase";
 import type { Article, ArticleBody, ArticleCategory } from "./types";
 
 const COLUMNS =
-  "id, slug, category, title, body, image_url, image_prompt, image_alt, story_id, model, image_model, image_source, image_credit, image_link, title_ms, body_ms, image_alt_ms, ms_status, ms_updated_at, status, created_at, updated_at, published_at";
+  "id, slug, category, title, body, image_url, image_prompt, image_alt, story_id, model, image_model, image_source, image_credit, image_link, title_ms, body_ms, image_alt_ms, ms_status, ms_updated_at, social_caption, status, created_at, updated_at, published_at";
 
 export async function listArticles(
   opts: {
@@ -62,7 +62,7 @@ export async function createArticle(row: {
 
 export async function updateArticle(
   id: string,
-  patch: Partial<Pick<Article, "title" | "body" | "category" | "image_url" | "image_prompt" | "image_alt" | "image_model">>,
+  patch: Partial<Pick<Article, "title" | "body" | "category" | "image_url" | "image_prompt" | "image_alt" | "image_model" | "social_caption">>,
 ): Promise<void> {
   const { error } = await serviceClient()
     .from("articles")

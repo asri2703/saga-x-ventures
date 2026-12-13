@@ -63,12 +63,14 @@ export function ArticleEditForm({
   title,
   category,
   body,
+  socialCaption,
   imageAlt,
 }: {
   id: string;
   title: string;
   category: string;
   body: ArticleBody;
+  socialCaption: string;
   imageAlt: string;
 }) {
   const [state, action] = useActionState(saveArticleAction, START);
@@ -94,6 +96,10 @@ export function ArticleEditForm({
       <label className="flex flex-col gap-1.5 text-sm font-medium">
         Summary
         <textarea name="dek" defaultValue={body.dek} rows={2} maxLength={600} className={field} />
+      </label>
+      <label className="flex flex-col gap-1.5 text-sm font-medium">
+        Social caption
+        <textarea name="social_caption" defaultValue={socialCaption} rows={3} maxLength={500} className={field} placeholder="What a brand posts on social, in your words. Leave it blank and the brand builds one from the title and summary. Name nobody: every brand posts this as its own." />
       </label>
       {body.sections.map((s, i) => (
         <div key={i} className="flex flex-col gap-1.5">
