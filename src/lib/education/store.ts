@@ -12,7 +12,7 @@ import type { EducationBody, Guide, MsStatus } from "./topics";
  */
 
 const COLUMNS =
-  "id, slug, topic, sort_order, title, body, image_url, image_prompt, image_alt, image_model, image_source, image_credit, image_link, title_ms, body_ms, image_alt_ms, ms_status, ms_updated_at, status, created_at, updated_at, published_at";
+  "id, slug, topic, sort_order, title, body, notes, image_url, image_prompt, image_alt, image_model, image_source, image_credit, image_link, title_ms, body_ms, image_alt_ms, ms_status, ms_updated_at, status, created_at, updated_at, published_at";
 
 export async function listGuides(
   opts: {
@@ -69,6 +69,10 @@ export async function createGuide(row: {
   title: string;
   body: EducationBody;
   sort_order?: number;
+  /** Asri's rough points, kept so the guide can be redrafted without retyping them. */
+  notes?: string | null;
+  image_prompt?: string | null;
+  image_alt?: string | null;
 }): Promise<string | null> {
   const { data, error } = await serviceClient().from("education").insert(row).select("id").single();
   if (error) {
@@ -80,7 +84,7 @@ export async function createGuide(row: {
 
 export async function updateGuide(
   id: string,
-  patch: Partial<Pick<Guide, "title" | "body" | "topic" | "sort_order" | "slug" | "image_alt">>,
+  patch: Partial<Pick<Guide, "title" | "body" | "topic" | "sort_order" | "slug" | "image_alt" | "notes">>,
 ): Promise<void> {
   const { error } = await serviceClient()
     .from("education")

@@ -2,8 +2,14 @@
 
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
-import { Loader2, Plus } from "lucide-react";
-import { newGuideAction, saveGuideAction, type GuideState } from "@/app/apps/admin/(desk)/education/actions";
+import { Loader2, PenLine, Plus, RefreshCw } from "lucide-react";
+import {
+  draftGuideAction,
+  newGuideAction,
+  redraftGuideAction,
+  saveGuideAction,
+  type GuideState,
+} from "@/app/apps/admin/(desk)/education/actions";
 import { TOPICS, type EducationBody } from "@/lib/education/topics";
 import { cn } from "@/lib/utils";
 
@@ -56,11 +62,21 @@ function TopicSelect({ value }: { value?: string }) {
   );
 }
 
-/** Starts an empty guide and opens it. Nothing is drafted for him. */
+/**
+ * Starts a guide from Asri's rough points, or empty.
+ *
+ * Two buttons on one form rather than two forms: the title and topic are
+ * the same either way, and a second form would mean typing them twice to
+ * change his mind about the notes.
+ */
 export function NewGuide() {
-  const [state, action] = useActionState(newGuideAction, START);
+  const [draftState, draft] = useActionState(draftGuideAction, START);
+  const [emptyState, empty] = useActionState(newGuideAction, START);
   return (
-    <form action={action} className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
+    // One form, two buttons. The title and the topic are the same whichever
+    // way the guide is started, and a second form would mean typing them
+    // again to change his mind about the notes.
+    <form action={draft} className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
       <div className="grid gap-3 sm:grid-cols-[1fr_14rem]">
         <label className="flex flex-col gap-1.5 text-sm font-medium">
           What is this guide called?
@@ -71,13 +87,51 @@ export function NewGuide() {
           <TopicSelect />
         </label>
       </div>
-      <div className="flex items-center gap-3">
-        <Submit busy="Starting">
-          <Plus className="size-4" aria-hidden /> Start a guide
+      <label className="flex flex-col gap-1.5 text-sm font-medium">
+        Your points
+        <textarea
+          name="notes"
+          rows={6}
+          maxLength={8000}
+          placeholder="1 lot = 100,000 units. Mini = 10,000, micro = 1,000. Pip value changes with lot size, which is why the same stop loss costs different amounts."
+          className={field}
+        />
+        <span className="text-xs font-normal text-muted-foreground">
+          Rough is fine. These are the only facts the writer is given: it will
+          not add anything you did not say, and thin notes make a short guide.
+          They are kept with the guide, so you can have it written again
+          without typing them twice. Never published.
+        </span>
+      </label>
+      <div className="flex flex-wrap items-center gap-3">
+        <Submit busy="Writing, about a minute">
+          <PenLine className="size-4" aria-hidden /> Write it from my points
         </Submit>
-        <Message state={state} />
+        <StartEmpty action={empty} />
+        <Message state={draftState} />
+        <Message state={emptyState} />
       </div>
     </form>
+  );
+}
+
+/**
+ * The other way in: an empty guide he writes himself.
+ *
+ * Its own component so `useFormStatus` reports this button's submission
+ * rather than the form's, which would spin both buttons at once.
+ */
+function StartEmpty({ action }: { action: (form: FormData) => void }) {
+  const { pending } = useFormStatus();
+  return (
+    <button
+      type="submit"
+      formAction={action}
+      disabled={pending}
+      className="inline-flex w-fit shrink-0 items-center gap-2 rounded-lg border border-border bg-card px-3.5 py-2 text-sm font-semibold transition-opacity disabled:opacity-70"
+    >
+      <Plus className="size-4" aria-hidden /> Start it empty instead
+    </button>
   );
 }
 
@@ -98,6 +152,7 @@ export function GuideEditForm({
   sortOrder,
   body,
   imageAlt,
+  notes,
 }: {
   id: string;
   title: string;
@@ -106,6 +161,7 @@ export function GuideEditForm({
   sortOrder: number;
   body: EducationBody;
   imageAlt: string;
+  notes: string;
 }) {
   const [state, action] = useActionState(saveGuideAction, START);
   const SPARE = 3;
@@ -175,10 +231,46 @@ export function GuideEditForm({
         <input name="image_alt" defaultValue={imageAlt} maxLength={300} className={field} />
       </label>
 
+      <label className="flex flex-col gap-1.5 text-sm font-medium">
+        Your points
+        <textarea name="notes" defaultValue={notes} rows={5} maxLength={8000} className={field} />
+        <span className="text-xs font-normal text-muted-foreground">
+          What the draft above was written from. Save a change here before
+          having it written again. Never published.
+        </span>
+      </label>
+
       <div className="flex items-center gap-3">
         <Submit busy="Saving">Save changes</Submit>
         <Message state={state} />
       </div>
+    </form>
+  );
+}
+
+/**
+ * Writes the guide again from the notes already on it.
+ *
+ * Its own form, separate from the editor, because it replaces the English
+ * wholesale: putting it inside the edit form would make one button save a
+ * careful edit and another throw it away, side by side.
+ */
+export function RedraftGuide({ id, hasNotes }: { id: string; hasNotes: boolean }) {
+  const [state, action] = useActionState(redraftGuideAction, START);
+  return (
+    <form action={action} className="flex flex-col gap-2 rounded-xl border border-border bg-card px-4 py-3 text-sm">
+      <input type="hidden" name="id" value={id} />
+      <div className="flex flex-wrap items-center gap-3">
+        <Submit busy="Writing, about a minute" quiet>
+          <RefreshCw className="size-4" aria-hidden /> Write it again from my points
+        </Submit>
+        <span className="text-muted-foreground">
+          {hasNotes
+            ? "This replaces the English below. Anything you typed into it by hand is lost."
+            : "There are no points on this guide yet. Add some below and save first."}
+        </span>
+      </div>
+      <Message state={state} />
     </form>
   );
 }

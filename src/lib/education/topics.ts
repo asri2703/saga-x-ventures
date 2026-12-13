@@ -87,6 +87,8 @@ export type Guide = {
   sort_order: number;
   title: string;
   body: EducationBody;
+  /** Asri's rough points behind the guide. Never published. */
+  notes: string | null;
   image_url: string | null;
   image_prompt: string | null;
   image_alt: string | null;
