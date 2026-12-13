@@ -130,6 +130,7 @@ export default async function ArticlePage(
           title={item.title}
           category={item.category}
           body={item.body}
+          socialCaption={item.social_caption ?? ""}
           imageAlt={item.image_alt ?? ""}
         />
         <details className="rounded-xl border border-border bg-card px-4 py-3 text-sm">

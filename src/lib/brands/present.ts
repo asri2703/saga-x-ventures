@@ -78,6 +78,7 @@ export function presentArticle(a: Article, lang: Lang) {
     category_label: lang === "ms" ? (CATEGORY_MS[a.category] ?? a.category) : (ARTICLE_CATEGORIES[a.category] ?? a.category),
     title: ms && a.title_ms ? a.title_ms : a.title,
     summary: body.dek,
+    social_caption: a.social_caption,
     sections: body.sections,
     image: presentImage(a, lang),
     published_at: a.published_at,
@@ -100,6 +101,7 @@ export function presentInsight(i: Insight, lang: Lang) {
     topic_name: lang === "ms" ? (TOPIC_MS[i.topic] ?? i.topic) : (topicBySlug(i.topic)?.name ?? i.topic),
     title,
     summary: body.summary,
+    social_caption: i.social_caption,
     sections: body.sections.filter((s) => s !== prediction),
     /* Null while a prepared draft is waiting for the call. Such an
        insight is never published, so a brand should not meet one — but

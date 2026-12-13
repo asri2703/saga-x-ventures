@@ -213,7 +213,7 @@ export default async function InsightPage(
               <span className="text-foreground">{item.notes}</span>
             </p>
           ) : null}
-          <EditForm id={item.id} title={item.title} body={item.body} />
+          <EditForm id={item.id} title={item.title} body={item.body} socialCaption={item.social_caption ?? ""} />
           <details className="rounded-xl border border-border bg-card px-4 py-3 text-sm">
             <summary className="cursor-pointer font-medium text-down">
               Delete this insight

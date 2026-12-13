@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { hqBase } from "@/lib/hq";
 import { requireAdmin } from "@/lib/hq-admin";
+import { namesUs } from "@/lib/white-label";
 import { markMalayStale } from "@/lib/i18n/content";
 import { draftFromStory } from "@/lib/articles/pipeline";
 import { deleteArticle, setArticleStatus, updateArticle } from "@/lib/articles/store";
@@ -46,6 +47,7 @@ export async function saveArticleAction(_prev: ArticleState, form: FormData): Pr
   const dek = text(form, "dek").trim().slice(0, 600);
   const category = text(form, "category");
   const imageAlt = text(form, "image_alt").trim().slice(0, 300);
+  const caption = text(form, "social_caption").trim().slice(0, 500);
   const sections: { heading: string; text: string }[] = [];
   for (let i = 0; i < 12; i += 1) {
     const heading = text(form, `heading_${i}`).trim().slice(0, 80);
@@ -54,8 +56,10 @@ export async function saveArticleAction(_prev: ArticleState, form: FormData): Pr
   }
   if (!title || !dek || sections.length === 0) return { error: "Title, summary and at least one section are needed." };
   if (!isArticleCategory(category)) return { error: "Pick a category." };
+  // Posted verbatim by every brand that was sent this, as its own words.
+  if (caption && namesUs(caption)) return { error: "The caption names us or one of our brands. A brand posts it as its own, so it must name nobody." };
   try {
-    await updateArticle(id, { title, category, body: { dek, sections }, ...(imageAlt ? { image_alt: imageAlt } : {}) });
+    await updateArticle(id, { title, category, body: { dek, sections }, social_caption: caption || null, ...(imageAlt ? { image_alt: imageAlt } : {}) });
     await markMalayStale("article", id);
   } catch (error) {
     console.error("articles: could not save", error);
