@@ -23,6 +23,20 @@ export const TRADE_INSTRUCTION =
 /** Promises and hype a trading reader could take as a promise. */
 export const HYPE = /\brisk[\s-]?free\b|\bsure\s+(win|thing|profit)\b|\beasy\s+money\b|\bdouble\s+your\b|\bskyrocket|\bto\s+the\s+moon\b|\bcan(no|')t\s+lose\b/i;
 
+/** Common Malay words that English text almost never uses. */
+const MALAY_WORDS = new Set([
+  "yang", "dan", "untuk", "dengan", "ini", "itu", "akan", "tidak", "kerana", "telah",
+  "dalam", "pada", "oleh", "kepada", "daripada", "juga", "lebih", "selepas", "harga", "emas",
+]);
+
+/** True when a text reads as Malay rather than English. */
+export function looksMalay(text: string): boolean {
+  const words = text.toLowerCase().match(/[a-z]+/g) ?? [];
+  if (words.length < 20) return false;
+  const hits = words.filter((w) => MALAY_WORDS.has(w)).length;
+  return hits / words.length > 0.08;
+}
+
 export const LIMITS = { titleMin: 20, titleMax: 90, dekMax: 600, wordsMin: 150, wordsMax: 900 } as const;
 
 /** Every word a reader sees, English and Malay. */
@@ -88,7 +102,11 @@ export function checkArticle(
 
   // What every brand needs with it.
   if (!a.image_url) reasons.push("It has no picture.");
-  if (a.ms_status !== "ready" || !a.title_ms || !a.body_ms) reasons.push("The Malay version is not ready.");
+  // Articles are published in English (Asri, 18 Dec 2026). A Malay copy is
+  // made for brands that ask /api/v1/ms, but a missing one never holds an
+  // article back; one that exists is still scanned below.
+  const english = [a.title, a.body.dek, ...a.body.sections.map((s) => s.text)].join(" ");
+  if (looksMalay(english)) reasons.push("The article is not in English.");
 
   // House rules.
   const direction = text.match(DIRECTION_WORDS);
