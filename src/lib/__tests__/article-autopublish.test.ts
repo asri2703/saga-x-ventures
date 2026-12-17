@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { checkArticle, titleSimilarity, wordCount } from "@/lib/articles/checks";
+import { checkArticle, looksMalay, titleSimilarity, wordCount } from "@/lib/articles/checks";
 import { OFF, gate, isSlot, killed, openRelease, targets, verdict, type AutopublishSettings } from "@/lib/articles/autopublish";
 import { institutionFor, parseOfficial } from "@/lib/pictures/official";
 import { plot } from "@/lib/pictures/chart";
@@ -72,9 +72,20 @@ describe("checkArticle", () => {
     expect(checkArticle(a, { recent: [] }).join(" ")).toMatch(/names us/);
   });
 
-  it("holds an article with no picture or no Malay", () => {
+  it("holds an article with no picture", () => {
     expect(checkArticle(good({ image_url: null }), { recent: [] }).join(" ")).toMatch(/picture/);
-    expect(checkArticle(good({ ms_status: "pending" }), { recent: [] }).join(" ")).toMatch(/Malay/);
+  });
+
+  it("publishes in English: a missing Malay copy never holds it back", () => {
+    expect(checkArticle(good({ ms_status: "pending", title_ms: null, body_ms: null }), { recent: [] })).toEqual([]);
+    expect(checkArticle(good({ ms_status: "failed" }), { recent: [] })).toEqual([]);
+  });
+
+  it("holds an article whose English text is really Malay", () => {
+    const malay = "Harga emas naik selepas data pekerjaan Amerika yang lemah dan dolar turun kerana pelabur akan menunggu keputusan Fed untuk minggu ini.";
+    const a = good({ body: body(Array.from({ length: 6 }, () => malay).join(" ")) });
+    expect(checkArticle(a, { recent: [] }).join(" ")).toMatch(/not in English/);
+    expect(looksMalay(sentence.repeat(5))).toBe(false);
   });
 
   it("holds one that is too short, missing a section, or has an em dash", () => {

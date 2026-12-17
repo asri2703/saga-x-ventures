@@ -22,6 +22,10 @@ import { checkArticle } from "./checks";
  *    the wire has carried it (checked every 15 minutes, 30 to 120 minutes
  *    after the release).
  *
+ * Articles are published in English; Mastery reads /api/v1/en only. A
+ * Malay copy is still made for any brand that asks /api/v1/ms, but it never
+ * holds an article back.
+ *
  * Each candidate runs the checks in checks.ts. Only when the switch is on
  * and every check passes is it published and sent to the chosen brands.
  * Mastery Signal picks it up from the API on its next sync and posts it to

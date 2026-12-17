@@ -89,7 +89,7 @@ export function AutopublishPanel({
           </h2>
           <p className="max-w-xl text-sm text-muted-foreground">
             {enabled
-              ? "Articles go out by themselves at 8 AM and 8 PM Malaysia time, plus one after NFP, CPI or FOMC. Each is checked first; one that fails a check stays here as a draft."
+              ? "Articles go out by themselves at 8 AM and 8 PM Malaysia time, plus one after NFP, CPI or FOMC, in English. Each is checked first; one that fails a check stays here as a draft."
               : "When on, articles go out by themselves at 8 AM and 8 PM Malaysia time, plus one after NFP, CPI or FOMC, each checked first. Off: the morning draft waits here, as now."}
           </p>
         </div>
