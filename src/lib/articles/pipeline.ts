@@ -1,7 +1,7 @@
 import { upcoming } from "@/lib/macro/calendar";
 import { readStory, type FeedItem } from "@/lib/terminal/store";
 import { makeMalay } from "@/lib/i18n/content";
-import { drawPicture } from "@/lib/pictures/store";
+import { autoPicture } from "@/lib/pictures/auto";
 import { createArticle } from "./store";
 import { categoryFor, slugFor } from "./types";
 import { ARTICLE_MODEL, writeArticle, type StoryInput } from "./write";
@@ -55,8 +55,15 @@ export async function draftFromStory(storyId: string): Promise<DraftResult> {
     image_model: null,
   });
   // Picture and Malay version side by side; neither failing loses the draft.
+  // The picture is an official photo or a chart, never AI: see pictures/auto.ts.
+  const gold = (story.assets ?? []).find((a) => a.symbol === "XAUUSD")?.direction ?? null;
   const [imageError] = await Promise.all([
-    drawPicture("article", id, article.imagePrompt),
+    autoPicture(id, {
+      text: [story.headline, article.title, article.body.dek].join(" "),
+      at: new Date(story.published_at),
+      category: categoryFor(story.category),
+      direction: gold,
+    }),
     makeMalay("article", id).catch((e) => console.error("articles: Malay version failed", e)),
   ]);
   return { ok: true, id, imageError };

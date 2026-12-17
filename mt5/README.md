@@ -72,3 +72,17 @@ A terminal logged in to an account that is not on the list gets `HTTP 403`.
   unaffected except at the edge of a day.
 - If the VPS is down, the chart keeps the last reading. On restart the EA
   resends from a day before its last sync, so nothing is lost.
+
+# Gold prices (MT5), for article charts
+
+`SagaGoldPrices.mq5` sends gold's last 24 hours of 15-minute closes to
+`/api/prices/ingest` every 15 minutes. HQ draws each article's chart from
+them. It never trades. Until it runs, articles get a plain XAUUSD card in
+place of the chart.
+
+1. Copy `SagaGoldPrices.mq5` into **MQL5 → Experts**, open it in MetaEditor
+   and **Compile** (F7).
+2. The site is already on the WebRequest list for the record reporter.
+3. Drag it onto any spare chart. On **Inputs**, set `InpSecret` to the same
+   `RECORD_INGEST_SECRET`, and `InpSymbol` to the broker's name for gold if it
+   is not `XAUUSD`.

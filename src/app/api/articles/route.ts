@@ -2,6 +2,8 @@ import { authorised } from "@/lib/record-feed";
 import { listArticles } from "@/lib/articles/store";
 import { ARTICLE_CATEGORIES, isArticleCategory } from "@/lib/articles/types";
 import { pictureCaption } from "@/lib/pictures/rules";
+import { autoPublishedAmong } from "@/lib/articles/autopublish";
+import { AI_NOTE, AI_NOTE_AUTO } from "@/lib/brands/disclaimer";
 
 /**
  * Published articles, for Mastery Signal's server to read and show its
@@ -34,7 +36,9 @@ export async function GET(request: Request): Promise<Response> {
 
   try {
     const rows = await listArticles({ publishedOnly: true, limit: slug ? 100 : limit, category: cat ? (cat as keyof typeof ARTICLE_CATEGORIES) : undefined });
-    const items = (slug ? rows.filter((r) => r.slug === slug) : rows).map((r) => ({
+    const shown = slug ? rows.filter((r) => r.slug === slug) : rows;
+    const auto = await autoPublishedAmong(shown.map((r) => r.id));
+    const items = shown.map((r) => ({
       id: r.id,
       slug: r.slug,
       category: r.category,
@@ -48,6 +52,8 @@ export async function GET(request: Request): Promise<Response> {
       image_link: r.image_url ? r.image_link : null,
       published_at: r.published_at,
       updated_at: r.updated_at,
+      auto_published: auto.has(r.id),
+      ai_note: (auto.has(r.id) ? AI_NOTE_AUTO : AI_NOTE).en,
     }));
     if (slug && items.length === 0) return Response.json({ error: "Not found" }, { status: 404 });
     return Response.json({ items }, { headers: { "Cache-Control": "private, max-age=60" } });

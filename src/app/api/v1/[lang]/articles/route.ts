@@ -3,6 +3,8 @@ import { hasMalay, presentArticle } from "@/lib/brands/present";
 import { changedFor, changedSince, liveFor } from "@/lib/brands/publications";
 import { listArticles } from "@/lib/articles/store";
 import { isArticleCategory } from "@/lib/articles/types";
+import { autoPublishedAmong } from "@/lib/articles/autopublish";
+import { AI_NOTE, AI_NOTE_AUTO } from "@/lib/brands/disclaimer";
 
 /**
  * The articles this brand was sent, newest first.
@@ -47,10 +49,18 @@ export async function GET(request: Request, ctx: RouteContext<"/api/v1/[lang]/ar
       limit: since || lang === "ms" ? 100 : limit,
       category: cat && isArticleCategory(cat) ? cat : undefined,
     });
-    const items = (since ? changedSince(rows, live, since) : rows)
+    const picked = (since ? changedSince(rows, live, since) : rows)
       .filter((a) => lang === "en" || hasMalay(a))
-      .slice(0, limit)
-      .map((a) => presentArticle(a, lang));
-    return { items, removed, now };
+      .slice(0, limit);
+    // An article that went out through auto-publish was checked by rules,
+    // not read by a person; its note says so, and so does the answer's
+    // when it lists one.
+    const auto = await autoPublishedAmong(picked.map((a) => a.id));
+    const items = picked.map((a) => ({
+      ...presentArticle(a, lang),
+      auto_published: auto.has(a.id),
+      ai_note: (auto.has(a.id) ? AI_NOTE_AUTO : AI_NOTE)[lang],
+    }));
+    return { items, removed, now, ...(auto.size > 0 ? { ai_note: AI_NOTE_AUTO[lang] } : {}) };
   });
 }

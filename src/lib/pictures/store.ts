@@ -39,7 +39,7 @@ export async function savePicture(kind: PictureKind, id: string, patch: PictureP
   if (error) throw error;
 }
 
-async function storeFile(kind: PictureKind, id: string, bytes: Uint8Array, type: keyof typeof EXTENSION): Promise<string> {
+export async function storeFile(kind: PictureKind, id: string, bytes: Uint8Array, type: keyof typeof EXTENSION): Promise<string> {
   // Articles were here first and own the bucket root; every kind added
   // since gets its own folder, so one kind's files can never be confused
   // for another's when reading the bucket by hand.
