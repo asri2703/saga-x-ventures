@@ -10,6 +10,7 @@ import { draftFromStory } from "@/lib/articles/pipeline";
 import { deleteArticle, setArticleStatus, updateArticle } from "@/lib/articles/store";
 import { forget, setSendings, split, withdrawEverywhere } from "@/lib/brands/publications";
 import { isArticleCategory } from "@/lib/articles/types";
+import { saveSettings } from "@/lib/articles/autopublish";
 
 /**
  * Article actions. Each checks the admin cookie itself: a request can reach
@@ -97,4 +98,26 @@ export async function deleteArticleAction(form: FormData): Promise<void> {
   await deleteArticle(id);
   revalidatePath("/apps/admin/articles");
   redirect(`${await hqBase()}/admin/articles`);
+}
+
+/**
+ * The auto-publish switch. One tap turns it on or off; the cap and the brands
+ * are saved with it from the same form.
+ */
+export async function autopublishAction(_prev: ArticleState, form: FormData): Promise<ArticleState> {
+  await requireAdmin();
+  const enabled = text(form, "enabled") === "on";
+  const cap = Number.parseInt(text(form, "cap"), 10);
+  const offered = form.getAll("offered").map(String);
+  const ticked = new Set(form.getAll("brands").map(String));
+  // Only ids that were shown; a form can be posted by hand.
+  const brandIds = offered.filter((id) => ticked.has(id) && /^[0-9a-f-]{36}$/i.test(id));
+  try {
+    await saveSettings({ enabled, dailyCap: Number.isFinite(cap) ? cap : 1, brandIds });
+  } catch (error) {
+    console.error("autopublish: could not save the switch", JSON.stringify(error));
+    return { error: "Could not save. If this is the first time, the database update for auto-publish has not been applied yet." };
+  }
+  revalidatePath("/apps/admin/articles");
+  return { error: null, note: enabled ? "Auto-publish is on." : "Auto-publish is off." };
 }

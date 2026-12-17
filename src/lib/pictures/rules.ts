@@ -6,7 +6,7 @@
  */
 
 export type PictureKind = "article" | "insight" | "education";
-export type PictureSource = "ai" | "upload" | "unsplash" | "pexels" | "wikimedia";
+export type PictureSource = "ai" | "upload" | "unsplash" | "pexels" | "wikimedia" | "chart";
 
 export function isPictureKind(v: string): v is PictureKind {
   return v === "article" || v === "insight" || v === "education";
@@ -49,6 +49,8 @@ export function pictureCaption(source: string | null, credit: string | null): st
       return who ? `Photo: ${who}` : "Photo: Wikimedia Commons";
     case "upload":
       return who ? `Photo: ${who}` : null;
+    case "chart":
+      return who ? `Chart: ${who}` : null;
     default:
       return null;
   }

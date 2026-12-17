@@ -35,6 +35,18 @@
       "schedule": "50 22 * * *"
     },
     {
+      "path": "/api/articles/autopublish?slot=morning",
+      "schedule": "0 0 * * *"
+    },
+    {
+      "path": "/api/articles/autopublish?slot=evening",
+      "schedule": "0 12 * * *"
+    },
+    {
+      "path": "/api/articles/autopublish?slot=data",
+      "schedule": "*/15 * * * *"
+    },
+    {
       "path": "/api/record/watch",
       "schedule": "35 * * * *"
     }

@@ -12,3 +12,13 @@ export const AI_NOTE = {
   en: "Written with AI from news reports and market data, and reviewed before publishing.",
   ms: "Ditulis dengan bantuan AI berdasarkan laporan berita dan data pasaran, dan disemak sebelum diterbitkan.",
 } as const;
+
+/**
+ * The same note for an article that went out through auto-publish: it was
+ * checked by rules, not read by a person, and the note must not say
+ * otherwise.
+ */
+export const AI_NOTE_AUTO = {
+  en: "Written with AI from news reports and market data, and checked automatically before publishing.",
+  ms: "Ditulis dengan bantuan AI berdasarkan laporan berita dan data pasaran, dan disemak secara automatik sebelum diterbitkan.",
+} as const;

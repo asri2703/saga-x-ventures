@@ -71,7 +71,8 @@ export async function serveApi(
         ...out,
         language: lang,
         disclaimer: RISK_DISCLAIMER[lang],
-        ai_note: AI_NOTE[lang],
+        // A handler may name a truer note for what it lists (auto-published articles).
+        ai_note: typeof out.ai_note === "string" ? out.ai_note : AI_NOTE[lang],
         generated_at: new Date().toISOString(),
       },
       {
