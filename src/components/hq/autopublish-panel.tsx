@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 const START: ArticleState = { error: null };
 
 export type PanelRun = { ranAt: string; slot: string; outcome: string; reasons: string[] };
+export type PanelSocial = { key: string; at: string; status: string; detail: string };
 
 function Button({
   value,
@@ -42,6 +43,9 @@ function Button({
   );
 }
 
+const when = (iso: string) =>
+  new Date(iso).toLocaleString("en-GB", { timeZone: "Asia/Kuala_Lumpur", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
 const SLOT: Record<string, string> = { morning: "8 AM", evening: "8 PM", data: "After data" };
 
 const OUTCOME: Record<string, string> = {
@@ -58,6 +62,7 @@ export function AutopublishPanel({
   brands,
   chosen,
   runs,
+  social = [],
 }: {
   enabled: boolean;
   /** False until the database update for auto-publish is applied. */
@@ -66,6 +71,8 @@ export function AutopublishPanel({
   brands: { id: string; name: string }[];
   chosen: string[];
   runs: PanelRun[];
+  /** The latest posts to social through Buffer, with Buffer's own words. */
+  social?: PanelSocial[];
 }) {
   const [state, action] = useActionState(autopublishAction, START);
   const keep = enabled ? "on" : "off";
@@ -160,6 +167,23 @@ export function AutopublishPanel({
           </p>
         ) : null}
       </form>
+
+      {social.length > 0 ? (
+        <div className="flex flex-col gap-1.5 text-sm">
+          <h3 className="font-semibold">Social (Buffer)</h3>
+          <ul className="flex flex-col gap-1">
+            {social.map((p) => (
+              <li key={p.key} className="min-w-0 break-words">
+                <span className="text-muted-foreground">{when(p.at)}</span> ·{" "}
+                <span className={cn("font-semibold", p.status === "failed" ? "text-down" : p.status === "posted" ? "text-up" : "")}>
+                  {p.status === "posted" ? "Posted" : p.status === "failed" ? "Failed" : "Sending"}
+                </span>
+                {p.detail ? <span className="text-muted-foreground"> · {p.detail}</span> : null}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
 
       {runs.length > 0 ? (
         <div className="flex flex-col gap-1.5 text-sm">

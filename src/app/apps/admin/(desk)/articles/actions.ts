@@ -7,7 +7,8 @@ import { requireAdmin } from "@/lib/hq-admin";
 import { namesUs } from "@/lib/white-label";
 import { markMalayStale } from "@/lib/i18n/content";
 import { draftFromStory } from "@/lib/articles/pipeline";
-import { deleteArticle, setArticleStatus, updateArticle } from "@/lib/articles/store";
+import { deleteArticle, readArticle, setArticleStatus, updateArticle } from "@/lib/articles/store";
+import { postArticleToSocial } from "@/lib/social/buffer";
 import { forget, setSendings, split, withdrawEverywhere } from "@/lib/brands/publications";
 import { isArticleCategory } from "@/lib/articles/types";
 import { saveSettings } from "@/lib/articles/autopublish";
@@ -83,6 +84,18 @@ export async function publishArticleAction(form: FormData): Promise<void> {
   if (publishing) {
     const { send, withdraw } = split(form.getAll("offered").map(String), form.getAll("brands").map(String));
     await setSendings("article", id, send, withdraw);
+    // To social at the same moment. A channel already posted to is skipped,
+    // so publishing again never posts twice.
+    const article = await readArticle(id);
+    if (article) {
+      await postArticleToSocial({
+        id,
+        title: article.title,
+        dek: article.body.dek,
+        socialCaption: article.social_caption,
+        imageUrl: article.image_url,
+      });
+    }
   } else {
     await withdrawEverywhere("article", id);
   }

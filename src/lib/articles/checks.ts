@@ -72,13 +72,17 @@ export function titleSimilarity(a: string, b: string): number {
 
 export const DUPLICATE_SIMILARITY = 0.6;
 
+/** Picture sources auto-publish lets out. */
+export const NO_AI_PICTURES = new Set(["chart", "wikimedia", "upload"]);
+
 export type CheckContext = {
   /** Articles published in the last few days, to catch the same story told twice. */
   recent: Pick<Article, "id" | "title" | "story_id">[];
 };
 
 export function checkArticle(
-  a: Pick<Article, "id" | "title" | "body" | "title_ms" | "body_ms" | "image_alt" | "image_url" | "ms_status" | "story_id" | "status">,
+  a: Pick<Article, "id" | "title" | "body" | "title_ms" | "body_ms" | "image_alt" | "image_url" | "ms_status" | "story_id" | "status"> &
+    Partial<Pick<Article, "image_source">>,
   ctx: CheckContext,
 ): string[] {
   const reasons: string[] = [];
@@ -102,6 +106,11 @@ export function checkArticle(
 
   // What every brand needs with it.
   if (!a.image_url) reasons.push("It has no picture.");
+  // No AI drawings and no stock photos go out on their own (Asri, 18 Dec
+  // 2026): only HQ's gold chart or card, an official photo, or his upload.
+  else if (a.image_source && !NO_AI_PICTURES.has(a.image_source)) {
+    reasons.push("Its picture is an AI drawing or a stock photo; it needs the gold chart or an official photo.");
+  }
   // Articles are published in English (Asri, 18 Dec 2026). A Malay copy is
   // made for brands that ask /api/v1/ms, but a missing one never holds an
   // article back; one that exists is still scanned below.

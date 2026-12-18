@@ -74,6 +74,9 @@ describe("checkArticle", () => {
 
   it("holds an article with no picture", () => {
     expect(checkArticle(good({ image_url: null }), { recent: [] }).join(" ")).toMatch(/picture/);
+    expect(checkArticle({ ...good(), image_source: "ai" }, { recent: [] }).join(" ")).toMatch(/AI drawing/);
+    expect(checkArticle({ ...good(), image_source: "unsplash" }, { recent: [] }).join(" ")).toMatch(/stock photo/);
+    expect(checkArticle({ ...good(), image_source: "chart" }, { recent: [] })).toEqual([]);
   });
 
   it("publishes in English: a missing Malay copy never holds it back", () => {
