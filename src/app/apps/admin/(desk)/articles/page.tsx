@@ -5,6 +5,7 @@ import { ImageOff } from "lucide-react";
 import { WriteFromStory } from "@/components/hq/article-forms";
 import { AutopublishPanel } from "@/components/hq/autopublish-panel";
 import { readLog, readSettingsState } from "@/lib/articles/autopublish";
+import { recentSocialPosts } from "@/lib/social/buffer";
 import { listBrands } from "@/lib/brands/store";
 import { eligible } from "@/lib/brands/publications";
 import { PageHead, SectionHead } from "@/components/hq/page-head";
@@ -43,14 +44,15 @@ async function load() {
       }),
       listArticles({ limit: 60 }),
     ]);
-    const [written, auto, runs, brands] = await Promise.all([
+    const [written, auto, runs, brands, social] = await Promise.all([
       storiesWithArticles(stories.map((s) => s.id)),
       readSettingsState(),
       readLog(6),
       listBrands(),
+      recentSocialPosts(6),
     ]);
     const takers = eligible(brands, "articles", new Date(now)).map((b) => ({ id: b.id, name: b.name }));
-    return { ok: true as const, now, stories, articles, written, auto, runs, takers };
+    return { ok: true as const, now, stories, articles, written, auto, runs, takers, social };
   } catch (error) {
     console.error("articles: could not read", error);
     return { ok: false as const, now };
@@ -170,7 +172,7 @@ export default async function ArticlesPage() {
       </div>
     );
   }
-  const { now, stories, articles, written, auto, runs, takers } = data;
+  const { now, stories, articles, written, auto, runs, takers, social } = data;
 
   return (
     <div className="mx-auto flex w-full min-w-0 max-w-4xl flex-col gap-10">
@@ -186,6 +188,7 @@ export default async function ArticlesPage() {
         brands={takers}
         chosen={auto.settings.brandIds}
         runs={runs.map((r) => ({ ranAt: r.ran_at, slot: r.slot, outcome: r.outcome, reasons: r.reasons }))}
+        social={social.map((p) => ({ at: p.updated_at, status: p.status, detail: p.detail ?? "", key: `${p.content_id}-${p.channel_id}` }))}
       />
 
       <section className="flex flex-col gap-3">
