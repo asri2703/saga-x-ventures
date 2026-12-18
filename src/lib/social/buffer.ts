@@ -309,6 +309,21 @@ export async function postArticleToSocial(
   }
 }
 
+/** Channels this article already has a row for (posted, failed or under way). Empty when unreadable. */
+export async function postedChannels(articleId: string): Promise<Set<string>> {
+  try {
+    const { data, error } = await serviceClient()
+      .from("social_posts")
+      .select("channel_id")
+      .eq("kind", "article")
+      .eq("content_id", articleId);
+    if (error) return new Set();
+    return new Set((data ?? []).map((r) => String((r as { channel_id: string }).channel_id)));
+  } catch {
+    return new Set();
+  }
+}
+
 export type SocialRow = { content_id: string; channel_id: string; status: string; detail: string | null; updated_at: string };
 
 /** The latest results, for the desk. Empty when the table is not there yet. */

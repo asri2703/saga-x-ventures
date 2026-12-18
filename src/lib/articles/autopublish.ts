@@ -7,7 +7,7 @@ import { readFeed } from "@/lib/terminal/store";
 import { listArticles, setArticleStatus, storiesWithArticles } from "./store";
 import { LOOKBACK_HOURS, pickStory } from "./morning";
 import { draftFromStory } from "./pipeline";
-import { postArticleToSocial } from "@/lib/social/buffer";
+import { shareArticle } from "@/lib/social/share";
 import { checkArticle } from "./checks";
 
 /**
@@ -305,14 +305,9 @@ export async function runAutopublish(slot: Slot, now: Date = new Date()): Promis
     await setArticleStatus(articleId, "published");
     await setSendings("article", articleId, brands.map((b) => b.id), []);
     await log(day, slot, articleId, "published", []);
-    // To social at the same moment (Buffer). Never throws; the article is out either way.
-    await postArticleToSocial({
-      id: articleId,
-      title: draft.title,
-      dek: draft.body.dek,
-      socialCaption: draft.social_caption,
-      imageUrl: draft.image_url,
-    });
+    // To social at the same moment, with its card (Buffer). Never throws;
+    // the article is out either way.
+    await shareArticle({ ...draft, published_at: new Date().toISOString() });
     return done("published", articleId, [], brands.length);
   } catch (error) {
     console.error("autopublish: the run failed", error instanceof Error ? error.message : JSON.stringify(error));
