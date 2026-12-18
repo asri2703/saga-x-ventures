@@ -37,6 +37,12 @@ const SUPABASE_HOST = (() => {
 })();
 
 const nextConfig: NextConfig = {
+  /* The social card's typeface (src/lib/social/card.tsx) is read from disk
+     when a card is drawn, so it ships with the functions that publish. */
+  outputFileTracingIncludes: {
+    "/api/articles/**": ["./src/lib/social/fonts/**"],
+    "/apps/admin/**": ["./src/lib/social/fonts/**"],
+  },
   /* Photo uploads for articles and insights go through a server action.
      4 MB photos plus the form; Vercel functions take up to 4.5 MB. */
   experimental: {

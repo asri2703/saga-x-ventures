@@ -1,14 +1,16 @@
 import { ARTICLE_CATEGORIES, type ArticleCategory } from "@/lib/articles/types";
 import { goldBars } from "@/lib/prices/gold";
 import { drawChart, type Direction } from "./chart";
-import { findOfficialPhoto, institutionFor, type Institution } from "./official";
+import { findTopicPhoto } from "./official";
 import { savePicture, storeFile } from "./store";
 
 /**
  * The picture an automatic article gets, with no AI and nothing copied:
  *
- *  1. a story about the Fed, the White House or the Treasury gets an official
- *     US government photo, which is public domain, credited and linked;
+ *  1. a story with a clear subject (the Fed, the BOJ, the Strait of Hormuz,
+ *     oil shipping...) gets a real photo of it from Wikimedia Commons, taken
+ *     only under public domain, CC0 or CC BY, credited and linked
+ *     (official.ts, findTopicPhoto);
  *  2. anything else, or when no such photo is found, gets a chart of gold's
  *     real 15-minute closes around the story, drawn by HQ (or, until the
  *     price reporter runs, a plain XAUUSD card).
@@ -16,12 +18,6 @@ import { savePicture, storeFile } from "./store";
  * Asri can still swap it on the desk for an upload, a library photo or an
  * AI drawing. Returns a message when no picture could be set, else null.
  */
-
-const NAMES: Record<Institution, string> = {
-  fed: "the Federal Reserve",
-  "white-house": "the White House",
-  treasury: "the US Treasury",
-};
 
 const clock = (d: Date) =>
   d.toLocaleTimeString("en-GB", { timeZone: "Asia/Kuala_Lumpur", hour: "2-digit", minute: "2-digit" });
@@ -38,20 +34,18 @@ export async function autoPicture(
   story: { text: string; at: Date; category: ArticleCategory; direction: Direction },
 ): Promise<string | null> {
   try {
-    const who = institutionFor(story.text);
-    if (who) {
-      const photo = await findOfficialPhoto(who, seedOf(id));
-      if (photo) {
-        await savePicture("article", id, {
-          image_url: photo.url,
-          image_source: "wikimedia",
-          image_credit: photo.credit.slice(0, 160),
-          image_link: photo.link,
-          image_model: null,
-          image_alt: `Official photo of ${NAMES[who]}.`,
-        });
-        return null;
-      }
+    // A real, freely licensed photo of what the story is about, when one fits.
+    const photo = await findTopicPhoto(story.text, seedOf(id));
+    if (photo) {
+      await savePicture("article", id, {
+        image_url: photo.url,
+        image_source: "wikimedia",
+        image_credit: photo.credit.slice(0, 160),
+        image_link: photo.link,
+        image_model: null,
+        image_alt: `Photo of ${photo.topic.label}.`,
+      });
+      return null;
     }
 
     const to = new Date(Math.min(Date.now(), story.at.getTime() + 6 * 3_600_000));

@@ -110,3 +110,129 @@ export async function findOfficialPhoto(who: Institution, seed = 0): Promise<Off
   }
   return null;
 }
+
+// ---- Free photos for any story ---------------------------------------------
+//
+// Asri wants the picture to show what the article is about: the ships in the
+// Strait of Hormuz, the Bank of Japan's building (18 Dec 2026). Beyond the
+// three US institutions above, a story's subject is matched to a few Commons
+// searches, and a photo is taken only when Commons records a licence that
+// lets a business reuse it, as is, on a card with its credit: public domain,
+// CC0 or CC BY. Share-alike, non-commercial and no-derivatives licences are
+// refused, and so is anything credited to a news agency. When nothing fits,
+// the article keeps HQ's own chart or card.
+
+export type Topic = { key: string; label: string; queries: string[] };
+
+/** Story subjects with a fitting free photo, most specific first. */
+export const TOPICS: { key: string; label: string; match: RegExp; queries: string[] }[] = [
+  {
+    key: "hormuz",
+    label: "the Strait of Hormuz",
+    match: /\b(hormuz|persian gulf|gulf of oman|tanker (?:strikes?|attacks?|seizures?))\b/i,
+    queries: ["Strait of Hormuz US Navy", "aircraft carrier Strait of Hormuz", "oil tanker Persian Gulf"],
+  },
+  {
+    key: "red-sea",
+    label: "Red Sea shipping",
+    match: /\b(red sea|houthis?|bab[- ]el[- ]mandeb|suez)\b/i,
+    queries: ["Red Sea US Navy destroyer", "Bab-el-Mandeb strait ship"],
+  },
+  { key: "boj", label: "the Bank of Japan", match: /\b(boj|bank of japan|ueda)\b/i, queries: ["Bank of Japan headquarters Tokyo", "Bank of Japan building"] },
+  { key: "ecb", label: "the European Central Bank", match: /\b(ecb|european central bank|lagarde)\b/i, queries: ["European Central Bank Frankfurt building", "European Central Bank headquarters"] },
+  { key: "boe", label: "the Bank of England", match: /\b(boe|bank of england|bailey)\b/i, queries: ["Bank of England building London", "Bank of England Threadneedle Street"] },
+  { key: "pboc", label: "the People's Bank of China", match: /\b(pboc|people'?s bank of china)\b/i, queries: ["People's Bank of China building Beijing"] },
+  { key: "snb", label: "the Swiss National Bank", match: /\b(snb|swiss national bank)\b/i, queries: ["Swiss National Bank building Bern"] },
+  { key: "rba", label: "the Reserve Bank of Australia", match: /\b(rba|reserve bank of australia)\b/i, queries: ["Reserve Bank of Australia building Sydney"] },
+  { key: "fed", label: "the Federal Reserve", match: /\b(fed|federal reserve|fomc|powell|fed chair|fed governor)\b/i, queries: OFFICIAL_QUERIES.fed },
+  { key: "treasury", label: "the US Treasury", match: /\b(treasury|bessent|treasury secretary)\b/i, queries: OFFICIAL_QUERIES.treasury },
+  {
+    key: "white-house",
+    label: "the White House",
+    match: /\b(white house|president trump|trump|tariffs?|executive order)\b/i,
+    queries: OFFICIAL_QUERIES["white-house"],
+  },
+  { key: "opec", label: "OPEC", match: /\b(opec\+?|saudi aramco)\b/i, queries: ["OPEC headquarters Vienna", "oil tanker at sea"] },
+  { key: "oil", label: "oil shipping", match: /\b(crude|oil (?:prices?|supply|output|exports?)|brent|wti)\b/i, queries: ["oil tanker at sea", "oil refinery"] },
+];
+
+/** The subject a story's words point to, or null (prices, data, the world in general). Pure. */
+export function topicFor(text: string): Topic | null {
+  const t = TOPICS.find((x) => x.match.test(text));
+  return t ? { key: t.key, label: t.label, queries: t.queries } : null;
+}
+
+/** Licences a business may reuse with credit, as Commons names them. */
+const FREE_LICENCE = /^(public domain|pd\b|cc0|cc[- ]by(?![- ]?(sa|nc|nd))[- ]?\d(\.\d)?$|cc[- ]by$)/i;
+/** News agencies and photo libraries never go on a card, whatever Commons says. */
+const AGENCY = /\b(reuters|associated press|\bAP photo|afp|agence france|getty|epa|xinhua|anadolu|al jazeera|bloomberg|shutterstock|alamy)\b/i;
+
+/** The licence as a short label for the credit line. Pure. */
+export function licenceLabel(licence: string): string {
+  if (/^(public domain|pd\b)/i.test(licence)) return "public domain";
+  if (/^cc0/i.test(licence)) return "CC0";
+  return licence.replace(/\s+/g, " ").trim().toUpperCase().replace(/^CC[- ]BY/, "CC BY");
+}
+
+/** The photos in a Commons answer that may go on a card, best first. Pure, so the licence rule is tested. */
+export function parseFreePhotos(body: unknown): OfficialPhoto[] {
+  const pages = (body as { query?: { pages?: Record<string, unknown> } })?.query?.pages;
+  if (!pages || typeof pages !== "object") return [];
+  const list = Object.values(pages) as Record<string, unknown>[];
+  list.sort((a, b) => Number(a.index ?? 0) - Number(b.index ?? 0));
+  const out: OfficialPhoto[] = [];
+  for (const p of list) {
+    const info = (p.imageinfo as Record<string, unknown>[] | undefined)?.[0];
+    if (!info) continue;
+    const meta = (info.extmetadata ?? {}) as Record<string, { value?: string }>;
+    const field = (k: string) => stripTags(meta[k]?.value ?? "");
+    const licence = field("LicenseShortName");
+    const who = [field("Artist"), field("Credit"), field("ImageDescription").slice(0, 300)].join(" | ");
+    const url = typeof info.thumburl === "string" ? info.thumburl : "";
+    const page = typeof info.descriptionurl === "string" ? info.descriptionurl : "";
+    const width = Number(info.thumbwidth ?? 0);
+    const height = Number(info.thumbheight ?? 0);
+    if (!FREE_LICENCE.test(licence) || AGENCY.test(who)) continue;
+    if (!url.startsWith("https://upload.wikimedia.org/") || !page.startsWith("https://commons.wikimedia.org/")) continue;
+    if (!/\.(jpe?g|png)$/i.test(new URL(url).pathname)) continue;
+    // Landscape only: a portrait cropped to 16:9 loses its subject.
+    if (!width || !height || width / height < 1.2 || width < 900) continue;
+    const artist = field("Artist").slice(0, 80) || "Unknown author";
+    out.push({ url, credit: `${artist} / Wikimedia Commons, ${licenceLabel(licence)}`, link: page });
+  }
+  return out;
+}
+
+/** A free photo of what the story is about, or null. Never throws. */
+export async function findTopicPhoto(text: string, seed = 0): Promise<(OfficialPhoto & { topic: Topic }) | null> {
+  const topic = topicFor(text);
+  if (!topic) return null;
+  for (let i = 0; i < topic.queries.length; i += 1) {
+    const q = topic.queries[(seed + i) % topic.queries.length];
+    const params = new URLSearchParams({
+      action: "query",
+      format: "json",
+      generator: "search",
+      gsrsearch: `filetype:bitmap ${q}`,
+      gsrnamespace: "6",
+      gsrlimit: "15",
+      prop: "imageinfo",
+      iiprop: "url|extmetadata|size",
+      iiurlwidth: "1600",
+      origin: "*",
+    });
+    try {
+      const r = await fetch(`https://commons.wikimedia.org/w/api.php?${params}`, {
+        headers: { "User-Agent": UA },
+        signal: AbortSignal.timeout(10_000),
+        cache: "no-store",
+      });
+      if (!r.ok) continue;
+      const found = parseFreePhotos(await r.json());
+      if (found.length > 0) return { ...found[seed % found.length], topic };
+    } catch (error) {
+      console.error("pictures: Commons search failed", error);
+    }
+  }
+  return null;
+}

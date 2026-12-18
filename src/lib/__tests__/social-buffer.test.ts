@@ -59,8 +59,8 @@ describe("every publish posts to social", () => {
   it("is called after auto-publish and after a manual publish", () => {
     const auto = fs.readFileSync(path.join(process.cwd(), "src/lib/articles/autopublish.ts"), "utf8");
     const desk = fs.readFileSync(path.join(process.cwd(), "src/app/apps/admin/(desk)/articles/actions.ts"), "utf8");
-    expect(auto.indexOf("postArticleToSocial(")).toBeGreaterThan(auto.indexOf('setArticleStatus(articleId, "published")'));
-    expect(desk).toMatch(/postArticleToSocial\(/);
+    expect(auto.indexOf("shareArticle(")).toBeGreaterThan(auto.indexOf('setArticleStatus(articleId, "published")'));
+    expect(desk).toMatch(/shareArticle\(/);
   });
 });
 
