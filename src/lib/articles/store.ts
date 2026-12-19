@@ -62,7 +62,9 @@ export async function createArticle(row: {
 
 export async function updateArticle(
   id: string,
-  patch: Partial<Pick<Article, "title" | "body" | "category" | "image_url" | "image_prompt" | "image_alt" | "image_model" | "social_caption">>,
+  patch: Partial<
+    Pick<Article, "title" | "body" | "title_ms" | "body_ms" | "category" | "image_url" | "image_prompt" | "image_alt" | "image_model" | "social_caption">
+  >,
 ): Promise<void> {
   const { error } = await serviceClient()
     .from("articles")

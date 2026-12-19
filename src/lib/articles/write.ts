@@ -42,6 +42,7 @@ Rules:
 - No trading instructions: no buy, sell, entry, stop loss or target.
 - Two to four sentences per section. One idea per sentence. Active voice.
 - No em dashes, no emoji, no empty openers or closers, no hype words.
+- Never write "bullish" or "bearish". Say what it means in plain words, for example "support for gold", "a lift", "pressure on gold" or "weigh on the dollar".
 
 For the picture, write image_prompt: one photorealistic 3D scene of the story's theme with a clear focal point, a sense of place and depth, and several layered elements that tell the story at a glance. Describe real-looking materials and light. Show a calm, representative scene, never the real event itself (no damage, fire or attacks). Real places and buildings are fine when they fit (for example the White House exterior, the US Capitol, a container port, an oil refinery, a central bank's facade, a trading screen glow). Use symbolic objects (gold bars, shipping containers, tankers, scales, currency coins without markings). No identifiable people or faces, no real public figures, no logos, no flags with text, no letters or numbers in the image, no violence or victims. image_alt describes the picture in one English sentence.
 

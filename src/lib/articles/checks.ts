@@ -16,6 +16,44 @@ import type { Article, ArticleBody } from "./types";
 /** Words the house style never uses: direction is shown with ▲/▼, not named. */
 export const DIRECTION_WORDS = /\b(bullish|bearish)\b/i;
 
+const PLAIN: Record<"en" | "ms", Record<"bullish" | "bearish", string>> = {
+  en: { bullish: "supportive", bearish: "negative" },
+  ms: { bullish: "positif", bearish: "negatif" },
+};
+
+/**
+ * The same text with "bullish" and "bearish" said in plain words, keeping a
+ * capital where there was one. The writer is told not to use them, but now
+ * and then still does (19 Dec 2026, "moderately bullish" held the 8 AM
+ * article), and the house style shows direction with arrows. Pure.
+ */
+export function plainDirection(text: string, lang: "en" | "ms" = "en"): string {
+  return text.replace(/\b(bullish|bearish)\b/gi, (word) => {
+    const plain = PLAIN[lang][word.toLowerCase() as "bullish" | "bearish"];
+    return word[0] === word[0].toUpperCase() ? plain[0].toUpperCase() + plain.slice(1) : plain;
+  });
+}
+
+type Wordy = Pick<Article, "title" | "body" | "title_ms" | "body_ms" | "image_alt">;
+
+/** The fields of a draft that change when its direction words are made plain, or null when none do. Pure. */
+export function plainDirectionPatch(a: Wordy): Partial<Wordy> | null {
+  const body = (b: ArticleBody | null, lang: "en" | "ms"): ArticleBody | null =>
+    b ? { dek: plainDirection(b.dek, lang), sections: b.sections.map((s) => ({ heading: s.heading, text: plainDirection(s.text, lang) })) } : b;
+  const next: Wordy = {
+    title: plainDirection(a.title),
+    body: body(a.body, "en") as ArticleBody,
+    title_ms: a.title_ms === null ? null : plainDirection(a.title_ms, "ms"),
+    body_ms: body(a.body_ms, "ms"),
+    image_alt: a.image_alt === null ? null : plainDirection(a.image_alt),
+  };
+  const patch: Partial<Wordy> = {};
+  for (const k of Object.keys(next) as (keyof Wordy)[]) {
+    if (JSON.stringify(next[k]) !== JSON.stringify(a[k])) (patch as Record<string, unknown>)[k] = next[k];
+  }
+  return Object.keys(patch).length > 0 ? patch : null;
+}
+
 /** Telling a reader what to trade. Narrative ("investors sold gold") is fine. */
 export const TRADE_INSTRUCTION =
   /\bstop[\s-]?loss\b|\btake[\s-]?profit\b|\bentry\s+(price|point|level|zone)\b|\btarget\s+price\b|\b(buy|sell)\s+now\b|\byou\s+(should|could|can|must)\s+(buy|sell|go\s+long|go\s+short)\b/i;

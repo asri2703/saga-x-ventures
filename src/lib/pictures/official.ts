@@ -153,7 +153,7 @@ export const TOPICS: { key: string; label: string; match: RegExp; queries: strin
     queries: OFFICIAL_QUERIES["white-house"],
   },
   { key: "opec", label: "OPEC", match: /\b(opec\+?|saudi aramco)\b/i, queries: ["OPEC headquarters Vienna", "oil tanker at sea"] },
-  { key: "oil", label: "oil shipping", match: /\b(crude|oil (?:prices?|supply|output|exports?)|brent|wti)\b/i, queries: ["oil tanker at sea", "oil refinery"] },
+  { key: "oil", label: "oil shipping", match: /\b(crude|petroleum|petrochemicals?|brent|wti|oil (?:prices?|supply|output|exports?|sanctions|and petrochemicals?)|iran(?:ian)? oil)\b/i, queries: ["oil tanker at sea", "oil refinery"] },
 ];
 
 /** The subject a story's words point to, or null (prices, data, the world in general). Pure. */

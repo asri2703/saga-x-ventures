@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { checkArticle, looksMalay, titleSimilarity, wordCount } from "@/lib/articles/checks";
-import { OFF, gate, isSlot, killed, openRelease, targets, verdict, type AutopublishSettings } from "@/lib/articles/autopublish";
+import { checkArticle, looksMalay, plainDirection, plainDirectionPatch, titleSimilarity, wordCount } from "@/lib/articles/checks";
+import { OFF, gate, heldToRetry, isSlot, killed, openRelease, targets, verdict, type AutopublishSettings } from "@/lib/articles/autopublish";
 import { institutionFor, parseOfficial } from "@/lib/pictures/official";
 import { plot } from "@/lib/pictures/chart";
 import { parsePrices } from "@/lib/prices/gold";
@@ -262,5 +262,43 @@ describe("only the auto-publish job publishes on its own", () => {
       fs.readFileSync(path.join(process.cwd(), "src/lib/pictures/auto.ts"), "utf8"),
     ].join("\n");
     expect(source).not.toMatch(/drawPicture|drawIllustration/);
+  });
+});
+
+describe("direction words in plain English", () => {
+  it("says bullish and bearish in plain words, keeping capitals", () => {
+    expect(plainDirection("the effect on XAUUSD is moderately bullish")).toBe("the effect on XAUUSD is moderately supportive");
+    expect(plainDirection("Bearish for the dollar")).toBe("Negative for the dollar");
+    expect(plainDirection("kesan ialah bullish secara sederhana", "ms")).toBe("kesan ialah positif secara sederhana");
+  });
+  it("patches only the fields that change, so a held draft can go out", () => {
+    const draft = { ...good(), body: body("Gold looks moderately bullish here.") };
+    const patch = plainDirectionPatch(draft);
+    expect(patch && Object.keys(patch)).toEqual(["body"]);
+    expect(checkArticle({ ...draft, ...patch }, { recent: [] }).join(" ")).not.toMatch(/bullish/);
+    expect(plainDirectionPatch(good())).toBeNull();
+  });
+  it("tells the writer and the translator not to use them", () => {
+    const write = fs.readFileSync(path.join(process.cwd(), "src/lib/articles/write.ts"), "utf8");
+    const translate = fs.readFileSync(path.join(process.cwd(), "src/lib/i18n/translate.ts"), "utf8");
+    expect(write).toMatch(/Never write "bullish" or "bearish"/);
+    expect(translate).toMatch(/Never write "bullish" or "bearish"/);
+  });
+});
+
+describe("a held slot gets a second chance once its draft is fixed", () => {
+  const held = { ran_at: "2026-12-19T00:00:39Z", slot: "morning", article_id: "a1", outcome: "held" as const };
+  it("retries the slot when the draft changed after it was held", () => {
+    expect(heldToRetry([held], [{ id: "a1", status: "draft", updated_at: "2026-12-19T02:55:00Z" }])).toEqual({ slot: "morning", articleId: "a1" });
+  });
+  it("leaves it when the draft is unchanged, already out, or the slot published", () => {
+    expect(heldToRetry([held], [{ id: "a1", status: "draft", updated_at: "2026-12-18T23:00:00Z" }])).toBeNull();
+    expect(heldToRetry([held], [{ id: "a1", status: "published", updated_at: "2026-12-19T02:55:00Z" }])).toBeNull();
+    const out = { ...held, ran_at: "2026-12-19T03:00:00Z", outcome: "published" as const };
+    expect(heldToRetry([held, out], [{ id: "a1", status: "draft", updated_at: "2026-12-19T02:55:00Z" }])).toBeNull();
+  });
+  it("does not loop: a second hold after the fix waits for another edit", () => {
+    const again = { ...held, ran_at: "2026-12-19T03:15:00Z" };
+    expect(heldToRetry([held, again], [{ id: "a1", status: "draft", updated_at: "2026-12-19T03:14:00Z" }])).toBeNull();
   });
 });
