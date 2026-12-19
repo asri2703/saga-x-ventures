@@ -8,6 +8,7 @@ import {
   brandName,
   findUnsplashPhoto,
   photoDataUri,
+  usedPhotos,
   photoQueries,
   summariseForThumb,
   thumbTextFrom,
@@ -65,13 +66,15 @@ async function thumbnailPicture(id: string, story: Story, bars: Bar[]): Promise<
   const seed = seedOf(id);
   const keys = imageKeys();
 
-  // A real photo of the subject: Unsplash first, then a free Commons photo.
+  // A real photo of the subject that no article has used before (Asri, 19 Dec
+  // 2026: rotate, never the same photo): Unsplash first, then a free Commons photo.
+  const used = await usedPhotos();
   let photo: { url: string; credit: string; link: string; source: "unsplash" | "wikimedia"; label: string } | null = null;
-  const unsplash = await findUnsplashPhoto(photoQueries(story.text, story.category), keys.unsplash, seed);
+  const unsplash = await findUnsplashPhoto(photoQueries(story.text, story.category), keys.unsplash, seed, used.unsplash);
   if (unsplash) photo = { ...unsplash, label: "the story's subject" };
   else {
     const commons = await findTopicPhoto(story.text, seed).catch(() => null);
-    if (commons) photo = { url: commons.url, credit: commons.credit, link: commons.link, source: "wikimedia", label: commons.topic.label };
+    if (commons && !used.links.has(commons.link)) photo = { url: commons.url, credit: commons.credit, link: commons.link, source: "wikimedia", label: commons.topic.label };
   }
   const dataUri = photo ? await photoDataUri(photo.url) : null;
   if (photo && !dataUri) photo = null;
