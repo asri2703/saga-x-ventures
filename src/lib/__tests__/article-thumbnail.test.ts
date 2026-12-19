@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { candles, fitSize } from "@/lib/pictures/thumbnail";
-import { CATEGORY_QUERIES, parseThumbReply, photoQueries, thumbTextFrom } from "@/lib/pictures/thumb-content";
+import { CATEGORY_QUERIES, parseThumbReply, photoQueries, pickUnused, thumbTextFrom, unsplashIdFrom, unsplashPhotoLink } from "@/lib/pictures/thumb-content";
 
 const bars = (n: number) => Array.from({ length: n }, (_, i) => ({ t: new Date(2026, 11, 19, 0, i * 15).toISOString(), c: 2600 + Math.sin(i) * 5 }));
 
@@ -47,5 +47,28 @@ describe("article thumbnail", () => {
     expect([...t.line1].length).toBeLessThanOrEqual(28);
     expect(t.line1).not.toMatch(/;/);
     expect(thumbTextFrom("Dollar slips", "currencies", "down").goldWords).toBe("Gold may ease");
+  });
+
+  it("never ends a clipped line on a small word", () => {
+    expect(thumbTextFrom("US widens Iran oil and petrochemical sanctions; gold may firm", "energy", "up").line1).toBe("US widens Iran oil");
+    expect(thumbTextFrom("Fed holds", "central-banks", "flat").line1).toBe("Fed holds");
+  });
+
+  it("never reuses a photo an article already used", () => {
+    const hits = [{ id: "a" }, { id: "b" }, { id: "c" }];
+    expect(pickUnused(hits, new Set(), 4)?.id).toBe("b");
+    expect(pickUnused(hits, new Set(["b"]), 4)?.id).toBe("c");
+    expect(pickUnused(hits, new Set(["b", "c"]), 4)?.id).toBe("a");
+    expect(pickUnused(hits, new Set(["a", "b", "c"]), 0)).toBeNull();
+    expect(pickUnused([], new Set(), 0)).toBeNull();
+    expect(pickUnused([{ id: "" }], new Set(), 0)).toBeNull();
+  });
+
+  it("keeps the photo's id in its caption link, so the next article can skip it", () => {
+    const link = unsplashPhotoLink("Ab-12_x");
+    expect(link).toMatch(/^https:\/\/unsplash\.com\/photos\/Ab-12_x\?utm_source=saga_x_hq/);
+    expect(unsplashIdFrom(link)).toBe("Ab-12_x");
+    expect(unsplashIdFrom("https://unsplash.com/@jane?utm_source=x")).toBeNull();
+    expect(unsplashIdFrom(null)).toBeNull();
   });
 });

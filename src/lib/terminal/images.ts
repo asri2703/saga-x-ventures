@@ -39,7 +39,7 @@ export function creditLine(credit: string, source: string | null): string {
 
 /* ---------------------------------- Unsplash ---------------------------------- */
 
-type UnsplashHit = Omit<StoryImage, "source"> & { downloadLocation: string; thumb: string };
+type UnsplashHit = Omit<StoryImage, "source"> & { downloadLocation: string; thumb: string; id: string };
 
 /** Every usable landscape result from a search response, in order. */
 export function parseUnsplashList(body: unknown): UnsplashHit[] {
@@ -64,6 +64,7 @@ export function parseUnsplashList(body: unknown): UnsplashHit[] {
       credit: name,
       link: `${profile}?${UTM}`,
       downloadLocation: download,
+      id: typeof r.id === "string" ? r.id : "",
     });
   }
   return out;

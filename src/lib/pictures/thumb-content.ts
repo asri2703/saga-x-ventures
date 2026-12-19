@@ -48,33 +48,64 @@ export function photoQueries(text: string, category: ArticleCategory): string[] 
   return [...(topic ? (PHOTO_QUERIES[topic.key] ?? []) : []), ...(CATEGORY_QUERIES[category] ?? CATEGORY_QUERIES.gold)];
 }
 
-export type FoundPhoto = { url: string; credit: string; link: string; source: "unsplash" };
+export type FoundPhoto = { url: string; credit: string; link: string; source: "unsplash"; id: string };
+
+const UTM = "utm_source=saga_x_hq&utm_medium=referral";
+
+/** The Unsplash page of one photo, which the article's caption links to. Pure. */
+export function unsplashPhotoLink(id: string): string {
+  return `https://unsplash.com/photos/${encodeURIComponent(id)}?${UTM}`;
+}
+
+/** The photo id in an Unsplash photo page link, or null. Pure. */
+export function unsplashIdFrom(link: string | null | undefined): string | null {
+  const m = /^https:\/\/unsplash\.com\/photos\/([A-Za-z0-9_-]+)/.exec(link ?? "");
+  return m ? m[1] : null;
+}
 
 /**
- * A real Unsplash photo for the first search that has one. The seed varies
- * which result is taken, so the same subject does not always get the same
- * photo. Null without the key or a result. Never throws.
+ * Which result to take: the first one no article has used yet, starting at
+ * the seed so the same subject does not always open on the same photo. Null
+ * when every result has been used. Pure.
  */
-export async function findUnsplashPhoto(queries: string[], key: string | undefined, seed = 0): Promise<FoundPhoto | null> {
+export function pickUnused<T extends { id: string }>(hits: T[], used: Set<string>, seed: number): T | null {
+  if (hits.length === 0) return null;
+  for (let i = 0; i < hits.length; i++) {
+    const hit = hits[(seed + i) % hits.length];
+    if (hit.id && !used.has(hit.id)) return hit;
+  }
+  return null;
+}
+
+/**
+ * A real Unsplash photo for the first search that has one no article has
+ * used before: Asri asked on 19 Dec 2026 that photos rotate and never repeat.
+ * Null without the key or an unused result. Never throws.
+ */
+export async function findUnsplashPhoto(
+  queries: string[],
+  key: string | undefined,
+  seed = 0,
+  used: Set<string> = new Set(),
+): Promise<FoundPhoto | null> {
   if (!key) return null;
   for (const query of queries) {
     try {
-      const params = new URLSearchParams({ query, orientation: "landscape", per_page: "10", content_filter: "high" });
+      const params = new URLSearchParams({ query, orientation: "landscape", per_page: "30", content_filter: "high" });
       const r = await fetch(`https://api.unsplash.com/search/photos?${params}`, {
         headers: { Authorization: `Client-ID ${key}`, "Accept-Version": "v1" },
         signal: AbortSignal.timeout(10_000),
         cache: "no-store",
       });
       if (!r.ok) continue;
-      const hits = parseUnsplashList(await r.json());
-      if (hits.length === 0) continue;
-      const hit = hits[seed % hits.length];
+      const hit = pickUnused(parseUnsplashList(await r.json()), used, seed);
+      if (!hit) continue;
       if (hit.downloadLocation.startsWith("https://api.unsplash.com/")) {
         fetch(hit.downloadLocation, { headers: { Authorization: `Client-ID ${key}` }, signal: AbortSignal.timeout(5_000) }).catch(() => undefined);
       }
       // Cropped by Unsplash to the thumbnail's own 16:9 size.
       const url = hit.url.replace("w=1200&h=675", "w=1600&h=900");
-      return { url, credit: hit.credit, link: hit.link, source: "unsplash" };
+      return { url, credit: hit.credit, link: unsplashPhotoLink(hit.id), source: "unsplash", id: hit.id };
     } catch (error) {
       console.error("pictures: Unsplash search failed", error instanceof Error ? error.message : "");
     }
@@ -99,6 +130,35 @@ export async function photoDataUri(url: string): Promise<string | null> {
   } catch {
     return null;
   }
+}
+
+/**
+ * The photos articles have already used: Unsplash photo ids, and the links of
+ * Commons photos. Read from the articles table, so no new column is needed.
+ * Empty when it cannot be read, so a picture is still made.
+ */
+export async function usedPhotos(): Promise<{ unsplash: Set<string>; links: Set<string> }> {
+  const unsplash = new Set<string>();
+  const links = new Set<string>();
+  try {
+    const { data, error } = await serviceClient()
+      .from("articles")
+      .select("image_link")
+      .in("image_source", ["unsplash", "wikimedia"])
+      .not("image_link", "is", null)
+      .order("created_at", { ascending: false })
+      .limit(1000);
+    if (error || !data) return { unsplash, links };
+    for (const row of data as { image_link: string | null }[]) {
+      const link = row.image_link ?? "";
+      const id = unsplashIdFrom(link);
+      if (id) unsplash.add(id);
+      else if (link) links.add(link);
+    }
+  } catch {
+    // Nothing to skip; the picture is still made.
+  }
+  return { unsplash, links };
 }
 
 /** The brand name for the top left: the only brand, or none when several share the picture. */
@@ -127,15 +187,18 @@ const KEYWORD: Record<ArticleCategory, string> = {
 
 const GOLD_WORDS: Record<ThumbGold, string> = { up: "Gold may firm", down: "Gold may ease", flat: "Gold mixed" };
 
+const SMALL_WORDS = /^(and|or|of|the|a|an|to|in|on|for|as|at|by|with|from|but|after|amid|over)$/i;
+
 function clipWords(text: string, max: number): string {
   const words = text.replace(/\s+/g, " ").trim().split(" ");
-  let out = "";
+  const out: string[] = [];
   for (const w of words) {
-    const next = out ? `${out} ${w}` : w;
-    if ([...next].length > max) break;
-    out = next;
+    if ([...[...out, w].join(" ")].length > max) break;
+    out.push(w);
   }
-  return out || [...text].slice(0, max).join("");
+  // A clipped line never ends on a small word: "US widens Iran oil", not "... oil and".
+  if (out.length < words.length) while (out.length > 1 && SMALL_WORDS.test(out[out.length - 1])) out.pop();
+  return out.join(" ") || [...text].slice(0, max).join("");
 }
 
 /** The thumbnail's words without a model: the title's start, the section's word, gold's direction. Pure. */
