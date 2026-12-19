@@ -239,7 +239,46 @@ async function freshDraft(slot: Slot, now: Date, since: Date): Promise<{ id: str
 
 export type RunResult = { day: string; slot: Slot; outcome: Outcome; articleId: string | null; reasons: string[]; sentTo: number };
 
-export async function runAutopublish(slot: Slot, now: Date = new Date()): Promise<RunResult> {
+/**
+ * A slot of today's that held its draft, when that draft has been edited
+ * since (by Asri on the desk, or fixed by hand) and the slot has published
+ * nothing yet. Pure, so the rule is tested.
+ */
+export function heldToRetry(
+  log: Pick<LogRow, "ran_at" | "slot" | "article_id" | "outcome">[],
+  drafts: { id: string; status: string; updated_at: string }[],
+): { slot: Slot; articleId: string } | null {
+  for (const slot of ["morning", "evening"] as const) {
+    const rows = log.filter((r) => r.slot === slot).sort((a, b) => a.ran_at.localeCompare(b.ran_at));
+    if (rows.some((r) => r.outcome === "published")) continue;
+    const last = rows[rows.length - 1];
+    if (!last || last.outcome !== "held" || !last.article_id) continue;
+    const draft = drafts.find((d) => d.id === last.article_id);
+    if (draft && draft.status === "draft" && new Date(draft.updated_at).getTime() > new Date(last.ran_at).getTime()) {
+      return { slot, articleId: draft.id };
+    }
+  }
+  return null;
+}
+
+async function heldToRetryToday(day: string): Promise<{ slot: Slot; articleId: string } | null> {
+  const { data, error } = await serviceClient()
+    .from("autopublish_log")
+    .select("ran_at, slot, article_id, outcome")
+    .eq("day", day);
+  if (error || !data || data.length === 0) return null;
+  const ids = [...new Set(data.map((r) => r.article_id).filter((x): x is string => typeof x === "string"))];
+  if (ids.length === 0) return null;
+  const { data: drafts, error: e2 } = await serviceClient().from("articles").select("id, status, updated_at").in("id", ids);
+  if (e2 || !drafts) return null;
+  return heldToRetry(data as LogRow[], drafts as { id: string; status: string; updated_at: string }[]);
+}
+
+export async function runAutopublish(
+  slot: Slot,
+  now: Date = new Date(),
+  opts: { articleId?: string } = {},
+): Promise<RunResult> {
   const day = malaysiaDay(now);
   const kill = process.env.ARTICLE_AUTOPUBLISH_OFF;
   const done = (outcome: Outcome, articleId: string | null, reasons: string[], sentTo = 0): RunResult => ({
@@ -261,7 +300,14 @@ export async function runAutopublish(slot: Slot, now: Date = new Date()): Promis
   let release: { kind: string; at: Date } | null = null;
   if (slot === "data") {
     release = openRelease(justReleased(now, DATA_WINDOW.to / 60), now);
-    if (!release) return done("skipped", null, ["No NFP, CPI or FOMC release in the window."]);
+    if (!release) {
+      // Between releases, the 15-minute run gives a held slot of today a
+      // second chance once its draft has been fixed, so a held 8 AM article
+      // does not wait for the next day (19 Dec 2026).
+      const retry = await heldToRetryToday(day).catch(() => null);
+      if (retry) return runAutopublish(retry.slot, now, { articleId: retry.articleId });
+      return done("skipped", null, ["No NFP, CPI or FOMC release in the window."]);
+    }
   }
 
   let articleId: string | null = null;
@@ -273,7 +319,7 @@ export async function runAutopublish(slot: Slot, now: Date = new Date()): Promis
       return done("skipped", null, g.reasons);
     }
 
-    articleId = slot === "morning" ? await morningDraft(day) : null;
+    articleId = opts.articleId ?? (slot === "morning" ? await morningDraft(day) : null);
     if (!articleId) {
       const since =
         slot === "data" && release
