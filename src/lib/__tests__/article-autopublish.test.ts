@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { checkArticle, looksMalay, plainDirection, plainDirectionPatch, titleSimilarity, wordCount } from "@/lib/articles/checks";
+import { checkArticle, looksMalay, pictureAllowed, plainDirection, plainDirectionPatch, titleSimilarity, wordCount } from "@/lib/articles/checks";
 import { OFF, gate, heldToRetry, isSlot, killed, openRelease, targets, verdict, type AutopublishSettings } from "@/lib/articles/autopublish";
 import { institutionFor, parseOfficial } from "@/lib/pictures/official";
 import { plot } from "@/lib/pictures/chart";
@@ -75,8 +75,22 @@ describe("checkArticle", () => {
   it("holds an article with no picture", () => {
     expect(checkArticle(good({ image_url: null }), { recent: [] }).join(" ")).toMatch(/picture/);
     expect(checkArticle({ ...good(), image_source: "ai" }, { recent: [] }).join(" ")).toMatch(/AI drawing/);
-    expect(checkArticle({ ...good(), image_source: "unsplash" }, { recent: [] }).join(" ")).toMatch(/stock photo/);
+    const hotlinked = { ...good({ image_url: "https://images.unsplash.com/photo-1?w=1200" }), image_source: "unsplash" as const };
+    expect(checkArticle(hotlinked, { recent: [] }).join(" ")).toMatch(/stock photo/);
     expect(checkArticle({ ...good(), image_source: "chart" }, { recent: [] })).toEqual([]);
+  });
+
+  it("lets out a real Unsplash photo inside HQ's own thumbnail, never the bare photo", () => {
+    const stored = "https://kfjsdlqkebrepwjciedr.supabase.co/storage/v1/object/public/pictures/article/x.jpg";
+    expect(checkArticle({ ...good({ image_url: stored }), image_source: "unsplash" }, { recent: [] })).toEqual([]);
+    expect(pictureAllowed("unsplash", "https://images.unsplash.com/photo-1")).toBe(false);
+    expect(pictureAllowed("pexels", "https://images.pexels.com/1.jpg")).toBe(false);
+    expect(pictureAllowed("unsplash", stored)).toBe(true);
+    expect(pictureAllowed("unsplash", null)).toBe(false);
+    expect(pictureAllowed("unsplash", "not a url")).toBe(false);
+    expect(pictureAllowed("ai", stored)).toBe(false);
+    expect(pictureAllowed("wikimedia", "https://upload.wikimedia.org/a.jpg")).toBe(true);
+    expect(pictureAllowed(null, null)).toBe(true);
   });
 
   it("publishes in English: a missing Malay copy never holds it back", () => {

@@ -113,6 +113,26 @@ export const DUPLICATE_SIMILARITY = 0.6;
 /** Picture sources auto-publish lets out. */
 export const NO_AI_PICTURES = new Set(["chart", "wikimedia", "upload"]);
 
+/** Library photos that may go out only inside a picture HQ drew (the thumbnail), never as the bare photo. */
+const LIBRARY_PHOTOS = new Set(["unsplash", "pexels"]);
+const LIBRARY_HOSTS = /(^|\.)(unsplash\.com|pexels\.com)$/i;
+
+/**
+ * Whether auto-publish may use this picture. A bare stock photo hotlinked
+ * from Unsplash or Pexels is held, as Asri asked on 18 Dec 2026; a real
+ * Unsplash photo inside HQ's own news thumbnail, which he asked for on
+ * 19 Dec 2026, is stored by HQ and goes out. Pure.
+ */
+export function pictureAllowed(source: string | null | undefined, url: string | null | undefined): boolean {
+  if (!source || NO_AI_PICTURES.has(source)) return true;
+  if (!LIBRARY_PHOTOS.has(source) || !url) return false;
+  try {
+    return !LIBRARY_HOSTS.test(new URL(url).hostname);
+  } catch {
+    return false;
+  }
+}
+
 export type CheckContext = {
   /** Articles published in the last few days, to catch the same story told twice. */
   recent: Pick<Article, "id" | "title" | "story_id">[];
@@ -144,9 +164,9 @@ export function checkArticle(
 
   // What every brand needs with it.
   if (!a.image_url) reasons.push("It has no picture.");
-  // No AI drawings and no stock photos go out on their own (Asri, 18 Dec
-  // 2026): only HQ's gold chart or card, an official photo, or his upload.
-  else if (a.image_source && !NO_AI_PICTURES.has(a.image_source)) {
+  // No AI drawings and no bare stock photos go out on their own (Asri, 18 Dec
+  // 2026): only HQ's gold chart, card or thumbnail, an official photo, or his upload.
+  else if (!pictureAllowed(a.image_source, a.image_url)) {
     reasons.push("Its picture is an AI drawing or a stock photo; it needs the gold chart or an official photo.");
   }
   // Articles are published in English (Asri, 18 Dec 2026). A Malay copy is

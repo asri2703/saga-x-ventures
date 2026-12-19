@@ -63,6 +63,7 @@ export async function draftFromStory(storyId: string): Promise<DraftResult> {
       at: new Date(story.published_at),
       category: categoryFor(story.category),
       direction: gold,
+      article: { title: article.title, body: article.body },
     }),
     makeMalay("article", id).catch((e) => console.error("articles: Malay version failed", e)),
   ]);
