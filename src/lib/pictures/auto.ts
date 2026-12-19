@@ -1,11 +1,29 @@
-import { ARTICLE_CATEGORIES, type ArticleCategory } from "@/lib/articles/types";
+import { ARTICLE_CATEGORIES, type ArticleBody, type ArticleCategory } from "@/lib/articles/types";
 import { goldBars } from "@/lib/prices/gold";
-import { drawChart, type Direction } from "./chart";
+import { imageKeys } from "@/lib/terminal/images";
+import { drawChart, type Bar, type Direction } from "./chart";
 import { findTopicPhoto } from "./official";
 import { savePicture, storeFile } from "./store";
+import {
+  brandName,
+  findUnsplashPhoto,
+  photoDataUri,
+  photoQueries,
+  summariseForThumb,
+  thumbTextFrom,
+} from "./thumb-content";
+import { drawThumbnail, type ThumbGold } from "./thumbnail";
 
 /**
- * The picture an automatic article gets, with no AI and nothing copied:
+ * The picture an automatic article gets, with no AI and nothing copied.
+ *
+ * Since 19 Dec 2026 it is a 16:9 news thumbnail in the style Asri chose
+ * (thumbnail.tsx): the headline and one key word in slanted bands over a
+ * real photo of the story's subject, chosen per topic from Unsplash (an oil
+ * tanker for Hormuz and oil sanctions, Tokyo for the BOJ, the Capitol for
+ * Washington...), else from Wikimedia Commons, else no photo. The photo is
+ * credited on the picture and in the caption. If the thumbnail cannot be
+ * drawn, the older picture below is used:
  *
  *  1. a story with a clear subject (the Fed, the BOJ, the Strait of Hormuz,
  *     oil shipping...) gets a real photo of it from Wikimedia Commons, taken
@@ -29,11 +47,77 @@ export function seedOf(id: string): number {
   return n;
 }
 
-export async function autoPicture(
-  id: string,
-  story: { text: string; at: Date; category: ArticleCategory; direction: Direction },
-): Promise<string | null> {
+const goldOf = (d: Direction): ThumbGold => (d === "up" ? "up" : d === "down" ? "down" : "flat");
+
+type Story = {
+  text: string;
+  at: Date;
+  category: ArticleCategory;
+  direction: Direction;
+  /** The article itself, for the thumbnail's words. */
+  article?: { title: string; body: ArticleBody };
+};
+
+/** The thumbnail with a real photo; false when it could not be made, so the older picture is used. */
+async function thumbnailPicture(id: string, story: Story, bars: Bar[]): Promise<boolean> {
+  const article = story.article;
+  if (!article) return false;
+  const seed = seedOf(id);
+  const keys = imageKeys();
+
+  // A real photo of the subject: Unsplash first, then a free Commons photo.
+  let photo: { url: string; credit: string; link: string; source: "unsplash" | "wikimedia"; label: string } | null = null;
+  const unsplash = await findUnsplashPhoto(photoQueries(story.text, story.category), keys.unsplash, seed);
+  if (unsplash) photo = { ...unsplash, label: "the story's subject" };
+  else {
+    const commons = await findTopicPhoto(story.text, seed).catch(() => null);
+    if (commons) photo = { url: commons.url, credit: commons.credit, link: commons.link, source: "wikimedia", label: commons.topic.label };
+  }
+  const dataUri = photo ? await photoDataUri(photo.url) : null;
+  if (photo && !dataUri) photo = null;
+
+  const [words, brand] = await Promise.all([
+    summariseForThumb(article, process.env.ANTHROPIC_API_KEY),
+    brandName(),
+  ]);
+  const text = words ?? thumbTextFrom(article.title, story.category, goldOf(story.direction));
+  const onPicture = photo ? (photo.source === "unsplash" ? `${photo.credit} / Unsplash` : photo.credit) : "";
+
+  let picture;
   try {
+    picture = await drawThumbnail({ text, brand, bars, photo: photo && dataUri ? { dataUri, credit: onPicture } : null });
+  } catch (error) {
+    // A photo the renderer cannot read still leaves the thumbnail without it.
+    if (!photo) throw error;
+    console.warn("pictures: thumbnail with photo failed, drawing it plain", error instanceof Error ? error.message : "");
+    photo = null;
+    picture = await drawThumbnail({ text, brand, bars, photo: null });
+  }
+  const url = await storeFile("article", id, picture.bytes, picture.type);
+  const headline = `${text.line1}: ${text.keyword.toLowerCase()}`;
+  await savePicture("article", id, {
+    image_url: url,
+    image_source: photo ? photo.source : "chart",
+    image_credit: photo ? photo.credit.slice(0, 160) : null,
+    image_link: photo ? photo.link : null,
+    image_model: null,
+    image_alt: photo
+      ? `News thumbnail reading "${headline}", over a photo of ${photo.label}.`
+      : `News thumbnail reading "${headline}", with gold (XAUUSD) candles.`,
+  });
+  return true;
+}
+
+export async function autoPicture(id: string, story: Story): Promise<string | null> {
+  try {
+    const to = new Date(Math.min(Date.now(), story.at.getTime() + 6 * 3_600_000));
+    const bars = await goldBars(new Date(story.at.getTime() - 18 * 3_600_000), to).catch(() => [] as Bar[]);
+    try {
+      if (await thumbnailPicture(id, story, bars)) return null;
+    } catch (error) {
+      console.error("pictures: thumbnail failed, using the older picture", error);
+    }
+
     // A real, freely licensed photo of what the story is about, when one fits.
     const photo = await findTopicPhoto(story.text, seedOf(id));
     if (photo) {
@@ -48,8 +132,6 @@ export async function autoPicture(
       return null;
     }
 
-    const to = new Date(Math.min(Date.now(), story.at.getTime() + 6 * 3_600_000));
-    const bars = await goldBars(new Date(story.at.getTime() - 18 * 3_600_000), to);
     const section = ARTICLE_CATEGORIES[story.category] ?? "Gold";
     const picture = await drawChart({ bars, at: story.at, section, direction: story.direction });
     const url = await storeFile("article", id, picture.bytes, "image/png");
