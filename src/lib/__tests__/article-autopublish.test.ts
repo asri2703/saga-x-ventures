@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { checkArticle, looksMalay, titleSimilarity, wordCount } from "@/lib/articles/checks";
+import { checkArticle, looksMalay, plainDirection, plainDirectionPatch, titleSimilarity, wordCount } from "@/lib/articles/checks";
 import { OFF, gate, isSlot, killed, openRelease, targets, verdict, type AutopublishSettings } from "@/lib/articles/autopublish";
 import { institutionFor, parseOfficial } from "@/lib/pictures/official";
 import { plot } from "@/lib/pictures/chart";
@@ -262,5 +262,26 @@ describe("only the auto-publish job publishes on its own", () => {
       fs.readFileSync(path.join(process.cwd(), "src/lib/pictures/auto.ts"), "utf8"),
     ].join("\n");
     expect(source).not.toMatch(/drawPicture|drawIllustration/);
+  });
+});
+
+describe("direction words in plain English", () => {
+  it("says bullish and bearish in plain words, keeping capitals", () => {
+    expect(plainDirection("the effect on XAUUSD is moderately bullish")).toBe("the effect on XAUUSD is moderately supportive");
+    expect(plainDirection("Bearish for the dollar")).toBe("Negative for the dollar");
+    expect(plainDirection("kesan ialah bullish secara sederhana", "ms")).toBe("kesan ialah positif secara sederhana");
+  });
+  it("patches only the fields that change, so a held draft can go out", () => {
+    const draft = { ...good(), body: body("Gold looks moderately bullish here.") };
+    const patch = plainDirectionPatch(draft);
+    expect(patch && Object.keys(patch)).toEqual(["body"]);
+    expect(checkArticle({ ...draft, ...patch }, { recent: [] }).join(" ")).not.toMatch(/bullish/);
+    expect(plainDirectionPatch(good())).toBeNull();
+  });
+  it("tells the writer and the translator not to use them", () => {
+    const write = fs.readFileSync(path.join(process.cwd(), "src/lib/articles/write.ts"), "utf8");
+    const translate = fs.readFileSync(path.join(process.cwd(), "src/lib/i18n/translate.ts"), "utf8");
+    expect(write).toMatch(/Never write "bullish" or "bearish"/);
+    expect(translate).toMatch(/Never write "bullish" or "bearish"/);
   });
 });

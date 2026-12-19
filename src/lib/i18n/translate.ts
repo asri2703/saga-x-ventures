@@ -22,7 +22,8 @@ export const STYLE_RULES = `Write in natural Malaysian Malay (Bahasa Melayu) tha
 - Keep these exactly as they are, in English: instrument codes (XAUUSD, EURUSD, USDJPY, DXY ...), Fed, FOMC, NFP, CPI, PCE, PPI, GDP, COT, yield, safe-haven, names of people, outlets, institutions and places.
 - Keep every number, percentage, date, time and price exactly as written.
 - Gold is "emas"; the dollar is "dolar"; up is "naik", down is "turun", sideways is "mendatar".
-- Do not add, drop or soften anything. Do not add advice. No em dashes, no emoji.`;
+- Do not add, drop or soften anything. Do not add advice. No em dashes, no emoji.
+- Never write "bullish" or "bearish"; say "positif" or "negatif", or say plainly what supports or pressures the price.`;
 
 export function translationPrompt(): string {
   return `You translate a market article from English to Malay.

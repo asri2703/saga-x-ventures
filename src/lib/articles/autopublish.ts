@@ -4,11 +4,11 @@ import { malaysiaDay } from "@/lib/brands/types";
 import { eligible, setSendings } from "@/lib/brands/publications";
 import { justReleased } from "@/lib/macro/calendar";
 import { readFeed } from "@/lib/terminal/store";
-import { listArticles, setArticleStatus, storiesWithArticles } from "./store";
+import { listArticles, setArticleStatus, storiesWithArticles, updateArticle } from "./store";
 import { LOOKBACK_HOURS, pickStory } from "./morning";
 import { draftFromStory } from "./pipeline";
 import { shareArticle } from "@/lib/social/share";
-import { checkArticle } from "./checks";
+import { checkArticle, plainDirectionPatch } from "./checks";
 
 /**
  * Auto-publish: the day's articles go out without waiting on Asri.
@@ -287,8 +287,17 @@ export async function runAutopublish(slot: Slot, now: Date = new Date()): Promis
       articleId = fresh.id;
     }
 
-    const [draft] = await listArticles({ ids: [articleId], limit: 1 });
+    let [draft] = await listArticles({ ids: [articleId], limit: 1 });
     if (!draft) throw new Error("The draft vanished");
+    // "Bullish" or "bearish" alone is no reason to hold the day's article:
+    // say it in plain words and check the draft as it now reads.
+    const plain = plainDirectionPatch(draft);
+    if (plain) {
+      await updateArticle(articleId, plain);
+      [draft] = await listArticles({ ids: [articleId], limit: 1 });
+      if (!draft) throw new Error("The draft vanished");
+      console.info(`autopublish: made "bullish"/"bearish" plain in "${draft.title}"`);
+    }
     const recent = await listArticles({ publishedOnly: true, limit: 30 });
     const v = verdict(checkArticle(draft, { recent }));
     if (v.outcome === "held") {

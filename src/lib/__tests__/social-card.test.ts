@@ -95,3 +95,9 @@ describe("free photos", () => {
     expect(licenceLabel("cc-by 2.0")).toBe("CC BY 2.0");
   });
 });
+
+describe("oil stories get an oil photo", () => {
+  it("matches sanctions on Iranian oil and petrochemicals", () => {
+    expect(topicFor("US widens Iran oil and petrochemical sanctions; gold may firm")?.key).toBe("oil");
+  });
+});
