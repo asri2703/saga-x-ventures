@@ -14,6 +14,7 @@ import {
   Newspaper,
   Rss,
   Scale,
+  Share2,
   ShieldCheck,
   Sparkles,
   type LucideIcon,
@@ -75,6 +76,7 @@ export const ADMIN_SECTIONS: NavItem[] = [
   // Education sits after the two daily products because it is written
   // occasionally, not every morning.
   { name: "Education", href: "/admin/education", icon: GraduationCap },
+  { name: "Social", href: "/admin/social", icon: Share2 },
   { name: "Brands", href: "/admin/brands", icon: KeyRound },
   { name: "Usage", href: "/admin/usage", icon: Gauge },
   { name: "Sources", href: "/admin/sources", icon: Rss },
